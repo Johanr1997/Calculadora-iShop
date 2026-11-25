@@ -270,6 +270,67 @@ select:focus, input[type="number"]:focus, input[type="text"]:focus {
     background: #FF453A;
 }
 
+
+/* DESPLEGABLE DE ACCESORIOS */
+.acc-desplegable {
+    background: rgba(255,255,255,0.45);
+    border: 1px solid rgba(255,255,255,0.85);
+    border-radius: 14px;
+    overflow: hidden;
+}
+.acc-desplegable summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1D1D1F;
+    user-select: none;
+}
+.acc-desplegable summary::-webkit-details-marker { display: none; }
+.acc-resumen-badge { margin-left: auto; font-size: 12px; font-weight: 500; color: #86868b; }
+.acc-flecha { transition: transform 0.2s ease; font-size: 12px; color: #86868b; }
+.acc-desplegable[open] .acc-flecha { transform: rotate(180deg); }
+.acc-cuerpo { padding: 0 14px 14px; }
+.acc-nuevo { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+.acc-nuevo input[type="text"] { flex: 1; min-width: 0; }
+.acc-nuevo input[type="number"] { width: 100px; flex-shrink: 0; }
+.btn-acc-agregar {
+    background: #0071E3; color: #fff; border: none; border-radius: 12px;
+    padding: 12px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+    width: auto; margin-top: 0; flex-shrink: 0;
+}
+.btn-acc-agregar:hover { background: #0077ED; }
+.acc-vacio { font-size: 12px; color: #86868b; text-align: center; padding: 4px 0; }
+.acc-total-linea { font-size: 12px; color: #86868b; }
+
+/* DESCUENTO */
+.descuento-box {
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: rgba(255,255,255,0.45);
+    border: 1px solid rgba(255,255,255,0.85);
+    border-radius: 14px;
+}
+.descuento-check { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+.descuento-check input { width: 18px; height: 18px; accent-color: #0071E3; cursor: pointer; flex-shrink: 0; }
+.descuento-check label { display: inline; margin: 0; font-size: 14px; font-weight: 500; color: #1D1D1F; text-transform: none; letter-spacing: normal; cursor: pointer; }
+.descuento-campos { display: none; gap: 8px; margin-top: 10px; align-items: center; }
+.descuento-campos.activo { display: flex; }
+.descuento-campos input[type="number"] { flex: 1; min-width: 0; }
+.descuento-tipo { display: flex; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.9); flex-shrink: 0; }
+.descuento-tipo button {
+    background: rgba(255,255,255,0.6); color: #1D1D1F; border: none; padding: 12px 16px;
+    font-size: 14px; font-weight: 600; cursor: pointer; width: auto; margin: 0; border-radius: 0;
+}
+.descuento-tipo button.activo { background: #0071E3; color: #fff; }
+.descuento-info { font-size: 12px; color: #86868b; margin-top: 8px; display: none; }
+.descuento-info.activo { display: block; }
+
 /* CHECKBOX GROUP */
 .checkbox-group {
     display: flex;
@@ -605,6 +666,9 @@ button:active {
     h2 { font-size: 20px; }
     select, input[type="number"], input[type="text"] { padding: 14px; font-size: 16px; }
     .accesorio-item { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .acc-nuevo { flex-wrap: wrap; }
+    .acc-nuevo input[type="text"] { flex-basis: 100%; }
+    .acc-nuevo input[type="number"] { flex: 1; width: auto; }
     .accesorio-inputs { width: 100%; justify-content: space-between; }
     .checkbox-group { flex-direction: column; align-items: flex-start; gap: 8px; }
     .agregado-selector { width: 100%; }
@@ -624,6 +688,8 @@ button:active {
     }
     h2,
     .accesorio-nombre,
+    .acc-desplegable summary,
+    .descuento-check label,
     .checkbox-group label,
     .resumen-item.total,
     .modal-content h3 { color: #ffffff; }
@@ -635,10 +701,15 @@ button:active {
         border-color: rgba(255,255,255,0.15);
         color: #ffffff;
     }
+    .descuento-tipo { border-color: rgba(255,255,255,0.15); }
+    .descuento-tipo button { background: rgba(255,255,255,0.08); color: #ffffff; }
+    .descuento-tipo button.activo { background: #0071E3; }
     .dispositivo-card { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); color: #ffffff; }
     .dispositivo-card.activo { background: #0071E3; border-color: #0071E3; }
     .total-crc-box { background: rgba(255,255,255,0.08); }
     .accesorio-item,
+    .acc-desplegable,
+    .descuento-box,
     .checkbox-group,
     .tipo-cambio-info { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); }
     .resumen-item { border-bottom-color: rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); }
@@ -683,19 +754,41 @@ button:active {
 
         <div class="form-group">
             <label>Precio del Dispositivo Base ($)</label>
-            <input type="number" id="precio-dispositivo" placeholder="0.00" step="0.01" min="0" onchange="actualizarPrecioDispositivo()">
-        </div>
+            <input type="number" id="precio-dispositivo" placeholder="0.00" step="0.01" min="0" oninput="actualizarPrecioDispositivo()">
 
-        <div class="form-group">
-            <label>Accesorios Básicos</label>
-            <div id="lista-accesorios-fijos">
+            <div class="descuento-box" id="descuento-box" style="display: none;">
+                <div class="descuento-check">
+                    <input type="checkbox" id="aplicar-descuento" onchange="toggleDescuento()">
+                    <label for="aplicar-descuento">Aplicar descuento</label>
                 </div>
+                <div class="descuento-campos" id="descuento-campos">
+                    <input type="number" id="descuento-valor" placeholder="0" min="0" step="0.01" oninput="actualizarResumen()">
+                    <div class="descuento-tipo">
+                        <button type="button" id="desc-tipo-monto" class="activo" onclick="setTipoDescuento('monto')">$</button>
+                        <button type="button" id="desc-tipo-porc" onclick="setTipoDescuento('porcentaje')">%</button>
+                    </div>
+                </div>
+                <div class="descuento-info" id="descuento-info"></div>
+            </div>
         </div>
 
         <div class="form-group">
-            <label>Otros Accesorios Adicionales</label>
-            <button type="button" onclick="abrirModal()" style="margin-top: 5px; background: #2c2c2e; color: white;">+ Agregar Otro Accesorio</button>
-            <div id="accesorios-adicionales-container" style="margin-top: 12px;"></div>
+            <label>Accesorios</label>
+            <details class="acc-desplegable" id="acc-desplegable">
+                <summary>
+                    <span>Agregar accesorios</span>
+                    <span class="acc-resumen-badge" id="acc-badge">Ninguno</span>
+                    <span class="acc-flecha">▼</span>
+                </summary>
+                <div class="acc-cuerpo">
+                    <div class="acc-nuevo">
+                        <input type="text" id="acc-nombre" placeholder="Nombre (ej. Case, AirPods)" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarAccesorio();}">
+                        <input type="number" id="acc-precio" placeholder="$ Precio" min="0" step="0.01" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarAccesorio();}">
+                        <button type="button" class="btn-acc-agregar" onclick="agregarAccesorio()">+ Agregar</button>
+                    </div>
+                    <div id="accesorios-adicionales-container"></div>
+                </div>
+            </details>
         </div>
 
         <div class="form-group">
@@ -760,6 +853,11 @@ button:active {
             <span id="precio-dispositivo-display" class="precio-moneda">$0.00</span>
         </div>
 
+        <div class="resumen-item" id="fila-descuento" style="display: none;">
+            <span>Descuento:</span>
+            <span id="descuento-display" class="precio-moneda">-$0.00</span>
+        </div>
+
         <div class="resumen-item">
             <span>Accesorios:</span>
             <span id="subtotal-accesorios" class="precio-moneda">$0.00</span>
@@ -809,26 +907,6 @@ button:active {
             <source srcset="logo-ishop-blanco.png" media="(prefers-color-scheme: dark)">
             <img src="logo-ishop.png" alt="Logo corporativo">
         </picture>
-    </div>
-</div>
-
-<div id="modal-accesorio" class="modal">
-    <div class="modal-content">
-        <h3>Otro Accesorio</h3>
-        <div class="form-group">
-            <label>Nombre del Accesorio</label>
-            <input type="text" id="custom-nombre" placeholder="Ej. Parlante, Bolso">
-        </div>
-        <div class="form-group">
-            <label>Precio ($)</label>
-            <input type="number" id="custom-precio" placeholder="0.00" step="0.01" min="1">
-        </div>
-        <div class="form-group">
-            <label>Cantidad</label>
-            <input type="number" id="custom-cantidad" value="1" min="1">
-        </div>
-        <button onclick="agregarAccesorioDesdeModal()" style="margin-top: 0;">Agregar</button>
-        <button onclick="cerrarModal()" style="background: #86868b; margin-top: 8px;">Cancelar</button>
     </div>
 </div>
 
@@ -902,41 +980,9 @@ const dbSeguros = {
 // ESTADO GLOBAL
 let dispositivoActual = "iPhone";
 
-// MATRIZ DINÁMICA DE ACCESORIOS SEGÚN EL DISPOSITIVO SELECCIONADO
-const matrizAccesoriosPorDispositivo = {
-    "iPhone": [
-        { id: "case", nombre: "Case", precio: 0, cantidad: 0 },
-        { id: "glass", nombre: "Glass", precio: 0, cantidad: 0 },
-        { id: "protector_camaras", nombre: "Protector de Cámaras", precio: 0, cantidad: 0 },
-        { id: "cargador", nombre: "Cargador", precio: 0, cantidad: 0 },
-        { id: "airpods", nombre: "AirPods", precio: 0, cantidad: 0 }
-    ],
-    "MacBook": [
-        { id: "hardcase", nombre: "HardCase", precio: 0, cantidad: 0 },
-        { id: "funda", nombre: "Funda", precio: 0, cantidad: 0 },
-        { id: "office", nombre: "Microsoft Office", precio: 0, cantidad: 0 },
-        { id: "iklear", nombre: "iKlear", precio: 0, cantidad: 0 },
-        { id: "airpods", nombre: "AirPods", precio: 0, cantidad: 0 }
-    ],
-    "iPad": [
-        { id: "case", nombre: "Case", precio: 0, cantidad: 0 },
-        { id: "glass", nombre: "Glass", precio: 0, cantidad: 0 },
-        { id: "pencil", nombre: "Pencil", precio: 0, cantidad: 0 },
-        { id: "paperfilm", nombre: "PaperFilm", precio: 0, cantidad: 0 },
-        { id: "airpods", nombre: "AirPods", precio: 0, cantidad: 0 }
-    ],
-    "Watch": [
-        { id: "bumper", nombre: "Bumper", precio: 0, cantidad: 0 },
-        { id: "correa", nombre: "Correa", precio: 0, cantidad: 0 },
-        { id: "cargador", nombre: "Cargador", precio: 0, cantidad: 0 },
-        { id: "base_carga", nombre: "Base de Carga", precio: 0, cantidad: 0 },
-        { id: "airpods", nombre: "AirPods", precio: 0, cantidad: 0 }
-    ]
-};
-
-// REFERENCIA ACTIVA EN MEMORIA
-let accesoriosFijos = JSON.parse(JSON.stringify(matrizAccesoriosPorDispositivo["iPhone"]));
+// ACCESORIOS: se agregan manualmente por nombre y precio
 let accesoriosAdicionales = [];
+let tipoDescuento = "monto"; // "monto" ($) o "porcentaje" (%)
 
 // CAMBIAR DISPOSITIVO
 function cambiarDispositivo(event, dispositivo) {
@@ -946,12 +992,14 @@ function cambiarDispositivo(event, dispositivo) {
     event.target.closest(".dispositivo-card").classList.add("activo");
 
     document.getElementById("precio-dispositivo").value = "";
-    
-    // Asignar los nuevos accesorios limpios correspondientes al dispositivo mapeado
-    accesoriosFijos = JSON.parse(JSON.stringify(matrizAccesoriosPorDispositivo[dispositivoActual]));
     accesoriosAdicionales = [];
-    
-    renderizarAccesoriosFijos();
+
+    // Reinicia el descuento
+    document.getElementById("aplicar-descuento").checked = false;
+    document.getElementById("descuento-valor").value = "";
+    toggleDescuento(false);
+    document.getElementById("descuento-box").style.display = "none";
+
     renderizarAdicionales();
     renderizarOpcionesGarex();
     renderizarOpcionesSeguro();
@@ -962,82 +1010,81 @@ function actualizarPrecioDispositivo() {
     const precio = parseFloat(document.getElementById("precio-dispositivo").value) || 0;
     const formatoUSD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
     document.getElementById(`precio-${dispositivoActual}`).textContent = `Base: ${formatoUSD.format(precio)}`;
-    actualizarResumen();
-}
 
-// RENDERIZAR LOS ACCESORIOS FIJOS DEL DISPOSITIVO ACTIVO
-function renderizarAccesoriosFijos() {
-    const container = document.getElementById("lista-accesorios-fijos");
-    container.innerHTML = "";
-
-    accesoriosFijos.forEach((acc) => {
-        const div = document.createElement("div");
-        div.className = "accesorio-item";
-        div.innerHTML = `
-            <div class="accesorio-info">
-                <div class="accesorio-nombre">${acc.nombre}</div>
-            </div>
-            <div class="accesorio-inputs">
-                <input type="number" class="input-precio-acc" placeholder="$ Precio" value="${acc.precio || ''}" min="0" step="0.01" onchange="cambiarPrecioFijo('${acc.id}', this.value)">
-                <div class="accesorio-cantidad">
-                    <input type="number" placeholder="0" value="${acc.cantidad || ''}" min="0" onchange="cambiarCantidadFijo('${acc.id}', this.value)">
-                </div>
-            </div>
-        `;
-        container.appendChild(div);
-    });
-}
-
-function cambiarPrecioFijo(id, valor) {
-    const acc = accesoriosFijos.find(a => a.id === id);
-    if (acc) acc.precio = parseFloat(valor) || 0;
-    actualizarResumen();
-}
-
-function cambiarCantidadFijo(id, valor) {
-    const acc = accesoriosFijos.find(a => a.id === id);
-    if (acc) acc.cantidad = parseInt(valor) || 0;
-    actualizarResumen();
-}
-
-// GESTIÓN DE ACCESORIOS TOTALMENTE VARIABLES / OTROS
-function abrirModal() {
-    document.getElementById("modal-accesorio").classList.add("activo");
-}
-
-function cerrarModal() {
-    document.getElementById("modal-accesorio").classList.remove("activo");
-    document.getElementById("custom-nombre").value = "";
-    document.getElementById("custom-precio").value = "";
-    document.getElementById("custom-cantidad").value = "1";
-}
-
-function agregarAccesorioDesdeModal() {
-    const nombre = document.getElementById("custom-nombre").value.trim();
-    const precio = parseFloat(document.getElementById("custom-precio").value);
-    const cantidad = parseInt(document.getElementById("custom-cantidad").value);
-
-    if (!nombre || isNaN(precio) || precio < 0 || isNaN(cantidad) || cantidad < 1) {
-        alert("Completa adecuadamente los parámetros del accesorio");
-        return;
+    // La opción de descuento aparece al colocar el precio
+    const box = document.getElementById("descuento-box");
+    if (precio > 0) {
+        box.style.display = "block";
+    } else {
+        box.style.display = "none";
+        document.getElementById("aplicar-descuento").checked = false;
+        document.getElementById("descuento-valor").value = "";
+        toggleDescuento(false);
     }
+    actualizarResumen();
+}
 
-    accesoriosAdicionales.push({ nombre, precio, cantidad });
+// DESCUENTO
+function toggleDescuento(recalcular = true) {
+    const activo = document.getElementById("aplicar-descuento").checked;
+    document.getElementById("descuento-campos").classList.toggle("activo", activo);
+    if (!activo) document.getElementById("descuento-valor").value = "";
+    if (recalcular) {
+        actualizarResumen();
+        if (activo) document.getElementById("descuento-valor").focus();
+    }
+}
+
+function setTipoDescuento(tipo) {
+    tipoDescuento = tipo;
+    document.getElementById("desc-tipo-monto").classList.toggle("activo", tipo === "monto");
+    document.getElementById("desc-tipo-porc").classList.toggle("activo", tipo === "porcentaje");
+    actualizarResumen();
+}
+
+function calcularDescuento(precio) {
+    if (!document.getElementById("aplicar-descuento").checked || precio <= 0) return 0;
+    const valor = parseFloat(document.getElementById("descuento-valor").value) || 0;
+    let desc = (tipoDescuento === "porcentaje") ? precio * (Math.min(valor, 100) / 100) : valor;
+    return Math.min(Math.max(desc, 0), precio);
+}
+
+// ACCESORIOS (DESPLEGABLE)
+function agregarAccesorio() {
+    const inputNombre = document.getElementById("acc-nombre");
+    const inputPrecio = document.getElementById("acc-precio");
+    const nombre = inputNombre.value.trim();
+    const precio = parseFloat(inputPrecio.value);
+
+    if (!nombre) { inputNombre.focus(); return; }
+    if (isNaN(precio) || precio < 0) { inputPrecio.focus(); return; }
+
+    accesoriosAdicionales.push({ nombre, precio, cantidad: 1 });
+    inputNombre.value = "";
+    inputPrecio.value = "";
+    inputNombre.focus();
     renderizarAdicionales();
     actualizarResumen();
-    cerrarModal();
+}
+
+function escaparHTML(t) {
+    return t.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
 function renderizarAdicionales() {
     const container = document.getElementById("accesorios-adicionales-container");
     container.innerHTML = "";
 
+    if (accesoriosAdicionales.length === 0) {
+        container.innerHTML = '<div class="acc-vacio">Aún no has agregado accesorios.</div>';
+    }
+
     accesoriosAdicionales.forEach((acc, index) => {
         const div = document.createElement("div");
         div.className = "accesorio-item";
         div.innerHTML = `
             <div class="accesorio-info">
-                <div class="accesorio-nombre">${acc.nombre}</div>
+                <div class="accesorio-nombre">${escaparHTML(acc.nombre)}</div>
                 <div style="font-size: 12px; color: #86868b; margin-top:2px;">$${acc.precio.toFixed(2)} c/u</div>
             </div>
             <div class="accesorio-inputs">
@@ -1049,10 +1096,20 @@ function renderizarAdicionales() {
         `;
         container.appendChild(div);
     });
+
+    actualizarBadgeAccesorios();
+}
+
+function actualizarBadgeAccesorios() {
+    const badge = document.getElementById("acc-badge");
+    const unidades = accesoriosAdicionales.reduce((t, a) => t + a.cantidad, 0);
+    const total = accesoriosAdicionales.reduce((t, a) => t + a.precio * a.cantidad, 0);
+    badge.textContent = unidades === 0 ? "Ninguno" : `${unidades} · $${total.toFixed(2)}`;
 }
 
 function cambiarCantidadAdicional(index, valor) {
     accesoriosAdicionales[index].cantidad = parseInt(valor) || 1;
+    renderizarAdicionales();
     actualizarResumen();
 }
 
@@ -1148,13 +1205,8 @@ function actualizarResumen() {
     let precioDispositivo = parseFloat(document.getElementById("precio-dispositivo").value) || 0;
     let tipoCambio = parseFloat(document.getElementById("tipo-cambio").value) || 455.00;
     
-    // Suma accesorios fijos asignados
+    // Suma de accesorios agregados
     let subtotalAccesorios = 0;
-    accesoriosFijos.forEach(acc => {
-        subtotalAccesorios += acc.precio * acc.cantidad;
-    });
-
-    // Suma accesorios adicionales
     accesoriosAdicionales.forEach(acc => {
         subtotalAccesorios += acc.precio * acc.cantidad;
     });
@@ -1186,7 +1238,9 @@ function actualizarResumen() {
     let tradein = parseFloat(document.getElementById("tradein").value) || 0;
     let meses = parseInt(document.getElementById("meses").value) || 12;
     
-    let totalUSD = precioDispositivo + subtotalAccesorios + costoGarex + costoSeguro - prima - tradein;
+    let descuento = calcularDescuento(precioDispositivo);
+
+    let totalUSD = precioDispositivo - descuento + subtotalAccesorios + costoGarex + costoSeguro - prima - tradein;
     totalUSD = Math.max(0, totalUSD);
     
     let totalCRC = totalUSD * tipoCambio;
@@ -1195,6 +1249,16 @@ function actualizarResumen() {
     
     document.getElementById("precio-dispositivo-display").textContent = formatoUSD.format(precioDispositivo);
     document.getElementById("subtotal-accesorios").textContent = formatoUSD.format(subtotalAccesorios);
+
+    document.getElementById("fila-descuento").style.display = descuento > 0 ? "flex" : "none";
+    document.getElementById("descuento-display").textContent = `-${formatoUSD.format(descuento)}`;
+    const infoDesc = document.getElementById("descuento-info");
+    if (descuento > 0) {
+        infoDesc.textContent = `Precio con descuento: ${formatoUSD.format(precioDispositivo - descuento)}`;
+        infoDesc.classList.add("activo");
+    } else {
+        infoDesc.classList.remove("activo");
+    }
     document.getElementById("costo-garex-total").textContent = formatoUSD.format(costoGarex);
     document.getElementById("costo-seguro-total").textContent = formatoUSD.format(costoSeguro);
     document.getElementById("prima-display").textContent = `-${formatoUSD.format(prima)}`;
@@ -1210,12 +1274,8 @@ function actualizarResumen() {
     document.getElementById("cuota-crc").textContent = formatoCRC.format(cuotaCRC);
 }
 
-document.getElementById("modal-accesorio").addEventListener("click", function(e) {
-    if (e.target === this) cerrarModal();
-});
-
 // Inicialización consistente
-renderizarAccesoriosFijos();
+renderizarAdicionales();
 renderizarOpcionesGarex();
 renderizarOpcionesSeguro();
 actualizarResumen();
