@@ -347,10 +347,28 @@ select:focus, input[type="number"]:focus, input[type="text"]:focus {
 }
 
 /* DESCUENTO Y ACCESORIOS LIBRES */
-.descuento-fila { display: flex; gap: 10px; }
-.descuento-fila select { flex: 0 0 46%; }
-.descuento-info { font-size: 12px; color: #86868b; margin-top: 8px; }
-.descuento-info strong { color: #34C759; }
+.descuento-fila { display: flex; gap: 10px; align-items: center; }
+.descuento-fila input { flex: 1; min-width: 0; }
+button.btn-desc {
+    width: 56px;
+    flex: 0 0 56px;
+    margin: 0;
+    padding: 12px 0;
+    font-size: 16px;
+    border-radius: 14px;
+    border: 2px solid rgba(255,255,255,0.9);
+    background: rgba(255,255,255,0.55);
+    color: #1D1D1F;
+    box-shadow: none;
+}
+button.btn-desc:hover { background: rgba(255,255,255,0.8); }
+button.btn-desc.activo,
+button.btn-desc.activo:hover {
+    background: #0071E3;
+    color: #ffffff;
+    border-color: #0071E3;
+    box-shadow: 0 4px 16px rgba(0,113,227,0.3);
+}
 
 .accesorio-fila {
     display: flex;
@@ -374,15 +392,14 @@ button.btn-agregar-acc {
 }
 button.btn-agregar-acc:hover { background: #0077ED; }
 
-/* Cantidad: se escribe el número, sin flechitas */
-.accesorio-fila .acc-cant::-webkit-outer-spin-button,
-.accesorio-fila .acc-cant::-webkit-inner-spin-button {
+/* Campos numéricos que se escriben a mano, sin flechitas */
+input.sin-flechas::-webkit-outer-spin-button,
+input.sin-flechas::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
 }
-.accesorio-fila .acc-cant { -moz-appearance: textfield; appearance: textfield; }
+input.sin-flechas { -moz-appearance: textfield; appearance: textfield; }
 
-.accesorios-vacio { font-size: 13px; color: #86868b; margin: 4px 0 10px 0; }
 
 @media (max-width: 600px) {
     .accesorio-fila { flex-wrap: wrap; }
@@ -686,6 +703,9 @@ button:active {
     .checkbox-group,
     .tipo-cambio-info { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); }
     .resumen-item { border-bottom-color: rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); }
+    button.btn-desc { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); color: #ffffff; }
+    button.btn-desc:hover { background: rgba(255,255,255,0.12); }
+    button.btn-desc.activo, button.btn-desc.activo:hover { background: #0071E3; border-color: #0071E3; }
     .tradein-visor { background: #1c1c1e; }
     .tradein-header { border-bottom-color: rgba(255,255,255,0.12); }
     .tradein-header h3 { color: #ffffff; }
@@ -722,24 +742,29 @@ button:active {
                     <span class="dispositivo-nombre">Apple Watch</span>
                     <span class="dispositivo-precio" id="precio-Watch">Desde: $359.00</span>
                 </div>
+                <div class="dispositivo-card" onclick="cambiarDispositivo(event, 'AirPods')">
+                    <span class="dispositivo-nombre">AirPods</span>
+                    <span class="dispositivo-precio" id="precio-AirPods">Base: $0.00</span>
+                </div>
+                <div class="dispositivo-card" onclick="cambiarDispositivo(event, 'Audio')">
+                    <span class="dispositivo-nombre">Audio</span>
+                    <span class="dispositivo-precio" id="precio-Audio">Base: $0.00</span>
+                </div>
             </div>
         </div>
 
         <div class="form-group">
             <label>Precio del Dispositivo Base ($)</label>
-            <input type="number" id="precio-dispositivo" placeholder="0.00" step="0.01" min="0" oninput="actualizarPrecioDispositivo()">
+            <input type="number" id="precio-dispositivo" class="sin-flechas" inputmode="decimal" placeholder="0.00" step="0.01" min="0" oninput="actualizarPrecioDispositivo()">
         </div>
 
         <div class="form-group" id="grupo-descuento" style="display: none;">
             <label>Descuento al Dispositivo (opcional)</label>
             <div class="descuento-fila">
-                <select id="descuento-tipo" onchange="actualizarResumen()">
-                    <option value="monto">Monto ($)</option>
-                    <option value="porcentaje">Porcentaje (%)</option>
-                </select>
-                <input type="number" id="descuento-valor" placeholder="0" min="0" step="0.01" oninput="actualizarResumen()">
+                <input type="number" id="descuento-valor" class="sin-flechas" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="actualizarResumen()">
+                <button type="button" class="btn-desc activo" id="btn-desc-monto" onclick="elegirTipoDescuento('monto')">$</button>
+                <button type="button" class="btn-desc" id="btn-desc-porcentaje" onclick="elegirTipoDescuento('porcentaje')">%</button>
             </div>
-            <div class="descuento-info" id="descuento-info"></div>
         </div>
 
         <div class="form-group">
@@ -763,7 +788,7 @@ button:active {
                 <div class="agregado-codigo" id="codigo-garex"></div>
             </div>
             
-            <div class="checkbox-group">
+            <div class="checkbox-group" id="grupo-seguro">
                 <input type="checkbox" id="agregar-seguro" onchange="actualizarResumen()">
                 <label for="agregar-seguro">Seguro iShop</label>
                 <div class="agregado-selector" id="seguro-selector-container" style="display: none;">
@@ -939,11 +964,31 @@ const dbSeguros = {
         { tipo: "Robo + Accidental", meses: 18, rangos: [{ hasta: 450, c: 60, cod: "P1WATCHD18m" }, { hasta: 650, c: 95, cod: "P2WATCHD18m" }, { hasta: 900, c: 135, cod: "P3WATCHD18m" }, { hasta: 1150, c: 155, cod: "P4WATCHD18m" }, { hasta: 1400, c: 185, cod: "P5WATCHD18m" }] },
         { tipo: "Robo + Accidental", meses: 24, rangos: [{ hasta: 450, c: 70, cod: "P1WATCHD24m" }, { hasta: 650, c: 110, cod: "P2WATCHD24m" }, { hasta: 900, c: 155, cod: "P3WATCHD24m" }, { hasta: 1150, c: 175, cod: "P4WATCHD24m" }, { hasta: 1400, c: 210, cod: "P5WATCHD24m" }] },
         { tipo: "Robo + Accidental", meses: 36, rangos: [{ hasta: 450, c: 117, cod: "P1WATCHD36m" }, { hasta: 650, c: 182, cod: "P2WATCHD36m" }, { hasta: 900, c: 247, cod: "P3WATCHD36m" }, { hasta: 1150, c: 286, cod: "P4WATCHD36m" }, { hasta: 1400, c: 338, cod: "P5WATCHD36m" }] }
+    ],
+    "AirPods": [
+        { tipo: "Accidental", meses: 12, rangos: [{ hasta: 100, c: 7, cod: "P1AIRPODD12m" }, { hasta: 200, c: 11, cod: "P2AIRPODD12m" }, { hasta: 400, c: 18, cod: "P3AIRPODD12m" }, { hasta: 600, c: 27, cod: "P4AIRPODD12m" }, { hasta: 800, c: 36, cod: "P5AIRPODD12m" }, { hasta: 1000, c: 45, cod: "P6AIRPODD12m" }] },
+        { tipo: "Accidental", meses: 18, rangos: [{ hasta: 100, c: 11, cod: "P1AIRPODD18m" }, { hasta: 200, c: 17, cod: "P2AIRPODD18m" }, { hasta: 400, c: 27, cod: "P3AIRPODD18m" }, { hasta: 600, c: 41, cod: "P4AIRPODD18m" }, { hasta: 800, c: 54, cod: "P5AIRPODD18m" }, { hasta: 1000, c: 68, cod: "P6AIRPODD18m" }] },
+        { tipo: "Accidental", meses: 24, rangos: [{ hasta: 100, c: 13, cod: "P1AIRPODD24m" }, { hasta: 200, c: 20, cod: "P2AIRPODD24m" }, { hasta: 400, c: 33, cod: "P3AIRPODD24m" }, { hasta: 600, c: 49, cod: "P4AIRPODD24m" }, { hasta: 800, c: 65, cod: "P5AIRPODD24m" }, { hasta: 1000, c: 81, cod: "P6AIRPODD24m" }] },
+        { tipo: "Accidental", meses: 36, rangos: [{ hasta: 100, c: 19, cod: "P1AIRPODD36m" }, { hasta: 200, c: 29, cod: "P2AIRPODD36m" }, { hasta: 400, c: 47, cod: "P3AIRPODD36m" }, { hasta: 600, c: 71, cod: "P4AIRPODD36m" }, { hasta: 800, c: 94, cod: "P5AIRPODD36m" }, { hasta: 1000, c: 117, cod: "P6AIRPODD36m" }] },
+        { tipo: "Robo + Accidental", meses: 12, rangos: [{ hasta: 100, c: 21, cod: "P1AIRPODDR12m" }, { hasta: 200, c: 38, cod: "P2AIRPODDR12m" }, { hasta: 400, c: 69, cod: "P3AIRPODDR12m" }, { hasta: 600, c: 105, cod: "P4AIRPODDR12m" }, { hasta: 800, c: 142, cod: "P5AIRPODDR12m" }, { hasta: 1000, c: 178, cod: "P6AIRPODDR12m" }] },
+        { tipo: "Robo + Accidental", meses: 18, rangos: [{ hasta: 100, c: 32, cod: "P1AIRPODDR18m" }, { hasta: 200, c: 57, cod: "P2AIRPODDR18m" }, { hasta: 400, c: 104, cod: "P3AIRPODDR18m" }, { hasta: 600, c: 158, cod: "P4AIRPODDR18m" }, { hasta: 800, c: 213, cod: "P5AIRPODDR18m" }, { hasta: 1000, c: 267, cod: "P6AIRPODDR18m" }] },
+        { tipo: "Robo + Accidental", meses: 24, rangos: [{ hasta: 100, c: 38, cod: "P1AIRPODDR24m" }, { hasta: 200, c: 69, cod: "P2AIRPODDR24m" }, { hasta: 400, c: 125, cod: "P3AIRPODDR24m" }, { hasta: 600, c: 189, cod: "P4AIRPODDR24m" }, { hasta: 800, c: 256, cod: "P5AIRPODDR24m" }, { hasta: 1000, c: 321, cod: "P6AIRPODDR24m" }] },
+        { tipo: "Robo + Accidental", meses: 36, rangos: [{ hasta: 100, c: 55, cod: "P1AIRPODDR36m" }, { hasta: 200, c: 99, cod: "P2AIRPODDR36m" }, { hasta: 400, c: 180, cod: "P3AIRPODDR36m" }, { hasta: 600, c: 273, cod: "P4AIRPODDR36m" }, { hasta: 800, c: 370, cod: "P5AIRPODDR36m" }, { hasta: 1000, c: 463, cod: "P6AIRPODDR36m" }] }
     ]
 };
 
 // ESTADO GLOBAL
 let dispositivoActual = "iPhone";
+
+// DESCUENTO: tipo seleccionado con los botones $ y %
+let descuentoTipo = "monto";
+
+function elegirTipoDescuento(tipo) {
+    descuentoTipo = tipo;
+    document.getElementById("btn-desc-monto").classList.toggle("activo", tipo === "monto");
+    document.getElementById("btn-desc-porcentaje").classList.toggle("activo", tipo === "porcentaje");
+    actualizarResumen();
+}
 
 // ACCESORIOS LIBRES: el asesor escribe nombre, precio y cantidad de cada uno
 let accesorios = [];
@@ -957,8 +1002,17 @@ function cambiarDispositivo(event, dispositivo) {
 
     document.getElementById("precio-dispositivo").value = "";
     document.getElementById("descuento-valor").value = "";
-    document.getElementById("descuento-tipo").value = "monto";
+    elegirTipoDescuento("monto");
     accesorios = [];
+
+    // Audio no tiene seguro: se oculta la opción y se desmarca
+    const aplicaSeguro = !!dbSeguros[dispositivoActual];
+    document.getElementById("grupo-seguro").style.display = aplicaSeguro ? "" : "none";
+    if (!aplicaSeguro) {
+        document.getElementById("agregar-seguro").checked = false;
+        document.getElementById("seguro-selector-container").style.display = "none";
+        document.getElementById("seguro-select").value = "";
+    }
 
     renderizarAccesorios();
     renderizarOpcionesGarex();
@@ -991,13 +1045,7 @@ function renderizarAccesorios() {
     const container = document.getElementById("accesorios-lista");
     container.innerHTML = "";
 
-    if (accesorios.length === 0) {
-        const vacio = document.createElement("div");
-        vacio.className = "accesorios-vacio";
-        vacio.textContent = "Sin accesorios. Usa «+ Agregar accesorio» para añadir uno.";
-        container.appendChild(vacio);
-        return;
-    }
+    if (accesorios.length === 0) return;
 
     accesorios.forEach((acc, index) => {
         const fila = document.createElement("div");
@@ -1012,7 +1060,8 @@ function renderizarAccesorios() {
 
         const precio = document.createElement("input");
         precio.type = "number";
-        precio.className = "acc-precio";
+        precio.className = "acc-precio sin-flechas";
+        precio.setAttribute("inputmode", "decimal");
         precio.placeholder = "$ Precio";
         precio.min = "0";
         precio.step = "0.01";
@@ -1024,7 +1073,7 @@ function renderizarAccesorios() {
 
         const cantidad = document.createElement("input");
         cantidad.type = "number";
-        cantidad.className = "acc-cant";
+        cantidad.className = "acc-cant sin-flechas";
         cantidad.min = "1";
         cantidad.setAttribute("inputmode", "numeric");
         cantidad.title = "Cantidad";
@@ -1142,17 +1191,13 @@ function actualizarResumen() {
     document.getElementById("grupo-descuento").style.display = precioDispositivo > 0 ? "" : "none";
     let descuento = 0;
     if (precioDispositivo > 0) {
-        const tipoDesc = document.getElementById("descuento-tipo").value;
+        const tipoDesc = descuentoTipo;
         const valorDesc = Math.max(0, parseFloat(document.getElementById("descuento-valor").value) || 0);
         descuento = (tipoDesc === "porcentaje")
             ? precioDispositivo * Math.min(valorDesc, 100) / 100
             : Math.min(valorDesc, precioDispositivo);
         descuento = Math.round(descuento * 100) / 100;
     }
-    const infoDesc = document.getElementById("descuento-info");
-    infoDesc.innerHTML = descuento > 0
-        ? `Precio con descuento: <strong>${formatoUSD.format(precioDispositivo - descuento)}</strong> (-${formatoUSD.format(descuento)}). El Garex y el seguro se calculan con el precio original.`
-        : "";
     
     let costoGarex = 0;
     let infoGarex = null;
