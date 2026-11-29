@@ -270,67 +270,6 @@ select:focus, input[type="number"]:focus, input[type="text"]:focus {
     background: #FF453A;
 }
 
-
-/* DESPLEGABLE DE ACCESORIOS */
-.acc-desplegable {
-    background: rgba(255,255,255,0.45);
-    border: 1px solid rgba(255,255,255,0.85);
-    border-radius: 14px;
-    overflow: hidden;
-}
-.acc-desplegable summary {
-    list-style: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 14px;
-    font-size: 14px;
-    font-weight: 600;
-    color: #1D1D1F;
-    user-select: none;
-}
-.acc-desplegable summary::-webkit-details-marker { display: none; }
-.acc-resumen-badge { margin-left: auto; font-size: 12px; font-weight: 500; color: #86868b; }
-.acc-flecha { transition: transform 0.2s ease; font-size: 12px; color: #86868b; }
-.acc-desplegable[open] .acc-flecha { transform: rotate(180deg); }
-.acc-cuerpo { padding: 0 14px 14px; }
-.acc-nuevo { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
-.acc-nuevo input[type="text"] { flex: 1; min-width: 0; }
-.acc-nuevo input[type="number"] { width: 100px; flex-shrink: 0; }
-.btn-acc-agregar {
-    background: #0071E3; color: #fff; border: none; border-radius: 12px;
-    padding: 12px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
-    width: auto; margin-top: 0; flex-shrink: 0;
-}
-.btn-acc-agregar:hover { background: #0077ED; }
-.acc-vacio { font-size: 12px; color: #86868b; text-align: center; padding: 4px 0; }
-.acc-total-linea { font-size: 12px; color: #86868b; }
-
-/* DESCUENTO */
-.descuento-box {
-    margin-top: 10px;
-    padding: 12px 14px;
-    background: rgba(255,255,255,0.45);
-    border: 1px solid rgba(255,255,255,0.85);
-    border-radius: 14px;
-}
-.descuento-check { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
-.descuento-check input { width: 18px; height: 18px; accent-color: #0071E3; cursor: pointer; flex-shrink: 0; }
-.descuento-check label { display: inline; margin: 0; font-size: 14px; font-weight: 500; color: #1D1D1F; text-transform: none; letter-spacing: normal; cursor: pointer; }
-.descuento-campos { display: none; gap: 8px; margin-top: 10px; align-items: center; }
-.descuento-campos.activo { display: flex; }
-.descuento-campos input[type="number"] { flex: 1; min-width: 0; }
-.descuento-tipo { display: flex; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.9); flex-shrink: 0; }
-.descuento-tipo button {
-    background: rgba(255,255,255,0.6); color: #1D1D1F; border: none; padding: 12px 16px;
-    font-size: 14px; font-weight: 600; cursor: pointer; width: auto; margin: 0; border-radius: 0;
-}
-.descuento-tipo button.activo { background: #0071E3; color: #fff; }
-.descuento-info { font-size: 12px; color: #86868b; margin-top: 8px; display: none; }
-.descuento-info.activo { display: block; }
-
 /* CHECKBOX GROUP */
 .checkbox-group {
     display: flex;
@@ -405,6 +344,50 @@ select:focus, input[type="number"]:focus, input[type="text"]:focus {
     color: #0071E3;
     font-weight: 700;
     flex-shrink: 0;
+}
+
+/* DESCUENTO Y ACCESORIOS LIBRES */
+.descuento-fila { display: flex; gap: 10px; }
+.descuento-fila select { flex: 0 0 46%; }
+.descuento-info { font-size: 12px; color: #86868b; margin-top: 8px; }
+.descuento-info strong { color: #34C759; }
+
+.accesorio-fila {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.45);
+    border: 1px solid rgba(255,255,255,0.85);
+    border-radius: 14px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+.accesorio-fila .acc-nombre { flex: 1; min-width: 0; font-size: 14px; padding: 9px 10px; }
+.accesorio-fila .acc-precio { flex: 0 0 96px; width: 96px; font-size: 13px; padding: 9px 8px; text-align: right; }
+.accesorio-fila .acc-cant { flex: 0 0 56px; width: 56px; font-size: 13px; padding: 9px 6px; text-align: center; }
+.accesorio-fila .btn-eliminar { flex-shrink: 0; }
+button.btn-agregar-acc {
+    margin-top: 5px;
+    background: #0071E3;
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(0,113,227,0.3);
+}
+button.btn-agregar-acc:hover { background: #0077ED; }
+
+/* Cantidad: se escribe el número, sin flechitas */
+.accesorio-fila .acc-cant::-webkit-outer-spin-button,
+.accesorio-fila .acc-cant::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.accesorio-fila .acc-cant { -moz-appearance: textfield; appearance: textfield; }
+
+.accesorios-vacio { font-size: 13px; color: #86868b; margin: 4px 0 10px 0; }
+
+@media (max-width: 600px) {
+    .accesorio-fila { flex-wrap: wrap; }
+    .accesorio-fila .acc-nombre { flex: 1 1 100%; }
+    .accesorio-fila .acc-precio { flex: 1; width: auto; }
 }
 
 /* GUÍA TRADE-IN (visor visual) */
@@ -666,9 +649,6 @@ button:active {
     h2 { font-size: 20px; }
     select, input[type="number"], input[type="text"] { padding: 14px; font-size: 16px; }
     .accesorio-item { flex-direction: column; align-items: flex-start; gap: 8px; }
-    .acc-nuevo { flex-wrap: wrap; }
-    .acc-nuevo input[type="text"] { flex-basis: 100%; }
-    .acc-nuevo input[type="number"] { flex: 1; width: auto; }
     .accesorio-inputs { width: 100%; justify-content: space-between; }
     .checkbox-group { flex-direction: column; align-items: flex-start; gap: 8px; }
     .agregado-selector { width: 100%; }
@@ -688,8 +668,6 @@ button:active {
     }
     h2,
     .accesorio-nombre,
-    .acc-desplegable summary,
-    .descuento-check label,
     .checkbox-group label,
     .resumen-item.total,
     .modal-content h3 { color: #ffffff; }
@@ -701,15 +679,10 @@ button:active {
         border-color: rgba(255,255,255,0.15);
         color: #ffffff;
     }
-    .descuento-tipo { border-color: rgba(255,255,255,0.15); }
-    .descuento-tipo button { background: rgba(255,255,255,0.08); color: #ffffff; }
-    .descuento-tipo button.activo { background: #0071E3; }
     .dispositivo-card { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); color: #ffffff; }
     .dispositivo-card.activo { background: #0071E3; border-color: #0071E3; }
     .total-crc-box { background: rgba(255,255,255,0.08); }
     .accesorio-item,
-    .acc-desplegable,
-    .descuento-box,
     .checkbox-group,
     .tipo-cambio-info { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); }
     .resumen-item { border-bottom-color: rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); }
@@ -755,40 +728,24 @@ button:active {
         <div class="form-group">
             <label>Precio del Dispositivo Base ($)</label>
             <input type="number" id="precio-dispositivo" placeholder="0.00" step="0.01" min="0" oninput="actualizarPrecioDispositivo()">
+        </div>
 
-            <div class="descuento-box" id="descuento-box" style="display: none;">
-                <div class="descuento-check">
-                    <input type="checkbox" id="aplicar-descuento" onchange="toggleDescuento()">
-                    <label for="aplicar-descuento">Aplicar descuento</label>
-                </div>
-                <div class="descuento-campos" id="descuento-campos">
-                    <input type="number" id="descuento-valor" placeholder="0" min="0" step="0.01" oninput="actualizarResumen()">
-                    <div class="descuento-tipo">
-                        <button type="button" id="desc-tipo-monto" class="activo" onclick="setTipoDescuento('monto')">$</button>
-                        <button type="button" id="desc-tipo-porc" onclick="setTipoDescuento('porcentaje')">%</button>
-                    </div>
-                </div>
-                <div class="descuento-info" id="descuento-info"></div>
+        <div class="form-group" id="grupo-descuento" style="display: none;">
+            <label>Descuento al Dispositivo (opcional)</label>
+            <div class="descuento-fila">
+                <select id="descuento-tipo" onchange="actualizarResumen()">
+                    <option value="monto">Monto ($)</option>
+                    <option value="porcentaje">Porcentaje (%)</option>
+                </select>
+                <input type="number" id="descuento-valor" placeholder="0" min="0" step="0.01" oninput="actualizarResumen()">
             </div>
+            <div class="descuento-info" id="descuento-info"></div>
         </div>
 
         <div class="form-group">
             <label>Accesorios</label>
-            <details class="acc-desplegable" id="acc-desplegable">
-                <summary>
-                    <span>Agregar accesorios</span>
-                    <span class="acc-resumen-badge" id="acc-badge">Ninguno</span>
-                    <span class="acc-flecha">▼</span>
-                </summary>
-                <div class="acc-cuerpo">
-                    <div class="acc-nuevo">
-                        <input type="text" id="acc-nombre" placeholder="Nombre (ej. Case, AirPods)" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarAccesorio();}">
-                        <input type="number" id="acc-precio" placeholder="$ Precio" min="0" step="0.01" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarAccesorio();}">
-                        <button type="button" class="btn-acc-agregar" onclick="agregarAccesorio()">+ Agregar</button>
-                    </div>
-                    <div id="accesorios-adicionales-container"></div>
-                </div>
-            </details>
+            <div id="accesorios-lista"></div>
+            <button type="button" class="btn-agregar-acc" onclick="agregarAccesorio()">+ Agregar accesorio</button>
         </div>
 
         <div class="form-group">
@@ -853,7 +810,7 @@ button:active {
             <span id="precio-dispositivo-display" class="precio-moneda">$0.00</span>
         </div>
 
-        <div class="resumen-item" id="fila-descuento" style="display: none;">
+        <div class="resumen-item">
             <span>Descuento:</span>
             <span id="descuento-display" class="precio-moneda">-$0.00</span>
         </div>
@@ -931,11 +888,11 @@ button:active {
 </div>
 
 <script>
-// MATRICES GAREX Y SEGUROS (fuente: seguros_ordenados_1-3.xlsx) — cod = código del producto
+// MATRICES GAREX Y SEGUROS (fuente: Referencias_Insurama_191126.xlsx) — cod = código del producto
 const dbGarex = {
     "iPhone": [
-        { mesesAdic: 12, rangos: [{ hasta: 250, costo: 13.33, cod: "GAIPH-12-250" }, { hasta: 500, costo: 26.67, cod: "GAIPH-12-500" }, { hasta: 1000, costo: 33.33, cod: "GAIPH-12-1000" }, { hasta: 1500, costo: 40, cod: "GAIPH-12-1500" }, { hasta: 2000, costo: 46.67, cod: "GAIPH-12-2000" }, { hasta: 2500, costo: 50, cod: "GAIPH-12-2500" }] },
-        { mesesAdic: 24, rangos: [{ hasta: 250, costo: 20, cod: "GAIPH-24-250" }, { hasta: 500, costo: 40, cod: "GAIPH-24-500" }, { hasta: 1000, costo: 50, cod: "GAIPH-24-1000" }, { hasta: 1500, costo: 60, cod: "GAIPH-24-1500" }, { hasta: 2000, costo: 70, cod: "GAIPH-24-2000" }, { hasta: 2500, costo: 75, cod: "GAIPH-24-2500" }] }
+        { mesesAdic: 12, rangos: [{ hasta: 250, costo: 13.33, cod: "GAIPH-12-250" }, { hasta: 500, costo: 26.67, cod: "GAIPH-12-500" }, { hasta: 1000, costo: 33.33, cod: "GAIPH-12-1000" }, { hasta: 1500, costo: 40, cod: "GAIPH-12-1500" }, { hasta: 2000, costo: 46.67, cod: "GAIPH-12-2000" }, { hasta: 2500, costo: 50, cod: "GAIPH-12-2500" }, { hasta: 3000, costo: 60, cod: "GAIPH-12-3000" }, { hasta: 3500, costo: 70, cod: "GAIPH-12-3500" }, { hasta: 4000, costo: 80, cod: "GAIPH-12-4000" }, { hasta: 4800, costo: 90.4, cod: "GAIPH-12-4800" }] },
+        { mesesAdic: 24, rangos: [{ hasta: 250, costo: 20, cod: "GAIPH-24-250" }, { hasta: 500, costo: 40, cod: "GAIPH-24-500" }, { hasta: 1000, costo: 50, cod: "GAIPH-24-1000" }, { hasta: 1500, costo: 60, cod: "GAIPH-24-1500" }, { hasta: 2000, costo: 70, cod: "GAIPH-24-2000" }, { hasta: 2500, costo: 75, cod: "GAIPH-24-2500" }, { hasta: 3000, costo: 90, cod: "GAIPH-24-3000" }, { hasta: 3500, costo: 105, cod: "GAIPH-24-3500" }, { hasta: 4000, costo: 120, cod: "GAIPH-24-4000" }, { hasta: 4800, costo: 135, cod: "GAIPH-24-4800" }] }
     ],
     "Otros": [
         { mesesAdic: 36, rangos: [{ hasta: 50, costo: 6, cod: "GAGEN-36-50" }, { hasta: 100, costo: 10, cod: "GAGEN-36-100" }, { hasta: 250, costo: 20, cod: "GAGEN-36-250" }, { hasta: 500, costo: 40, cod: "GAGEN-36-500" }, { hasta: 1000, costo: 50, cod: "GAGEN-36-1000" }, { hasta: 1500, costo: 60, cod: "GAGEN-36-1500" }, { hasta: 2000, costo: 70, cod: "GAGEN-36-2000" }, { hasta: 2500, costo: 75, cod: "GAGEN-36-2500" }, { hasta: 3000, costo: 85, cod: "GAGEN-36-3000" }, { hasta: 5000, costo: 110, cod: "GAGEN-36-5000" }] }
@@ -944,45 +901,52 @@ const dbGarex = {
 
 const dbSeguros = {
     "iPhone": [
-        { tipo: "Robo y Hurto", meses: 12, rangos: [{ hasta: 450, c: 40, cod: "P1IPHONER12m" }, { hasta: 650, c: 64, cod: "P2IPHONER12m" }, { hasta: 900, c: 90, cod: "P3IPHONER12m" }, { hasta: 1250, c: 95, cod: "P4IPHONER12m" }, { hasta: 1625, c: 140, cod: "P5IPHONER12m" }, { hasta: 2000, c: 175, cod: "P6IPHONER12m" }, { hasta: 2375, c: 210, cod: "P7IPHONER12m" }, { hasta: 3000, c: 255, cod: "P8IPHONER12m" }] },
-        { tipo: "Robo y Hurto", meses: 18, rangos: [{ hasta: 450, c: 55, cod: "P1IPHONER18m" }, { hasta: 650, c: 90, cod: "P2IPHONER18m" }, { hasta: 900, c: 125, cod: "P3IPHONER18m" }, { hasta: 1250, c: 135, cod: "P4IPHONER18m" }, { hasta: 1625, c: 195, cod: "P5IPHONER18m" }, { hasta: 2000, c: 245, cod: "P6IPHONER18m" }, { hasta: 2375, c: 295, cod: "P7IPHONER18m" }, { hasta: 3000, c: 360, cod: "P8IPHONER18m" }] },
-        { tipo: "Robo y Hurto", meses: 24, rangos: [{ hasta: 450, c: 65, cod: "P1IPHONER24m" }, { hasta: 650, c: 105, cod: "P2IPHONER24m" }, { hasta: 900, c: 140, cod: "P3IPHONER24m" }, { hasta: 1250, c: 150, cod: "P4IPHONER24m" }, { hasta: 1625, c: 220, cod: "P5IPHONER24m" }, { hasta: 2000, c: 280, cod: "P6IPHONER24m" }, { hasta: 2375, c: 340, cod: "P7IPHONER24m" }, { hasta: 3000, c: 410, cod: "P8IPHONER24m" }] },
-        { tipo: "Robo + Accidental", meses: 12, rangos: [{ hasta: 450, c: 80, cod: "P1IPHONED12m" }, { hasta: 650, c: 130, cod: "P2IPHONED12m" }, { hasta: 900, c: 185, cod: "P3IPHONED12m" }, { hasta: 1250, c: 195, cod: "P4IPHONED12m" }, { hasta: 1625, c: 280, cod: "P5IPHONED12m" }, { hasta: 2000, c: 355, cod: "P6IPHONED12m" }, { hasta: 2375, c: 430, cod: "P7IPHONED12m" }, { hasta: 3000, c: 520, cod: "P8IPHONED12m" }] },
-        { tipo: "Robo + Accidental", meses: 18, rangos: [{ hasta: 450, c: 115, cod: "P1IPHONED18m" }, { hasta: 650, c: 180, cod: "P2IPHONED18m" }, { hasta: 900, c: 255, cod: "P3IPHONED18m" }, { hasta: 1250, c: 275, cod: "P4IPHONED18m" }, { hasta: 1625, c: 395, cod: "P5IPHONED18m" }, { hasta: 2000, c: 495, cod: "P6IPHONED18m" }, { hasta: 2375, c: 600, cod: "P7IPHONED18m" }, { hasta: 3000, c: 730, cod: "P8IPHONED18m" }] },
-        { tipo: "Robo + Accidental", meses: 24, rangos: [{ hasta: 450, c: 130, cod: "P1IPHONED24m" }, { hasta: 650, c: 205, cod: "P2IPHONED24m" }, { hasta: 900, c: 290, cod: "P3IPHONED24m" }, { hasta: 1250, c: 310, cod: "P4IPHONED24m" }, { hasta: 1625, c: 450, cod: "P5IPHONED24m" }, { hasta: 2000, c: 565, cod: "P6IPHONED24m" }, { hasta: 2375, c: 690, cod: "P7IPHONED24m" }, { hasta: 3000, c: 835, cod: "P8IPHONED24m" }] }
+        { tipo: "Robo y Hurto", meses: 12, rangos: [{ hasta: 450, c: 40, cod: "P1IPHONER12m" }, { hasta: 650, c: 64, cod: "P2IPHONER12m" }, { hasta: 900, c: 90, cod: "P3IPHONER12m" }, { hasta: 1250, c: 95, cod: "P4IPHONER12m" }, { hasta: 1625, c: 140, cod: "P5IPHONER12m" }, { hasta: 2000, c: 175, cod: "P6IPHONER12m" }, { hasta: 2375, c: 210, cod: "P7IPHONER12m" }, { hasta: 3000, c: 255, cod: "P8IPHONER12m" }, { hasta: 3700, c: 285, cod: "P9IPHONER12m" }, { hasta: 4800, c: 313, cod: "P10IPHONER12m" }] },
+        { tipo: "Robo y Hurto", meses: 18, rangos: [{ hasta: 450, c: 55, cod: "P1IPHONER18m" }, { hasta: 650, c: 90, cod: "P2IPHONER18m" }, { hasta: 900, c: 125, cod: "P3IPHONER18m" }, { hasta: 1250, c: 135, cod: "P4IPHONER18m" }, { hasta: 1625, c: 195, cod: "P5IPHONER18m" }, { hasta: 2000, c: 245, cod: "P6IPHONER18m" }, { hasta: 2375, c: 295, cod: "P7IPHONER18m" }, { hasta: 3000, c: 360, cod: "P8IPHONER18m" }, { hasta: 3700, c: 403, cod: "P9IPHONER18m" }, { hasta: 4800, c: 442, cod: "P10IPHONER18m" }] },
+        { tipo: "Robo y Hurto", meses: 24, rangos: [{ hasta: 450, c: 65, cod: "P1IPHONER24m" }, { hasta: 650, c: 105, cod: "P2IPHONER24m" }, { hasta: 900, c: 140, cod: "P3IPHONER24m" }, { hasta: 1250, c: 150, cod: "P4IPHONER24m" }, { hasta: 1625, c: 220, cod: "P5IPHONER24m" }, { hasta: 2000, c: 280, cod: "P6IPHONER24m" }, { hasta: 2375, c: 340, cod: "P7IPHONER24m" }, { hasta: 3000, c: 410, cod: "P8IPHONER24m" }, { hasta: 3700, c: 458, cod: "P9IPHONER24m" }, { hasta: 4800, c: 504, cod: "P10IPHONER24m" }] },
+        { tipo: "Robo y Hurto", meses: 36, rangos: [{ hasta: 450, c: 104, cod: "P1IPHONER36m" }, { hasta: 650, c: 167, cod: "P2IPHONER36m" }, { hasta: 900, c: 234, cod: "P3IPHONER36m" }, { hasta: 1250, c: 247, cod: "P4IPHONER36m" }, { hasta: 1625, c: 364, cod: "P5IPHONER36m" }, { hasta: 2000, c: 455, cod: "P6IPHONER36m" }, { hasta: 2375, c: 546, cod: "P7IPHONER36m" }, { hasta: 3000, c: 663, cod: "P8IPHONER36m" }, { hasta: 3700, c: 741, cod: "P9IPHONER36m" }, { hasta: 4800, c: 814, cod: "P10IPHONER36m" }] },
+        { tipo: "Robo + Accidental", meses: 12, rangos: [{ hasta: 450, c: 80, cod: "P1IPHONED12m" }, { hasta: 650, c: 130, cod: "P2IPHONED12m" }, { hasta: 900, c: 185, cod: "P3IPHONED12m" }, { hasta: 1250, c: 195, cod: "P4IPHONED12m" }, { hasta: 1625, c: 280, cod: "P5IPHONED12m" }, { hasta: 2000, c: 355, cod: "P6IPHONED12m" }, { hasta: 2375, c: 430, cod: "P7IPHONED12m" }, { hasta: 3000, c: 520, cod: "P8IPHONED12m" }, { hasta: 3700, c: 587, cod: "P9IPHONED12m" }, { hasta: 4800, c: 685, cod: "P10IPHONED12m" }] },
+        { tipo: "Robo + Accidental", meses: 18, rangos: [{ hasta: 450, c: 115, cod: "P1IPHONED18m" }, { hasta: 650, c: 180, cod: "P2IPHONED18m" }, { hasta: 900, c: 255, cod: "P3IPHONED18m" }, { hasta: 1250, c: 275, cod: "P4IPHONED18m" }, { hasta: 1625, c: 395, cod: "P5IPHONED18m" }, { hasta: 2000, c: 495, cod: "P6IPHONED18m" }, { hasta: 2375, c: 600, cod: "P7IPHONED18m" }, { hasta: 3000, c: 730, cod: "P8IPHONED18m" }, { hasta: 3700, c: 820, cod: "P9IPHONED18m" }, { hasta: 4800, c: 960, cod: "P10IPHONED18m" }] },
+        { tipo: "Robo + Accidental", meses: 24, rangos: [{ hasta: 450, c: 130, cod: "P1IPHONED24m" }, { hasta: 650, c: 205, cod: "P2IPHONED24m" }, { hasta: 900, c: 290, cod: "P3IPHONED24m" }, { hasta: 1250, c: 310, cod: "P4IPHONED24m" }, { hasta: 1625, c: 450, cod: "P5IPHONED24m" }, { hasta: 2000, c: 565, cod: "P6IPHONED24m" }, { hasta: 2375, c: 690, cod: "P7IPHONED24m" }, { hasta: 3000, c: 835, cod: "P8IPHONED24m" }, { hasta: 3700, c: 940, cod: "P9IPHONED24m" }, { hasta: 4800, c: 1095, cod: "P10IPHONED24m" }] },
+        { tipo: "Robo + Accidental", meses: 36, rangos: [{ hasta: 450, c: 208, cod: "P1IPHONED36m" }, { hasta: 650, c: 338, cod: "P2IPHONED36m" }, { hasta: 900, c: 481, cod: "P3IPHONED36m" }, { hasta: 1250, c: 507, cod: "P4IPHONED36m" }, { hasta: 1625, c: 728, cod: "P5IPHONED36m" }, { hasta: 2000, c: 923, cod: "P6IPHONED36m" }, { hasta: 2375, c: 1118, cod: "P7IPHONED36m" }, { hasta: 3000, c: 1352, cod: "P8IPHONED36m" }, { hasta: 3700, c: 1530, cod: "P9IPHONED36m" }, { hasta: 4800, c: 1780, cod: "P10IPHONED36m" }] }
     ],
     "MacBook": [
         { tipo: "Accidental", meses: 12, rangos: [{ hasta: 800, c: 45, cod: "P1MACD12m" }, { hasta: 1000, c: 60, cod: "P2MACD12m" }, { hasta: 1500, c: 75, cod: "P3MACD12m" }, { hasta: 2000, c: 130, cod: "P4MACD12m" }, { hasta: 2500, c: 155, cod: "P5MACD12m" }, { hasta: 4250, c: 195, cod: "P6MACD12m" }, { hasta: 5000, c: 280, cod: "P7MACD12m" }, { hasta: 6250, c: 340, cod: "P8MACD12m" }] },
         { tipo: "Accidental", meses: 18, rangos: [{ hasta: 800, c: 65, cod: "P1MACD18m" }, { hasta: 1000, c: 85, cod: "P2MACD18m" }, { hasta: 1500, c: 110, cod: "P3MACD18m" }, { hasta: 2000, c: 180, cod: "P4MACD18m" }, { hasta: 2500, c: 215, cod: "P5MACD18m" }, { hasta: 4250, c: 275, cod: "P6MACD18m" }, { hasta: 5000, c: 390, cod: "P7MACD18m" }, { hasta: 6250, c: 475, cod: "P8MACD18m" }] },
         { tipo: "Accidental", meses: 24, rangos: [{ hasta: 800, c: 70, cod: "P1MACD24m" }, { hasta: 1000, c: 100, cod: "P2MACD24m" }, { hasta: 1500, c: 125, cod: "P3MACD24m" }, { hasta: 2000, c: 210, cod: "P4MACD24m" }, { hasta: 2500, c: 245, cod: "P5MACD24m" }, { hasta: 4250, c: 310, cod: "P6MACD24m" }, { hasta: 5000, c: 445, cod: "P7MACD24m" }, { hasta: 6250, c: 540, cod: "P8MACD24m" }] },
+        { tipo: "Accidental", meses: 36, rangos: [{ hasta: 800, c: 117, cod: "P1MACD36m" }, { hasta: 1000, c: 156, cod: "P2MACD36m" }, { hasta: 1500, c: 195, cod: "P3MACD36m" }, { hasta: 2000, c: 338, cod: "P4MACD36m" }, { hasta: 2500, c: 403, cod: "P5MACD36m" }, { hasta: 4250, c: 507, cod: "P6MACD36m" }, { hasta: 5000, c: 728, cod: "P7MACD36m" }, { hasta: 6250, c: 884, cod: "P8MACD36m" }] },
         { tipo: "Robo + Accidental", meses: 12, rangos: [{ hasta: 800, c: 70, cod: "P1MACRD12m" }, { hasta: 1000, c: 95, cod: "P2MACRD12m" }, { hasta: 1500, c: 130, cod: "P3MACRD12m" }, { hasta: 2000, c: 215, cod: "P4MACRD12m" }, { hasta: 2500, c: 280, cod: "P5MACRD12m" }, { hasta: 4250, c: 355, cod: "P6MACRD12m" }, { hasta: 5000, c: 510, cod: "P7MACRD12m" }, { hasta: 6250, c: 615, cod: "P8MACRD12m" }] },
         { tipo: "Robo + Accidental", meses: 18, rangos: [{ hasta: 800, c: 95, cod: "P1MACRD18m" }, { hasta: 1000, c: 130, cod: "P2MACRD18m" }, { hasta: 1500, c: 180, cod: "P3MACRD18m" }, { hasta: 2000, c: 305, cod: "P4MACRD18m" }, { hasta: 2500, c: 390, cod: "P5MACRD18m" }, { hasta: 4250, c: 500, cod: "P6MACRD18m" }, { hasta: 5000, c: 710, cod: "P7MACRD18m" }, { hasta: 6250, c: 865, cod: "P8MACRD18m" }] },
-        { tipo: "Robo + Accidental", meses: 24, rangos: [{ hasta: 800, c: 110, cod: "P1MACRD24m" }, { hasta: 1000, c: 150, cod: "P2MACRD24m" }, { hasta: 1500, c: 210, cod: "P3MACRD24m" }, { hasta: 2000, c: 345, cod: "P4MACRD24m" }, { hasta: 2500, c: 450, cod: "P5MACRD24m" }, { hasta: 4250, c: 570, cod: "P6MACRD24m" }, { hasta: 5000, c: 810, cod: "P7MACRD24m" }, { hasta: 6250, c: 985, cod: "P8MACRD24m" }] }
+        { tipo: "Robo + Accidental", meses: 24, rangos: [{ hasta: 800, c: 110, cod: "P1MACRD24m" }, { hasta: 1000, c: 150, cod: "P2MACRD24m" }, { hasta: 1500, c: 210, cod: "P3MACRD24m" }, { hasta: 2000, c: 345, cod: "P4MACRD24m" }, { hasta: 2500, c: 450, cod: "P5MACRD24m" }, { hasta: 4250, c: 570, cod: "P6MACRD24m" }, { hasta: 5000, c: 810, cod: "P7MACRD24m" }, { hasta: 6250, c: 985, cod: "P8MACRD24m" }] },
+        { tipo: "Robo + Accidental", meses: 36, rangos: [{ hasta: 800, c: 182, cod: "P1MACRD36m" }, { hasta: 1000, c: 247, cod: "P2MACRD36m" }, { hasta: 1500, c: 338, cod: "P3MACRD36m" }, { hasta: 2000, c: 559, cod: "P4MACRD36m" }, { hasta: 2500, c: 728, cod: "P5MACRD36m" }, { hasta: 4250, c: 923, cod: "P6MACRD36m" }, { hasta: 5000, c: 1326, cod: "P7MACRD36m" }, { hasta: 6250, c: 1599, cod: "P8MACRD36m" }] }
     ],
     "iPad": [
         { tipo: "Robo y Hurto", meses: 12, rangos: [{ hasta: 450, c: 25, cod: "P1IPADR12m" }, { hasta: 650, c: 40, cod: "P2IPADR12m" }, { hasta: 900, c: 55, cod: "P3IPADR12m" }, { hasta: 1250, c: 65, cod: "P4IPADR12m" }, { hasta: 1625, c: 85, cod: "P5IPADR12m" }, { hasta: 2000, c: 105, cod: "P6IPADR12m" }, { hasta: 2375, c: 125, cod: "P7IPADR12m" }, { hasta: 2625, c: 145, cod: "P8IPADR12m" }, { hasta: 2875, c: 160, cod: "P9IPADR12m" }, { hasta: 3125, c: 175, cod: "P10IPADR12m" }, { hasta: 3500, c: 190, cod: "P11IPADR12m" }, { hasta: 3875, c: 210, cod: "P12IPADR12m" }, { hasta: 5000, c: 285, cod: "P13IPADR12m" }] },
         { tipo: "Robo y Hurto", meses: 18, rangos: [{ hasta: 450, c: 35, cod: "P1IPADR18m" }, { hasta: 650, c: 55, cod: "P2IPADR18m" }, { hasta: 900, c: 75, cod: "P3IPADR18m" }, { hasta: 1250, c: 90, cod: "P4IPADR18m" }, { hasta: 1625, c: 116, cod: "P5IPADR18m" }, { hasta: 2000, c: 145, cod: "P6IPADR18m" }, { hasta: 2375, c: 175, cod: "P7IPADR18m" }, { hasta: 2625, c: 200, cod: "P8IPADR18m" }, { hasta: 2875, c: 220, cod: "P9IPADR18m" }, { hasta: 3125, c: 240, cod: "P10IPADR18m" }, { hasta: 3500, c: 265, cod: "P11IPADR18m" }, { hasta: 3875, c: 295, cod: "P12IPADR18m" }, { hasta: 5000, c: 400, cod: "P13IPADR18m" }] },
         { tipo: "Robo y Hurto", meses: 24, rangos: [{ hasta: 450, c: 40, cod: "P1IPADR24m" }, { hasta: 650, c: 60, cod: "P2IPADR24m" }, { hasta: 900, c: 85, cod: "P3IPADR24m" }, { hasta: 1250, c: 100, cod: "P4IPADR24m" }, { hasta: 1625, c: 135, cod: "P5IPADR24m" }, { hasta: 2000, c: 170, cod: "P6IPADR24m" }, { hasta: 2375, c: 200, cod: "P7IPADR24m" }, { hasta: 2625, c: 230, cod: "P8IPADR24m" }, { hasta: 2875, c: 255, cod: "P9IPADR24m" }, { hasta: 3125, c: 275, cod: "P10IPADR24m" }, { hasta: 3500, c: 305, cod: "P11IPADR24m" }, { hasta: 3875, c: 340, cod: "P12IPADR24m" }, { hasta: 5000, c: 455, cod: "P13IPADR24m" }] },
+        { tipo: "Robo y Hurto", meses: 36, rangos: [{ hasta: 450, c: 65, cod: "P1IPADR36m" }, { hasta: 650, c: 104, cod: "P2IPADR36m" }, { hasta: 900, c: 143, cod: "P3IPADR36m" }, { hasta: 1250, c: 169, cod: "P4IPADR36m" }, { hasta: 1625, c: 221, cod: "P5IPADR36m" }, { hasta: 2000, c: 273, cod: "P6IPADR36m" }, { hasta: 2375, c: 325, cod: "P7IPADR36m" }, { hasta: 2625, c: 377, cod: "P8IPADR36m" }, { hasta: 2875, c: 416, cod: "P9IPADR36m" }, { hasta: 3125, c: 455, cod: "P10IPADR36m" }, { hasta: 3500, c: 494, cod: "P11IPADR36m" }, { hasta: 3875, c: 546, cod: "P12IPADR36m" }, { hasta: 5000, c: 741, cod: "P13IPADR36m" }] },
         { tipo: "Robo + Accidental", meses: 12, rangos: [{ hasta: 450, c: 50, cod: "P1IPADD12m" }, { hasta: 650, c: 80, cod: "P2IPADD12m" }, { hasta: 900, c: 110, cod: "P3IPADD12m" }, { hasta: 1250, c: 130, cod: "P4IPADD12m" }, { hasta: 1625, c: 170, cod: "P5IPADD12m" }, { hasta: 2000, c: 210, cod: "P6IPADD12m" }, { hasta: 2375, c: 260, cod: "P7IPADD12m" }, { hasta: 2625, c: 295, cod: "P8IPADD12m" }, { hasta: 2875, c: 325, cod: "P9IPADD12m" }, { hasta: 3125, c: 350, cod: "P10IPADD12m" }, { hasta: 3500, c: 390, cod: "P11IPADD12m" }, { hasta: 3875, c: 435, cod: "P12IPADD12m" }, { hasta: 5000, c: 570, cod: "P13IPADD12m" }] },
         { tipo: "Robo + Accidental", meses: 18, rangos: [{ hasta: 450, c: 70, cod: "P1IPADD18m" }, { hasta: 650, c: 110, cod: "P2IPADD18m" }, { hasta: 900, c: 155, cod: "P3IPADD18m" }, { hasta: 1250, c: 185, cod: "P4IPADD18m" }, { hasta: 1625, c: 235, cod: "P5IPADD18m" }, { hasta: 2000, c: 300, cod: "P6IPADD18m" }, { hasta: 2375, c: 360, cod: "P7IPADD18m" }, { hasta: 2625, c: 410, cod: "P8IPADD18m" }, { hasta: 2875, c: 450, cod: "P9IPADD18m" }, { hasta: 3125, c: 495, cod: "P10IPADD18m" }, { hasta: 3500, c: 545, cod: "P11IPADD18m" }, { hasta: 3875, c: 605, cod: "P12IPADD18m" }, { hasta: 5000, c: 800, cod: "P13IPADD18m" }] },
-        { tipo: "Robo + Accidental", meses: 24, rangos: [{ hasta: 450, c: 80, cod: "P1IPADD24m" }, { hasta: 650, c: 125, cod: "P2IPADD24m" }, { hasta: 900, c: 175, cod: "P3IPADD24m" }, { hasta: 1250, c: 210, cod: "P4IPADD24m" }, { hasta: 1625, c: 270, cod: "P5IPADD24m" }, { hasta: 2000, c: 340, cod: "P6IPADD24m" }, { hasta: 2375, c: 410, cod: "P7IPADD24m" }, { hasta: 2625, c: 470, cod: "P8IPADD24m" }, { hasta: 2875, c: 515, cod: "P9IPADD24m" }, { hasta: 3125, c: 565, cod: "P10IPADD24m" }, { hasta: 3500, c: 620, cod: "P11IPADD24m" }, { hasta: 3875, c: 690, cod: "P12IPADD24m" }, { hasta: 5000, c: 915, cod: "P13IPADD24m" }] }
+        { tipo: "Robo + Accidental", meses: 24, rangos: [{ hasta: 450, c: 80, cod: "P1IPADD24m" }, { hasta: 650, c: 125, cod: "P2IPADD24m" }, { hasta: 900, c: 175, cod: "P3IPADD24m" }, { hasta: 1250, c: 210, cod: "P4IPADD24m" }, { hasta: 1625, c: 270, cod: "P5IPADD24m" }, { hasta: 2000, c: 340, cod: "P6IPADD24m" }, { hasta: 2375, c: 410, cod: "P7IPADD24m" }, { hasta: 2625, c: 470, cod: "P8IPADD24m" }, { hasta: 2875, c: 515, cod: "P9IPADD24m" }, { hasta: 3125, c: 565, cod: "P10IPADD24m" }, { hasta: 3500, c: 620, cod: "P11IPADD24m" }, { hasta: 3875, c: 690, cod: "P12IPADD24m" }, { hasta: 5000, c: 915, cod: "P13IPADD24m" }] },
+        { tipo: "Robo + Accidental", meses: 36, rangos: [{ hasta: 450, c: 130, cod: "P1IPADD36m" }, { hasta: 650, c: 208, cod: "P2IPADD36m" }, { hasta: 900, c: 286, cod: "P3IPADD36m" }, { hasta: 1250, c: 338, cod: "P4IPADD36m" }, { hasta: 1625, c: 442, cod: "P5IPADD36m" }, { hasta: 2000, c: 546, cod: "P6IPADD36m" }, { hasta: 2375, c: 676, cod: "P7IPADD36m" }, { hasta: 2625, c: 767, cod: "P8IPADD36m" }, { hasta: 2875, c: 845, cod: "P9IPADD36m" }, { hasta: 3125, c: 910, cod: "P10IPADD36m" }, { hasta: 3500, c: 1014, cod: "P11IPADD36m" }, { hasta: 3875, c: 1131, cod: "P12IPADD36m" }, { hasta: 5000, c: 1482, cod: "P13IPADD36m" }] }
     ],
     "Watch": [
         { tipo: "Servicio Robo", meses: 12, rangos: [{ hasta: 450, c: 15, cod: "P1WATCHR12m" }, { hasta: 650, c: 25, cod: "P2WATCHR12m" }, { hasta: 900, c: 35, cod: "P3WATCHR12m" }, { hasta: 1150, c: 45, cod: "P4WATCHR12m" }, { hasta: 1400, c: 55, cod: "P5WATCHR12m" }] },
         { tipo: "Servicio Robo", meses: 18, rangos: [{ hasta: 450, c: 20, cod: "P1WATCHR18m" }, { hasta: 650, c: 30, cod: "P2WATCHR18m" }, { hasta: 900, c: 45, cod: "P3WATCHR18m" }, { hasta: 1150, c: 60, cod: "P4WATCHR18m" }, { hasta: 1400, c: 75, cod: "P5WATCHR18m" }] },
         { tipo: "Servicio Robo", meses: 24, rangos: [{ hasta: 450, c: 25, cod: "P1WATCHR24m" }, { hasta: 650, c: 40, cod: "P2WATCHR24m" }, { hasta: 900, c: 50, cod: "P3WATCHR24m" }, { hasta: 1150, c: 70, cod: "P4WATCHR24m" }, { hasta: 1400, c: 85, cod: "P5WATCHR24m" }] },
+        { tipo: "Servicio Robo", meses: 36, rangos: [{ hasta: 450, c: 39, cod: "P1WATCHR36m" }, { hasta: 650, c: 65, cod: "P2WATCHR36m" }, { hasta: 900, c: 91, cod: "P3WATCHR36m" }, { hasta: 1150, c: 117, cod: "P4WATCHR36m" }, { hasta: 1400, c: 143, cod: "P5WATCHR36m" }] },
         { tipo: "Robo + Accidental", meses: 12, rangos: [{ hasta: 450, c: 45, cod: "P1WATCHD12m" }, { hasta: 650, c: 70, cod: "P2WATCHD12m" }, { hasta: 900, c: 95, cod: "P3WATCHD12m" }, { hasta: 1150, c: 110, cod: "P4WATCHD12m" }, { hasta: 1400, c: 130, cod: "P5WATCHD12m" }] },
         { tipo: "Robo + Accidental", meses: 18, rangos: [{ hasta: 450, c: 60, cod: "P1WATCHD18m" }, { hasta: 650, c: 95, cod: "P2WATCHD18m" }, { hasta: 900, c: 135, cod: "P3WATCHD18m" }, { hasta: 1150, c: 155, cod: "P4WATCHD18m" }, { hasta: 1400, c: 185, cod: "P5WATCHD18m" }] },
-        { tipo: "Robo + Accidental", meses: 24, rangos: [{ hasta: 450, c: 70, cod: "P1WATCHD24m" }, { hasta: 650, c: 110, cod: "P2WATCHD24m" }, { hasta: 900, c: 155, cod: "P3WATCHD24m" }, { hasta: 1150, c: 175, cod: "P4WATCHD24m" }, { hasta: 1400, c: 210, cod: "P5WATCHD24m" }] }
+        { tipo: "Robo + Accidental", meses: 24, rangos: [{ hasta: 450, c: 70, cod: "P1WATCHD24m" }, { hasta: 650, c: 110, cod: "P2WATCHD24m" }, { hasta: 900, c: 155, cod: "P3WATCHD24m" }, { hasta: 1150, c: 175, cod: "P4WATCHD24m" }, { hasta: 1400, c: 210, cod: "P5WATCHD24m" }] },
+        { tipo: "Robo + Accidental", meses: 36, rangos: [{ hasta: 450, c: 117, cod: "P1WATCHD36m" }, { hasta: 650, c: 182, cod: "P2WATCHD36m" }, { hasta: 900, c: 247, cod: "P3WATCHD36m" }, { hasta: 1150, c: 286, cod: "P4WATCHD36m" }, { hasta: 1400, c: 338, cod: "P5WATCHD36m" }] }
     ]
 };
 
 // ESTADO GLOBAL
 let dispositivoActual = "iPhone";
 
-// ACCESORIOS: se agregan manualmente por nombre y precio
-let accesoriosAdicionales = [];
-let tipoDescuento = "monto"; // "monto" ($) o "porcentaje" (%)
+// ACCESORIOS LIBRES: el asesor escribe nombre, precio y cantidad de cada uno
+let accesorios = [];
 
 // CAMBIAR DISPOSITIVO
 function cambiarDispositivo(event, dispositivo) {
@@ -992,15 +956,11 @@ function cambiarDispositivo(event, dispositivo) {
     event.target.closest(".dispositivo-card").classList.add("activo");
 
     document.getElementById("precio-dispositivo").value = "";
-    accesoriosAdicionales = [];
-
-    // Reinicia el descuento
-    document.getElementById("aplicar-descuento").checked = false;
     document.getElementById("descuento-valor").value = "";
-    toggleDescuento(false);
-    document.getElementById("descuento-box").style.display = "none";
+    document.getElementById("descuento-tipo").value = "monto";
+    accesorios = [];
 
-    renderizarAdicionales();
+    renderizarAccesorios();
     renderizarOpcionesGarex();
     renderizarOpcionesSeguro();
     actualizarResumen();
@@ -1010,113 +970,79 @@ function actualizarPrecioDispositivo() {
     const precio = parseFloat(document.getElementById("precio-dispositivo").value) || 0;
     const formatoUSD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
     document.getElementById(`precio-${dispositivoActual}`).textContent = `Base: ${formatoUSD.format(precio)}`;
-
-    // La opción de descuento aparece al colocar el precio
-    const box = document.getElementById("descuento-box");
-    if (precio > 0) {
-        box.style.display = "block";
-    } else {
-        box.style.display = "none";
-        document.getElementById("aplicar-descuento").checked = false;
-        document.getElementById("descuento-valor").value = "";
-        toggleDescuento(false);
-    }
     actualizarResumen();
 }
 
-// DESCUENTO
-function toggleDescuento(recalcular = true) {
-    const activo = document.getElementById("aplicar-descuento").checked;
-    document.getElementById("descuento-campos").classList.toggle("activo", activo);
-    if (!activo) document.getElementById("descuento-valor").value = "";
-    if (recalcular) {
-        actualizarResumen();
-        if (activo) document.getElementById("descuento-valor").focus();
-    }
-}
-
-function setTipoDescuento(tipo) {
-    tipoDescuento = tipo;
-    document.getElementById("desc-tipo-monto").classList.toggle("activo", tipo === "monto");
-    document.getElementById("desc-tipo-porc").classList.toggle("activo", tipo === "porcentaje");
-    actualizarResumen();
-}
-
-function calcularDescuento(precio) {
-    if (!document.getElementById("aplicar-descuento").checked || precio <= 0) return 0;
-    const valor = parseFloat(document.getElementById("descuento-valor").value) || 0;
-    let desc = (tipoDescuento === "porcentaje") ? precio * (Math.min(valor, 100) / 100) : valor;
-    return Math.min(Math.max(desc, 0), precio);
-}
-
-// ACCESORIOS (DESPLEGABLE)
 function agregarAccesorio() {
-    const inputNombre = document.getElementById("acc-nombre");
-    const inputPrecio = document.getElementById("acc-precio");
-    const nombre = inputNombre.value.trim();
-    const precio = parseFloat(inputPrecio.value);
-
-    if (!nombre) { inputNombre.focus(); return; }
-    if (isNaN(precio) || precio < 0) { inputPrecio.focus(); return; }
-
-    accesoriosAdicionales.push({ nombre, precio, cantidad: 1 });
-    inputNombre.value = "";
-    inputPrecio.value = "";
-    inputNombre.focus();
-    renderizarAdicionales();
+    accesorios.push({ nombre: "", precio: 0, cantidad: 1 });
+    renderizarAccesorios();
+    const nombres = document.querySelectorAll("#accesorios-lista .acc-nombre");
+    if (nombres.length) nombres[nombres.length - 1].focus();
     actualizarResumen();
 }
 
-function escaparHTML(t) {
-    return t.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function eliminarAccesorio(index) {
+    accesorios.splice(index, 1);
+    renderizarAccesorios();
+    actualizarResumen();
 }
 
-function renderizarAdicionales() {
-    const container = document.getElementById("accesorios-adicionales-container");
+function renderizarAccesorios() {
+    const container = document.getElementById("accesorios-lista");
     container.innerHTML = "";
 
-    if (accesoriosAdicionales.length === 0) {
-        container.innerHTML = '<div class="acc-vacio">Aún no has agregado accesorios.</div>';
+    if (accesorios.length === 0) {
+        const vacio = document.createElement("div");
+        vacio.className = "accesorios-vacio";
+        vacio.textContent = "Sin accesorios. Usa «+ Agregar accesorio» para añadir uno.";
+        container.appendChild(vacio);
+        return;
     }
 
-    accesoriosAdicionales.forEach((acc, index) => {
-        const div = document.createElement("div");
-        div.className = "accesorio-item";
-        div.innerHTML = `
-            <div class="accesorio-info">
-                <div class="accesorio-nombre">${escaparHTML(acc.nombre)}</div>
-                <div style="font-size: 12px; color: #86868b; margin-top:2px;">$${acc.precio.toFixed(2)} c/u</div>
-            </div>
-            <div class="accesorio-inputs">
-                <div class="accesorio-cantidad">
-                    <input type="number" value="${acc.cantidad}" min="1" onchange="cambiarCantidadAdicional(${index}, this.value)">
-                    <button class="btn-eliminar" onclick="eliminarAdicional(${index})">✕</button>
-                </div>
-            </div>
-        `;
-        container.appendChild(div);
+    accesorios.forEach((acc, index) => {
+        const fila = document.createElement("div");
+        fila.className = "accesorio-fila";
+
+        const nombre = document.createElement("input");
+        nombre.type = "text";
+        nombre.className = "acc-nombre";
+        nombre.placeholder = "Nombre (ej. Case, Cargador)";
+        nombre.value = acc.nombre;
+        nombre.addEventListener("input", () => { accesorios[index].nombre = nombre.value; });
+
+        const precio = document.createElement("input");
+        precio.type = "number";
+        precio.className = "acc-precio";
+        precio.placeholder = "$ Precio";
+        precio.min = "0";
+        precio.step = "0.01";
+        precio.value = acc.precio || "";
+        precio.addEventListener("input", () => {
+            accesorios[index].precio = Math.max(0, parseFloat(precio.value) || 0);
+            actualizarResumen();
+        });
+
+        const cantidad = document.createElement("input");
+        cantidad.type = "number";
+        cantidad.className = "acc-cant";
+        cantidad.min = "1";
+        cantidad.setAttribute("inputmode", "numeric");
+        cantidad.title = "Cantidad";
+        cantidad.value = acc.cantidad;
+        cantidad.addEventListener("input", () => {
+            accesorios[index].cantidad = Math.max(0, parseInt(cantidad.value) || 0);
+            actualizarResumen();
+        });
+
+        const eliminar = document.createElement("button");
+        eliminar.type = "button";
+        eliminar.className = "btn-eliminar";
+        eliminar.textContent = "✕";
+        eliminar.addEventListener("click", () => eliminarAccesorio(index));
+
+        fila.append(nombre, precio, cantidad, eliminar);
+        container.appendChild(fila);
     });
-
-    actualizarBadgeAccesorios();
-}
-
-function actualizarBadgeAccesorios() {
-    const badge = document.getElementById("acc-badge");
-    const unidades = accesoriosAdicionales.reduce((t, a) => t + a.cantidad, 0);
-    const total = accesoriosAdicionales.reduce((t, a) => t + a.precio * a.cantidad, 0);
-    badge.textContent = unidades === 0 ? "Ninguno" : `${unidades} · $${total.toFixed(2)}`;
-}
-
-function cambiarCantidadAdicional(index, valor) {
-    accesoriosAdicionales[index].cantidad = parseInt(valor) || 1;
-    renderizarAdicionales();
-    actualizarResumen();
-}
-
-function eliminarAdicional(index) {
-    accesoriosAdicionales.splice(index, 1);
-    renderizarAdicionales();
-    actualizarResumen();
 }
 
 // LOGICA AUXILIAR REQUERIDA (GAREX Y SEGUROS)
@@ -1205,11 +1131,28 @@ function actualizarResumen() {
     let precioDispositivo = parseFloat(document.getElementById("precio-dispositivo").value) || 0;
     let tipoCambio = parseFloat(document.getElementById("tipo-cambio").value) || 455.00;
     
-    // Suma de accesorios agregados
+    // Suma de accesorios ingresados a mano
     let subtotalAccesorios = 0;
-    accesoriosAdicionales.forEach(acc => {
+    accesorios.forEach(acc => {
         subtotalAccesorios += acc.precio * acc.cantidad;
     });
+
+    // Descuento al dispositivo (monto o porcentaje). No afecta el cálculo de Garex ni Seguro,
+    // que siempre usan el precio original.
+    document.getElementById("grupo-descuento").style.display = precioDispositivo > 0 ? "" : "none";
+    let descuento = 0;
+    if (precioDispositivo > 0) {
+        const tipoDesc = document.getElementById("descuento-tipo").value;
+        const valorDesc = Math.max(0, parseFloat(document.getElementById("descuento-valor").value) || 0);
+        descuento = (tipoDesc === "porcentaje")
+            ? precioDispositivo * Math.min(valorDesc, 100) / 100
+            : Math.min(valorDesc, precioDispositivo);
+        descuento = Math.round(descuento * 100) / 100;
+    }
+    const infoDesc = document.getElementById("descuento-info");
+    infoDesc.innerHTML = descuento > 0
+        ? `Precio con descuento: <strong>${formatoUSD.format(precioDispositivo - descuento)}</strong> (-${formatoUSD.format(descuento)}). El Garex y el seguro se calculan con el precio original.`
+        : "";
     
     let costoGarex = 0;
     let infoGarex = null;
@@ -1238,8 +1181,6 @@ function actualizarResumen() {
     let tradein = parseFloat(document.getElementById("tradein").value) || 0;
     let meses = parseInt(document.getElementById("meses").value) || 12;
     
-    let descuento = calcularDescuento(precioDispositivo);
-
     let totalUSD = precioDispositivo - descuento + subtotalAccesorios + costoGarex + costoSeguro - prima - tradein;
     totalUSD = Math.max(0, totalUSD);
     
@@ -1248,17 +1189,8 @@ function actualizarResumen() {
     let cuotaCRC = totalCRC / meses;
     
     document.getElementById("precio-dispositivo-display").textContent = formatoUSD.format(precioDispositivo);
-    document.getElementById("subtotal-accesorios").textContent = formatoUSD.format(subtotalAccesorios);
-
-    document.getElementById("fila-descuento").style.display = descuento > 0 ? "flex" : "none";
     document.getElementById("descuento-display").textContent = `-${formatoUSD.format(descuento)}`;
-    const infoDesc = document.getElementById("descuento-info");
-    if (descuento > 0) {
-        infoDesc.textContent = `Precio con descuento: ${formatoUSD.format(precioDispositivo - descuento)}`;
-        infoDesc.classList.add("activo");
-    } else {
-        infoDesc.classList.remove("activo");
-    }
+    document.getElementById("subtotal-accesorios").textContent = formatoUSD.format(subtotalAccesorios);
     document.getElementById("costo-garex-total").textContent = formatoUSD.format(costoGarex);
     document.getElementById("costo-seguro-total").textContent = formatoUSD.format(costoSeguro);
     document.getElementById("prima-display").textContent = `-${formatoUSD.format(prima)}`;
@@ -1275,7 +1207,7 @@ function actualizarResumen() {
 }
 
 // Inicialización consistente
-renderizarAdicionales();
+renderizarAccesorios();
 renderizarOpcionesGarex();
 renderizarOpcionesSeguro();
 actualizarResumen();
