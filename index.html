@@ -453,6 +453,22 @@ button.cmp-btn + button.cmp-btn { margin-top: 5px; }
     .cmp-tabla > div.cmp-et { padding-left: 6px; font-size: 10px; }
 }
 
+/* OTROS DISPOSITIVOS EN LA COTIZACIÓN */
+.extra-card {
+    background: rgba(255,255,255,0.45);
+    border: 1px solid rgba(255,255,255,0.85);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+.extra-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.extra-titulo { font-size: 13px; font-weight: 600; color: #86868b; }
+.extra-card .dispositivos-grid { gap: 10px; margin-bottom: 12px; }
+.extra-card .dispositivo-card { padding: 10px 12px; }
+.extra-card > input { margin-bottom: 10px; }
+.extra-card .checkbox-group { margin-bottom: 8px; background: rgba(255,255,255,0.5); }
+.extra-card .checkbox-group:last-child { margin-bottom: 0; }
+
 /* GUÍA TRADE-IN (visor visual) */
 button.btn-guia-tradein {
     background: rgba(0,113,227,0.10);
@@ -752,6 +768,8 @@ button:active {
     button.btn-desc { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); color: #ffffff; }
     button.btn-desc:hover { background: rgba(255,255,255,0.12); }
     button.btn-desc.activo, button.btn-desc.activo:hover { background: #0071E3; border-color: #0071E3; }
+    .extra-card, .accesorio-fila { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); }
+    .extra-card .checkbox-group { background: rgba(255,255,255,0.06); }
     .cmp-conteo, .cmp-msg { color: #64B5FF; }
     .cmp-conteo { background: rgba(10,132,255,0.18); }
     .cmp-tabla { border-color: rgba(100,181,255,0.25); background: rgba(10,132,255,0.06); }
@@ -823,12 +841,6 @@ button:active {
         </div>
 
         <div class="form-group">
-            <label>Accesorios</label>
-            <div id="accesorios-lista"></div>
-            <button type="button" class="btn-agregar-acc" onclick="agregarAccesorio()">+ Agregar accesorio</button>
-        </div>
-
-        <div class="form-group">
             <label style="margin-bottom: 12px;">Agregados</label>
             
             <div class="checkbox-group">
@@ -856,15 +868,30 @@ button:active {
             </div>
         </div>
 
-        <div class="form-inline">
-            <div class="form-group">
-                <label>Prima ($)</label>
-                <input type="number" id="prima" placeholder="0" min="0" step="0.01" onchange="actualizarResumen()">
+        <div class="form-group">
+            <label>Otros dispositivos</label>
+            <div id="extras-lista"></div>
+            <button type="button" class="btn-agregar-acc" onclick="agregarExtra()">+ Agregar otro dispositivo</button>
+        </div>
+
+        <div class="form-group">
+            <label>Accesorios</label>
+            <div id="accesorios-lista"></div>
+            <button type="button" class="btn-agregar-acc" onclick="agregarAccesorio()">+ Agregar accesorio</button>
+        </div>
+
+        <div class="form-group">
+            <label>Prima</label>
+            <div class="descuento-fila">
+                <input type="number" id="prima" class="sin-flechas" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="actualizarResumen()">
+                <button type="button" class="btn-desc activo" id="btn-prima-usd" onclick="elegirMonedaPrima('USD')">$</button>
+                <button type="button" class="btn-desc" id="btn-prima-crc" onclick="elegirMonedaPrima('CRC')">₡</button>
             </div>
-            <div class="form-group">
-                <label>Trade-in ($)</label>
-                <input type="number" id="tradein" placeholder="0" min="0" step="0.01" onchange="actualizarResumen()">
-            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Trade-in ($)</label>
+            <input type="number" id="tradein" placeholder="0" min="0" step="0.01" onchange="actualizarResumen()">
         </div>
 
         <div class="form-group">
@@ -884,13 +911,18 @@ button:active {
         </div>
 
         <div class="resumen-item">
-            <span>Dispositivo:</span>
+            <span id="etiqueta-dispositivo">Dispositivo:</span>
             <span id="precio-dispositivo-display" class="precio-moneda">$0.00</span>
         </div>
 
         <div class="resumen-item">
             <span>Descuento:</span>
             <span id="descuento-display" class="precio-moneda">-$0.00</span>
+        </div>
+
+        <div class="resumen-item">
+            <span id="etiqueta-extras">Otros dispositivos:</span>
+            <span id="extras-display" class="precio-moneda">$0.00</span>
         </div>
 
         <div class="resumen-item">
@@ -1057,6 +1089,152 @@ function elegirTipoDescuento(tipo) {
 let accesorios = [];
 let ultimoCalculo = null;
 
+// PRIMA: se puede ingresar en dólares o colones (usa el tipo de cambio de la página)
+let monedaPrima = "USD";
+
+function aplicarMonedaPrima(m) {
+    monedaPrima = m;
+    document.getElementById("btn-prima-usd").classList.toggle("activo", m === "USD");
+    document.getElementById("btn-prima-crc").classList.toggle("activo", m === "CRC");
+}
+
+function elegirMonedaPrima(m) {
+    aplicarMonedaPrima(m);
+    actualizarResumen();
+}
+
+// OTROS DISPOSITIVOS: cada uno con su precio, Garex y seguro (según su propio monto)
+const NOMBRES_DISP = { iPhone: "iPhone", MacBook: "Mac", iPad: "iPad", Watch: "Apple Watch", AirPods: "AirPods", Audio: "Audio" };
+const DESDE_DISP = { iPhone: "Desde: $589.00", MacBook: "Desde: $779.00", iPad: "Desde: $479.00", Watch: "Desde: $359.00", AirPods: "Base: $0.00", Audio: "Base: $0.00" };
+
+// "Apple Watch, iPad ×2" para el texto entre paréntesis del Resumen
+function resumenNombres(devs) {
+    const cuenta = {};
+    devs.forEach(d => { cuenta[d] = (cuenta[d] || 0) + 1; });
+    return Object.keys(cuenta).map(d => cuenta[d] > 1 ? `${NOMBRES_DISP[d]} ×${cuenta[d]}` : NOMBRES_DISP[d]).join(", ");
+}
+let extras = [];
+let extrasUI = [];
+
+function agregarExtra() {
+    extras.push({ dev: "Watch", precio: "", garexOn: false, garexVal: "", seguroOn: false, seguroVal: "" });
+    renderizarExtras();
+    actualizarResumen();
+    const precios = document.querySelectorAll("#extras-lista .extra-precio");
+    if (precios.length) precios[precios.length - 1].focus();
+}
+
+function eliminarExtra(i) {
+    extras.splice(i, 1);
+    renderizarExtras();
+    actualizarResumen();
+}
+
+function renderizarExtras() {
+    const cont = document.getElementById("extras-lista");
+    cont.innerHTML = "";
+    extrasUI = [];
+
+    extras.forEach((ex, i) => {
+        const card = document.createElement("div");
+        card.className = "extra-card";
+
+        // Encabezado: título + quitar
+        const head = document.createElement("div");
+        head.className = "extra-head";
+        const titulo = document.createElement("span");
+        titulo.className = "extra-titulo";
+        titulo.textContent = `Dispositivo adicional ${i + 1}`;
+        const quitar = document.createElement("button");
+        quitar.type = "button"; quitar.className = "btn-eliminar"; quitar.textContent = "✕";
+        quitar.addEventListener("click", () => eliminarExtra(i));
+        head.append(titulo, quitar);
+
+        // Tarjetas de dispositivo, iguales a las del equipo principal
+        const grid = document.createElement("div");
+        grid.className = "dispositivos-grid";
+        let etiquetaSel = null;
+        Object.keys(NOMBRES_DISP).forEach(k => {
+            const c = document.createElement("div");
+            c.className = "dispositivo-card" + (k === ex.dev ? " activo" : "");
+            const n = document.createElement("span");
+            n.className = "dispositivo-nombre"; n.textContent = NOMBRES_DISP[k];
+            const pr = document.createElement("span");
+            pr.className = "dispositivo-precio";
+            const precioActual = parseFloat(ex.precio) || 0;
+            pr.textContent = (k === ex.dev && precioActual > 0)
+                ? `Base: ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(precioActual)}`
+                : DESDE_DISP[k];
+            if (k === ex.dev) etiquetaSel = pr;
+            c.append(n, pr);
+            c.addEventListener("click", () => {
+                if (ex.dev === k) return;
+                ex.dev = k;
+                ex.garexOn = false; ex.garexVal = ""; ex.seguroOn = false; ex.seguroVal = "";
+                renderizarExtras();
+                actualizarResumen();
+            });
+            grid.appendChild(c);
+        });
+
+        // Precio
+        const precio = document.createElement("input");
+        precio.type = "number"; precio.className = "extra-precio sin-flechas";
+        precio.setAttribute("inputmode", "decimal");
+        precio.placeholder = "Precio del dispositivo ($)"; precio.min = "0"; precio.step = "0.01";
+        precio.value = ex.precio;
+        precio.addEventListener("input", () => {
+            ex.precio = precio.value;
+            const v = parseFloat(precio.value) || 0;
+            etiquetaSel.textContent = v > 0
+                ? `Base: ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(v)}`
+                : DESDE_DISP[ex.dev];
+            actualizarResumen();
+        });
+
+        // Fila de Garex / seguro (misma estructura que el equipo principal)
+        function filaAgregado(idBase, etiqueta, placeholder, opciones, onKey, valKey) {
+            const g = document.createElement("div");
+            g.className = "checkbox-group";
+            const chk = document.createElement("input");
+            chk.type = "checkbox"; chk.id = `${idBase}-${i}`; chk.checked = ex[onKey];
+            const lab = document.createElement("label");
+            lab.htmlFor = chk.id; lab.textContent = etiqueta;
+            const selWrap = document.createElement("div");
+            selWrap.className = "agregado-selector";
+            selWrap.style.display = ex[onKey] ? "block" : "none";
+            const s = document.createElement("select");
+            llenarSelect(s, placeholder, opciones);
+            s.value = ex[valKey];
+            selWrap.appendChild(s);
+            const costo = document.createElement("span");
+            costo.className = "agregado-costo"; costo.textContent = "+$0.00";
+            const cod = document.createElement("div");
+            cod.className = "agregado-codigo";
+            chk.addEventListener("change", () => {
+                ex[onKey] = chk.checked;
+                selWrap.style.display = chk.checked ? "block" : "none";
+                if (!chk.checked) { ex[valKey] = ""; s.value = ""; }
+                actualizarResumen();
+            });
+            s.addEventListener("change", () => { ex[valKey] = s.value; actualizarResumen(); });
+            g.append(chk, lab, selWrap, costo, cod);
+            return { g, costo, cod };
+        }
+
+        const filaGarex = filaAgregado("ex-garex", "Garantía Garex", "Selecciona plazo", opcionesGarexDe(ex.dev), "garexOn", "garexVal");
+        card.append(head, grid, precio, filaGarex.g);
+        const ui = { garexCosto: filaGarex.costo, garexCod: filaGarex.cod, seguroCosto: null, seguroCod: null };
+        if (dbSeguros[ex.dev]) {
+            const filaSeguro = filaAgregado("ex-seguro", "Seguro iShop", "Selecciona tipo", opcionesSeguroDe(ex.dev), "seguroOn", "seguroVal");
+            card.appendChild(filaSeguro.g);
+            ui.seguroCosto = filaSeguro.costo; ui.seguroCod = filaSeguro.cod;
+        }
+        extrasUI.push(ui);
+        cont.appendChild(card);
+    });
+}
+
 // COMPARACIÓN DE HASTA 3 OPCIONES (solo en memoria; se pierden al recargar)
 let opcionesGuardadas = [];
 let cmpMsgTimer = null;
@@ -1074,7 +1252,7 @@ function guardarOpcion() {
         cmpMensaje("Ya hay 3 opciones. Quita una para guardar otra.");
         return;
     }
-    if (!ultimoCalculo || ultimoCalculo.precio <= 0) {
+    if (!ultimoCalculo || ultimoCalculo.precioPrincipal <= 0) {
         cmpMensaje("Ingresa el precio del dispositivo para guardar la opción.");
         return;
     }
@@ -1083,7 +1261,10 @@ function guardarOpcion() {
         nombre: card ? card.textContent : dispositivoActual,
         calc: JSON.parse(JSON.stringify(ultimoCalculo)),
         nombresAccesorios: accesorios.filter(a => a.nombre.trim()).map(a => a.nombre.trim()),
+        nombresExtras: extras.map(e => NOMBRES_DISP[e.dev]),
         estado: {
+            extras: JSON.parse(JSON.stringify(extras)),
+            monedaPrima: monedaPrima,
             dispositivo: dispositivoActual,
             precio: document.getElementById("precio-dispositivo").value,
             descTipo: descuentoTipo,
@@ -1121,12 +1302,15 @@ function cargarOpcion(i) {
     document.getElementById("btn-desc-monto").classList.toggle("activo", e.descTipo === "monto");
     document.getElementById("btn-desc-porcentaje").classList.toggle("activo", e.descTipo === "porcentaje");
     accesorios = JSON.parse(JSON.stringify(e.accesorios));
+    extras = JSON.parse(JSON.stringify(e.extras || []));
+    aplicarMonedaPrima(e.monedaPrima || "USD");
     document.getElementById("prima").value = e.prima;
     document.getElementById("tradein").value = e.tradein;
     document.getElementById("meses").value = e.meses;
     document.getElementById("tipo-cambio").value = e.tipoCambio;
 
     renderizarAccesorios();
+    renderizarExtras();
     renderizarOpcionesGarex();
     renderizarOpcionesSeguro();
     aplicarVisibilidadSeguro();
@@ -1192,17 +1376,18 @@ function renderizarComparacion() {
     tabla.appendChild(celda("cmp-cab", ""));
     for (let c = 0; c < 3; c++) tabla.appendChild(celda("cmp-cab", `Opción ${c + 1}`));
 
-    fila("Equipo", o => pieza("cmp-nombre", o.nombre));
+    fila("Equipo", o => [pieza("cmp-nombre", o.nombre), ...(o.nombresExtras || []).map(n => pieza("cmp-peq", `+ ${n}`))]);
     fila("Precio", o => formatoUSD.format(o.calc.precio));
     fila("Descuento", o => o.calc.descuento > 0 ? `-${formatoUSD.format(o.calc.descuento)}` : "—");
     fila("Accesorios", o => o.calc.accesorios > 0
         ? [formatoUSD.format(o.calc.accesorios), o.nombresAccesorios.length ? pieza("cmp-peq", o.nombresAccesorios.join(", ")) : null]
         : "—");
     fila("Garex", o => o.calc.garex && o.calc.garex.costo > 0
-        ? [formatoUSD.format(o.calc.garex.costo), pieza("cmp-cod", o.calc.garex.cod)] : "—");
+        ? [formatoUSD.format(o.calc.garex.costo), ...o.calc.garex.cods.map(c => pieza("cmp-cod", c))] : "—");
     fila("Seguro", o => o.calc.seguro && o.calc.seguro.costo > 0
-        ? [formatoUSD.format(o.calc.seguro.costo), pieza("cmp-cod", o.calc.seguro.cod)] : "—");
-    fila("Prima", o => o.calc.prima > 0 ? `-${formatoUSD.format(o.calc.prima)}` : "—");
+        ? [formatoUSD.format(o.calc.seguro.costo), ...o.calc.seguro.cods.map(c => pieza("cmp-cod", c))] : "—");
+    fila("Prima", o => o.calc.prima > 0
+        ? [`-${formatoUSD.format(o.calc.prima)}`, o.calc.primaCRC > 0 ? pieza("cmp-peq", formatoCRC.format(o.calc.primaCRC)) : null] : "—");
     fila("Trade-in", o => o.calc.tradein > 0 ? `-${formatoUSD.format(o.calc.tradein)}` : "—");
     fila("Plazo", o => `${o.calc.plazo} meses`);
     fila("Total", o => formatoUSD.format(o.calc.totalUSD));
@@ -1332,37 +1517,45 @@ function renderizarAccesorios() {
 }
 
 // LOGICA AUXILIAR REQUERIDA (GAREX Y SEGUROS)
-function renderizarOpcionesGarex() {
-    const select = document.getElementById("garex-select");
-    select.innerHTML = '<option value="">Selecciona plazo</option>';
-    let opciones = (dispositivoActual === "iPhone") ? dbGarex["iPhone"] : dbGarex["Otros"];
-    opciones.forEach(opt => {
+// Opciones de Garex y seguro según el dispositivo (sirven para el equipo principal y los adicionales)
+function opcionesGarexDe(dev) {
+    const lista = (dev === "iPhone") ? dbGarex["iPhone"] : dbGarex["Otros"];
+    return lista.map(g => ({ value: `${g.mesesAdic}`, texto: `+${g.mesesAdic} meses` }));
+}
+
+function opcionesSeguroDe(dev) {
+    const lista = dbSeguros[dev];
+    if (!lista) return [];
+    const tipos = [];
+    lista.forEach(seg => { if (!tipos.includes(seg.tipo)) tipos.push(seg.tipo); });
+    const meses = [...new Set(lista.map(s => s.meses))].sort((a, b) => a - b);
+    const out = [];
+    tipos.forEach(tipo => meses.forEach(mes => {
+        if (lista.find(s => s.tipo === tipo && s.meses === mes)) out.push({ value: `${tipo}|${mes}`, texto: `${tipo} (${mes}m)` });
+    }));
+    return out;
+}
+
+function llenarSelect(select, placeholder, opciones) {
+    select.innerHTML = "";
+    const base = document.createElement("option");
+    base.value = "";
+    base.textContent = placeholder;
+    select.appendChild(base);
+    opciones.forEach(o => {
         const option = document.createElement("option");
-        option.value = `${opt.mesesAdic}`;
-        option.textContent = `+${opt.mesesAdic} meses`;
+        option.value = o.value;
+        option.textContent = o.texto;
         select.appendChild(option);
     });
 }
 
+function renderizarOpcionesGarex() {
+    llenarSelect(document.getElementById("garex-select"), "Selecciona plazo", opcionesGarexDe(dispositivoActual));
+}
+
 function renderizarOpcionesSeguro() {
-    const select = document.getElementById("seguro-select");
-    select.innerHTML = '<option value="">Selecciona tipo</option>';
-    if (!dbSeguros[dispositivoActual]) return;
-    
-    const tipos = [];
-    dbSeguros[dispositivoActual].forEach(seg => { if (!tipos.includes(seg.tipo)) tipos.push(seg.tipo); });
-    const meses = [...new Set(dbSeguros[dispositivoActual].map(s => s.meses))].sort((a, b) => a - b);
-    
-    tipos.forEach(tipo => {
-        meses.forEach(mes => {
-            if (dbSeguros[dispositivoActual].find(s => s.tipo === tipo && s.meses === mes)) {
-                const option = document.createElement("option");
-                option.value = `${tipo}|${mes}`;
-                option.textContent = `${tipo} (${mes}m)`;
-                select.appendChild(option);
-            }
-        });
-    });
+    llenarSelect(document.getElementById("seguro-select"), "Selecciona tipo", opcionesSeguroDe(dispositivoActual));
 }
 
 document.getElementById("agregar-garex").addEventListener("change", function() {
@@ -1385,24 +1578,24 @@ function buscarRango(rangos, precio) {
     return { rango: rangos[rangos.length - 1], excede: true };
 }
 
-function obtenerCostoGarex(precio, meses) {
-    let llave = (dispositivoActual === "iPhone") ? "iPhone" : "Otros";
+function obtenerCostoGarex(precio, meses, dev = dispositivoActual) {
+    let llave = (dev === "iPhone") ? "iPhone" : "Otros";
     let configuracion = dbGarex[llave].find(g => g.mesesAdic == meses);
     if (!configuracion) return null;
     const { rango, excede } = buscarRango(configuracion.rangos, precio);
     return { costo: rango.costo, cod: rango.cod, excede, tope: rango.hasta };
 }
 
-function obtenerCostoSeguro(precio, tipo, meses) {
-    if (!dbSeguros[dispositivoActual]) return null;
-    let configuracion = dbSeguros[dispositivoActual].find(s => s.tipo === tipo && s.meses == meses);
+function obtenerCostoSeguro(precio, tipo, meses, dev = dispositivoActual) {
+    if (!dbSeguros[dev]) return null;
+    let configuracion = dbSeguros[dev].find(s => s.tipo === tipo && s.meses == meses);
     if (!configuracion) return null;
     const { rango, excede } = buscarRango(configuracion.rangos, precio);
     return { costo: rango.c, cod: rango.cod, excede, tope: rango.hasta };
 }
 
 function mostrarCodigo(id, info) {
-    const el = document.getElementById(id);
+    const el = (typeof id === "string") ? document.getElementById(id) : id;
     if (!info) { el.innerHTML = ""; return; }
     let h = `Código: <strong>${info.cod}</strong>`;
     if (info.excede) h += `<span class="alerta-rango">⚠ El precio excede el rango máximo ($${info.tope}). Se muestra el último rango.</span>`;
@@ -1458,12 +1651,46 @@ function actualizarResumen() {
         }
     }
     mostrarCodigo("codigo-seguro", infoSeguro);
-    
-    let prima = parseFloat(document.getElementById("prima").value) || 0;
+
+    // Otros dispositivos: su Garex y seguro se calculan con SU propio precio original
+    let extrasPrecio = 0, garexExtras = 0, seguroExtras = 0;
+    const extrasNombres = [];
+    const codsGarex = infoGarex ? [infoGarex.cod] : [];
+    const codsSeguro = infoSeguro ? [infoSeguro.cod] : [];
+    extras.forEach((ex, i) => {
+        const precioEx = parseFloat(ex.precio) || 0;
+        extrasPrecio += precioEx;
+        extrasNombres.push(NOMBRES_DISP[ex.dev]);
+        let g = null, s = null;
+        if (precioEx > 0 && ex.garexOn && ex.garexVal) g = obtenerCostoGarex(precioEx, ex.garexVal, ex.dev);
+        if (precioEx > 0 && ex.seguroOn && ex.seguroVal && dbSeguros[ex.dev]) {
+            const [t, m] = ex.seguroVal.split("|");
+            s = obtenerCostoSeguro(precioEx, t, m, ex.dev);
+        }
+        if (g) { garexExtras += g.costo; codsGarex.push(g.cod); }
+        if (s) { seguroExtras += s.costo; codsSeguro.push(s.cod); }
+        const ui = extrasUI[i];
+        if (ui) {
+            ui.garexCosto.textContent = `+${formatoUSD.format(g ? g.costo : 0)}`;
+            mostrarCodigo(ui.garexCod, g);
+            if (ui.seguroCosto) {
+                ui.seguroCosto.textContent = `+${formatoUSD.format(s ? s.costo : 0)}`;
+                mostrarCodigo(ui.seguroCod, s);
+            }
+        }
+    });
+    const garexTotal = costoGarex + garexExtras;
+    const seguroTotal = costoSeguro + seguroExtras;
+
+    // Prima: en dólares o en colones (convertida con el tipo de cambio de la página)
+    const primaIngresada = parseFloat(document.getElementById("prima").value) || 0;
+    const primaCRC = (monedaPrima === "CRC" && primaIngresada > 0) ? primaIngresada : 0;
+    let prima = (monedaPrima === "CRC") ? primaIngresada / tipoCambio : primaIngresada;
+    prima = Math.round(prima * 100) / 100;
     let tradein = parseFloat(document.getElementById("tradein").value) || 0;
     let meses = parseInt(document.getElementById("meses").value) || 12;
     
-    let totalUSD = precioDispositivo - descuento + subtotalAccesorios + costoGarex + costoSeguro - prima - tradein;
+    let totalUSD = precioDispositivo - descuento + extrasPrecio + subtotalAccesorios + garexTotal + seguroTotal - prima - tradein;
     totalUSD = Math.max(0, totalUSD);
     
     let totalCRC = totalUSD * tipoCambio;
@@ -1473,9 +1700,16 @@ function actualizarResumen() {
     document.getElementById("precio-dispositivo-display").textContent = formatoUSD.format(precioDispositivo);
     document.getElementById("descuento-display").textContent = `-${formatoUSD.format(descuento)}`;
     document.getElementById("subtotal-accesorios").textContent = formatoUSD.format(subtotalAccesorios);
-    document.getElementById("costo-garex-total").textContent = formatoUSD.format(costoGarex);
-    document.getElementById("costo-seguro-total").textContent = formatoUSD.format(costoSeguro);
-    document.getElementById("prima-display").textContent = `-${formatoUSD.format(prima)}`;
+    document.getElementById("etiqueta-dispositivo").textContent = `Dispositivo (${NOMBRES_DISP[dispositivoActual]}):`;
+    document.getElementById("etiqueta-extras").textContent = extras.length
+        ? `Otros dispositivos (${resumenNombres(extras.map(e => e.dev))}):`
+        : "Otros dispositivos:";
+    document.getElementById("extras-display").textContent = formatoUSD.format(extrasPrecio);
+    document.getElementById("costo-garex-total").textContent = formatoUSD.format(garexTotal);
+    document.getElementById("costo-seguro-total").textContent = formatoUSD.format(seguroTotal);
+    document.getElementById("prima-display").textContent = primaCRC > 0
+        ? `-${formatoUSD.format(prima)} (${formatoCRC.format(primaCRC)})`
+        : `-${formatoUSD.format(prima)}`;
     document.getElementById("tradein-display").textContent = `-${formatoUSD.format(tradein)}`;
     
     document.getElementById("costo-garex-display").textContent = `+${formatoUSD.format(costoGarex)}`;
@@ -1488,10 +1722,11 @@ function actualizarResumen() {
     document.getElementById("cuota-crc").textContent = formatoCRC.format(cuotaCRC);
 
     ultimoCalculo = {
-        precio: precioDispositivo, descuento, accesorios: subtotalAccesorios,
-        garex: infoGarex ? { costo: costoGarex, cod: infoGarex.cod } : null,
-        seguro: infoSeguro ? { costo: costoSeguro, cod: infoSeguro.cod } : null,
-        prima, tradein, plazo: meses,
+        precioPrincipal: precioDispositivo,
+        precio: precioDispositivo + extrasPrecio, descuento, accesorios: subtotalAccesorios,
+        garex: codsGarex.length ? { costo: garexTotal, cods: codsGarex } : null,
+        seguro: codsSeguro.length ? { costo: seguroTotal, cods: codsSeguro } : null,
+        prima, primaCRC, tradein, plazo: meses,
         totalUSD, totalCRC, cuotaUSD, cuotaCRC
     };
 }
