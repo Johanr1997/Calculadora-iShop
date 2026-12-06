@@ -464,10 +464,90 @@ button.cmp-btn + button.cmp-btn { margin-top: 5px; }
 .extra-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .extra-titulo { font-size: 13px; font-weight: 600; color: #86868b; }
 .extra-card .dispositivos-grid { gap: 10px; margin-bottom: 12px; }
+.extra-desc { margin-bottom: 12px; }
+.extra-desc .extra-subtitulo { display: block; font-size: 12px; color: #86868b; margin: 0 0 6px 2px; }
 .extra-card .dispositivo-card { padding: 10px 12px; }
 .extra-card > input { margin-bottom: 10px; }
 .extra-card .checkbox-group { margin-bottom: 8px; background: rgba(255,255,255,0.5); }
 .extra-card .checkbox-group:last-child { margin-bottom: 0; }
+
+/* PLAZO CON BOTONES, BARRA FIJA DE CUOTA Y VISTA CLIENTE */
+body { padding-bottom: 130px; }
+.barra-modo { max-width: 1200px; margin: 0 auto 14px auto; display: flex; justify-content: flex-end; position: relative; z-index: 2; }
+button.switch-modo {
+    width: auto; margin: 0; padding: 6px 4px; background: transparent; color: #6E6E73; box-shadow: none;
+    font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; border-radius: 20px;
+}
+button.switch-modo:hover, button.switch-modo:active { background: transparent; transform: none; }
+.sw-pista { width: 34px; height: 20px; border-radius: 10px; background: rgba(0,0,0,0.22); position: relative; transition: background 0.2s ease; }
+.sw-bola { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; transition: left 0.2s ease; }
+button.switch-modo[aria-checked="true"] .sw-pista { background: #0071E3; }
+button.switch-modo[aria-checked="true"] .sw-bola { left: 16px; }
+
+.plazo-fila { display: flex; gap: 8px; }
+button.plazo-chip {
+    flex: 1; width: auto; margin: 0; padding: 11px 0; font-size: 15px; border-radius: 14px;
+    border: 2px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.55); color: #1D1D1F; box-shadow: none;
+}
+button.plazo-chip:hover { background: rgba(255,255,255,0.8); }
+button.plazo-chip.activo, button.plazo-chip.activo:hover {
+    background: #0071E3; color: #ffffff; border-color: #0071E3; box-shadow: 0 4px 16px rgba(0,113,227,0.3);
+}
+.plazo-nota { display: block; font-size: 11px; color: #86868b; margin: 10px 0 6px 2px; }
+.plazo-cuotas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.plazo-cuotas div { text-align: center; font-size: 12px; color: #6E6E73; background: rgba(0,113,227,0.08); border-radius: 10px; padding: 7px 0; }
+.plazo-cuotas div.activo { background: rgba(0,113,227,0.2); color: #1D1D1F; font-weight: 600; }
+
+.barra-cuota {
+    position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    max-width: 720px; margin: 0 auto; z-index: 900;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; border-radius: 22px;
+    background: rgba(255,255,255,0.82);
+    -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 6px 30px rgba(0,0,0,0.16);
+}
+.barra-info small { display: block; font-size: 11px; color: #6E6E73; }
+.barra-info .barra-n { font-size: 21px; font-weight: 700; color: #1D1D1F; }
+.barra-info .barra-c { font-size: 12px; color: #6E6E73; margin-left: 4px; }
+button.btn-compartir { width: auto; margin: 0; padding: 11px 18px; font-size: 13px; flex-shrink: 0; }
+.toast {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+    background: rgba(29,29,31,0.92); color: #ffffff; font-size: 13px; padding: 9px 14px; border-radius: 12px;
+    z-index: 950; display: none; max-width: 90%; text-align: center;
+}
+.toast.visible { display: block; }
+
+/* Vista cliente: se oculta lo interno y se muestra la cotización limpia */
+#vista-cliente { display: none; }
+body.vista-cliente #vista-cliente { display: block; }
+body.vista-cliente .container:not(.resumen) { display: none; }
+body.vista-cliente .container.resumen > *:not(#vista-cliente):not(.cmp-seccion):not(.logo-final) { display: none; }
+body.vista-cliente .main-container { grid-template-columns: 1fr; max-width: 720px; }
+body.vista-cliente .container.resumen { position: static; }
+body.vista-cliente .barra-info { display: none; }
+body.vista-cliente button.btn-compartir { flex: 1; }
+body.vista-cliente .cmp-seccion > button,
+body.vista-cliente .cmp-conteo,
+body.vista-cliente .cmp-msg,
+body.vista-cliente .cmp-cod,
+body.vista-cliente .cmp-fin { display: none; }
+body.vista-cliente .cmp-seccion.vacia { display: none; }
+
+.vc-marca { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 14px 0; }
+.vc-marca b { font-size: 24px; font-weight: 700; color: #E8730C; }
+.vc-marca span { font-size: 12px; opacity: 0.65; }
+.vc-titulo { font-size: 18px; font-weight: 700; margin: 0 0 4px 0; }
+.vc-bloque { border-top: 1px solid rgba(128,128,128,0.22); padding: 12px 0; }
+.vc-fila { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; padding: 2px 0; }
+.vc-fila.fuerte { font-weight: 700; font-size: 16px; }
+.vc-fila.sub { font-size: 13px; opacity: 0.75; padding-left: 12px; }
+.vc-cuota { background: rgba(0,113,227,0.1); border-radius: 16px; padding: 14px 16px; margin: 14px 0 8px 0; }
+.vc-cuota small { display: block; font-size: 12px; opacity: 0.7; }
+.vc-cuota .vc-n { font-size: 34px; font-weight: 700; line-height: 1.15; }
+.vc-cuota .vc-c { font-size: 15px; opacity: 0.75; }
+.vc-nota { font-size: 11px; opacity: 0.55; text-align: center; margin: 8px 0 0 0; }
+.vc-vacio { font-size: 14px; opacity: 0.7; padding: 14px 0; }
 
 /* GUÍA TRADE-IN (visor visual) */
 button.btn-guia-tradein {
@@ -632,6 +712,15 @@ button:active {
 .precio-moneda {
     font-weight: 600;
 }
+.resumen-item.resumen-disp > span:first-child { font-weight: 600; color: #1D1D1F; }
+.resumen-item.resumen-sub {
+    font-size: 12px;
+    padding-left: 14px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom-style: dashed;
+    border-bottom-color: rgba(0,0,0,0.06);
+}
 
 .tipo-cambio-info {
     background: rgba(255,255,255,0.45);
@@ -768,6 +857,18 @@ button:active {
     button.btn-desc { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); color: #ffffff; }
     button.btn-desc:hover { background: rgba(255,255,255,0.12); }
     button.btn-desc.activo, button.btn-desc.activo:hover { background: #0071E3; border-color: #0071E3; }
+    .resumen-item.resumen-disp > span:first-child { color: #ffffff; }
+    button.switch-modo { color: #c7c7cc; }
+    button.plazo-chip { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); color: #ffffff; }
+    button.plazo-chip:hover { background: rgba(255,255,255,0.12); }
+    button.plazo-chip.activo, button.plazo-chip.activo:hover { background: #0071E3; border-color: #0071E3; }
+    .plazo-cuotas div { color: #c7c7cc; background: rgba(10,132,255,0.16); }
+    .plazo-cuotas div.activo { background: rgba(10,132,255,0.32); color: #ffffff; }
+    .barra-cuota { background: rgba(44,44,46,0.82); border-color: rgba(255,255,255,0.14); }
+    .barra-info small, .barra-info .barra-c { color: #c7c7cc; }
+    .barra-info .barra-n { color: #ffffff; }
+    .vc-cuota { background: rgba(10,132,255,0.2); }
+    .resumen-item.resumen-sub { border-bottom-color: rgba(255,255,255,0.06); }
     .extra-card, .accesorio-fila { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); }
     .extra-card .checkbox-group { background: rgba(255,255,255,0.06); }
     .cmp-conteo, .cmp-msg { color: #64B5FF; }
@@ -790,6 +891,12 @@ button:active {
 
 <div class="s-orb s-orb-blue"></div>
 <div class="s-orb s-orb-orange"></div>
+
+<div class="barra-modo">
+    <button type="button" class="switch-modo" id="switch-cliente" role="switch" aria-checked="false" onclick="alternarVistaCliente()">
+        <span>Vista cliente</span><span class="sw-pista"><span class="sw-bola"></span></span>
+    </button>
+</div>
 
 <div class="main-container">
     <div class="container">
@@ -895,12 +1002,23 @@ button:active {
         </div>
 
         <div class="form-group">
-            <label>Plazo (Meses)</label>
-            <input type="number" id="meses" value="24" min="1" max="24" onchange="actualizarResumen()">
+            <label>Plazo (meses)</label>
+            <input type="hidden" id="meses" value="24">
+            <div class="plazo-fila">
+                <button type="button" class="plazo-chip" data-m="6" onclick="elegirPlazo(6)">6</button>
+                <button type="button" class="plazo-chip" data-m="12" onclick="elegirPlazo(12)">12</button>
+                <button type="button" class="plazo-chip" data-m="18" onclick="elegirPlazo(18)">18</button>
+                <button type="button" class="plazo-chip activo" data-m="24" onclick="elegirPlazo(24)">24</button>
+            </div>
+            <span class="plazo-nota">Cuota mensual según el plazo</span>
+            <div class="plazo-cuotas" id="plazo-cuotas">
+                <div data-m="6">$0.00</div><div data-m="12">$0.00</div><div data-m="18">$0.00</div><div class="activo" data-m="24">$0.00</div>
+            </div>
         </div>
     </div>
 
     <div class="container resumen">
+        <div id="vista-cliente"></div>
         <h2 style="font-size: 20px;">Resumen</h2>
 
         <div class="tipo-cambio-info">
@@ -910,34 +1028,11 @@ button:active {
             </div>
         </div>
 
-        <div class="resumen-item">
-            <span id="etiqueta-dispositivo">Dispositivo:</span>
-            <span id="precio-dispositivo-display" class="precio-moneda">$0.00</span>
-        </div>
-
-        <div class="resumen-item">
-            <span>Descuento:</span>
-            <span id="descuento-display" class="precio-moneda">-$0.00</span>
-        </div>
-
-        <div class="resumen-item">
-            <span id="etiqueta-extras">Otros dispositivos:</span>
-            <span id="extras-display" class="precio-moneda">$0.00</span>
-        </div>
+        <div id="resumen-detalle"></div>
 
         <div class="resumen-item">
             <span>Accesorios:</span>
             <span id="subtotal-accesorios" class="precio-moneda">$0.00</span>
-        </div>
-
-        <div class="resumen-item">
-            <span>Garex:</span>
-            <span id="costo-garex-total" class="precio-moneda">$0.00</span>
-        </div>
-
-        <div class="resumen-item">
-            <span>Seguro:</span>
-            <span id="costo-seguro-total" class="precio-moneda">$0.00</span>
         </div>
 
         <div class="resumen-item">
@@ -970,7 +1065,7 @@ button:active {
             <span id="cuota-crc" class="precio-moneda" style="font-size: 14px;">₡0.00</span>
         </div>
 
-        <div class="cmp-seccion">
+        <div class="cmp-seccion vacia">
             <div class="cmp-titulo">
                 <span>Comparar opciones</span>
                 <span class="cmp-conteo" id="cmp-conteo">0 de 3</span>
@@ -986,6 +1081,15 @@ button:active {
         </picture>
     </div>
 </div>
+
+<div class="barra-cuota" id="barra-cuota">
+    <div class="barra-info">
+        <small id="barra-plazo">Cuota mensual · 24 meses</small>
+        <span class="barra-n" id="barra-usd">$0.00</span><span class="barra-c" id="barra-crc">· ₡0</span>
+    </div>
+    <button type="button" class="btn-compartir" id="btn-compartir" onclick="compartirCotizacion()">Compartir</button>
+</div>
+<div class="toast" id="toast"></div>
 
 <div id="tradein-guia" class="tradein-overlay" onclick="if(event.target===this)cerrarGuiaTradeIn()">
     <div class="tradein-visor" role="dialog" aria-modal="true" aria-label="Paso a paso de Trade-In">
@@ -1117,7 +1221,7 @@ let extras = [];
 let extrasUI = [];
 
 function agregarExtra() {
-    extras.push({ dev: "Watch", precio: "", garexOn: false, garexVal: "", seguroOn: false, seguroVal: "" });
+    extras.push({ dev: "Watch", precio: "", descTipo: "monto", descValor: "", garexOn: false, garexVal: "", seguroOn: false, seguroVal: "" });
     renderizarExtras();
     actualizarResumen();
     const precios = document.querySelectorAll("#extras-lista .extra-precio");
@@ -1186,11 +1290,40 @@ function renderizarExtras() {
         precio.addEventListener("input", () => {
             ex.precio = precio.value;
             const v = parseFloat(precio.value) || 0;
+            descGrupo.style.display = v > 0 ? "" : "none";
             etiquetaSel.textContent = v > 0
                 ? `Base: ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(v)}`
                 : DESDE_DISP[ex.dev];
             actualizarResumen();
         });
+
+        // Descuento del dispositivo adicional ($ o %), se habilita al escribir el precio
+        const descGrupo = document.createElement("div");
+        descGrupo.className = "extra-desc";
+        descGrupo.style.display = (parseFloat(ex.precio) || 0) > 0 ? "" : "none";
+        const descTxt = document.createElement("span");
+        descTxt.className = "extra-subtitulo"; descTxt.textContent = "Descuento (opcional)";
+        const descFila = document.createElement("div");
+        descFila.className = "descuento-fila";
+        const descValor = document.createElement("input");
+        descValor.type = "number"; descValor.className = "sin-flechas";
+        descValor.setAttribute("inputmode", "decimal");
+        descValor.placeholder = "0.00"; descValor.min = "0"; descValor.step = "0.01";
+        descValor.value = ex.descValor;
+        descValor.addEventListener("input", () => { ex.descValor = descValor.value; actualizarResumen(); });
+        const btnMonto = document.createElement("button");
+        btnMonto.type = "button"; btnMonto.textContent = "$";
+        const btnPorc = document.createElement("button");
+        btnPorc.type = "button"; btnPorc.textContent = "%";
+        function pintarDesc() {
+            btnMonto.className = "btn-desc" + (ex.descTipo === "monto" ? " activo" : "");
+            btnPorc.className = "btn-desc" + (ex.descTipo === "porcentaje" ? " activo" : "");
+        }
+        pintarDesc();
+        btnMonto.addEventListener("click", () => { ex.descTipo = "monto"; pintarDesc(); actualizarResumen(); });
+        btnPorc.addEventListener("click", () => { ex.descTipo = "porcentaje"; pintarDesc(); actualizarResumen(); });
+        descFila.append(descValor, btnMonto, btnPorc);
+        descGrupo.append(descTxt, descFila);
 
         // Fila de Garex / seguro (misma estructura que el equipo principal)
         function filaAgregado(idBase, etiqueta, placeholder, opciones, onKey, valKey) {
@@ -1223,8 +1356,8 @@ function renderizarExtras() {
         }
 
         const filaGarex = filaAgregado("ex-garex", "Garantía Garex", "Selecciona plazo", opcionesGarexDe(ex.dev), "garexOn", "garexVal");
-        card.append(head, grid, precio, filaGarex.g);
-        const ui = { garexCosto: filaGarex.costo, garexCod: filaGarex.cod, seguroCosto: null, seguroCod: null };
+        card.append(head, grid, precio, descGrupo, filaGarex.g);
+        const ui = { descGrupo: descGrupo, garexCosto: filaGarex.costo, garexCod: filaGarex.cod, seguroCosto: null, seguroCod: null };
         if (dbSeguros[ex.dev]) {
             const filaSeguro = filaAgregado("ex-seguro", "Seguro iShop", "Selecciona tipo", opcionesSeguroDe(ex.dev), "seguroOn", "seguroVal");
             card.appendChild(filaSeguro.g);
@@ -1337,6 +1470,7 @@ function renderizarComparacion() {
     const tabla = document.getElementById("cmp-tabla");
     const n = opcionesGuardadas.length;
     document.getElementById("cmp-conteo").textContent = `${n} de 3`;
+    document.querySelector(".cmp-seccion").classList.toggle("vacia", n === 0);
     tabla.innerHTML = "";
     tabla.style.display = n ? "" : "none";
     if (!n) return;
@@ -1602,6 +1736,157 @@ function mostrarCodigo(id, info) {
     el.innerHTML = h;
 }
 
+// ---------- VISTA CLIENTE, COMPARTIR Y PLAZO ----------
+let ultimoDetalle = [];
+let ultimoAccesorios = [];
+let toastTimer = null;
+
+const COBERTURA = {
+    "Robo + Accidental": "Cubre robo y daño accidental",
+    "Robo y Hurto": "Cubre robo y hurto",
+    "Servicio Robo": "Cubre robo",
+    "Accidental": "Cubre daño accidental"
+};
+
+function elegirPlazo(n) {
+    document.getElementById("meses").value = n;
+    actualizarResumen();
+}
+
+function mostrarToast(texto) {
+    const t = document.getElementById("toast");
+    t.textContent = texto;
+    t.classList.add("visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("visible"), 3000);
+}
+
+function alternarVistaCliente() {
+    const activa = document.body.classList.toggle("vista-cliente");
+    const sw = document.getElementById("switch-cliente");
+    sw.setAttribute("aria-checked", activa ? "true" : "false");
+    document.getElementById("btn-compartir").textContent = activa ? "Enviar por WhatsApp" : "Compartir";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function fechaHoy() {
+    return new Date().toLocaleDateString("es-CR", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function renderizarVistaCliente(formatoUSD, formatoCRC0) {
+    const cont = document.getElementById("vista-cliente");
+    cont.innerHTML = "";
+    const el = (tag, clase, texto) => {
+        const e = document.createElement(tag);
+        if (clase) e.className = clase;
+        if (texto !== undefined) e.textContent = texto;
+        return e;
+    };
+    const fila = (clase, izq, der) => {
+        const f = el("div", "vc-fila " + clase);
+        f.append(el("span", "", izq), el("span", "", der));
+        return f;
+    };
+
+    const marca = el("div", "vc-marca");
+    marca.append(el("b", "", "iShop"), el("span", "", fechaHoy()));
+    cont.append(marca, el("h3", "vc-titulo", "Tu cotización"));
+
+    const c = ultimoCalculo;
+    if (!c || c.precioPrincipal <= 0) {
+        cont.appendChild(el("p", "vc-vacio", "Aún no hay una cotización. Vuelve a la vista del asesor y escribe el precio del dispositivo."));
+        return;
+    }
+
+    ultimoDetalle.filter(d => d.precio > 0).forEach(d => {
+        const b = el("div", "vc-bloque");
+        b.appendChild(fila("fuerte", d.nombre, formatoUSD.format(d.precio)));
+        if (d.descuento > 0) b.appendChild(fila("sub", "Descuento", `-${formatoUSD.format(d.descuento)}`));
+        if (d.garex) b.appendChild(fila("sub", `Garantía extendida: +${d.garex.meses} meses`, formatoUSD.format(d.garex.costo)));
+        if (d.seguro) b.appendChild(fila("sub", `${COBERTURA[d.seguro.tipo] || "Seguro"} · ${d.seguro.meses} meses`, formatoUSD.format(d.seguro.costo)));
+        cont.appendChild(b);
+    });
+
+    if (ultimoAccesorios.length) {
+        const b = el("div", "vc-bloque");
+        b.appendChild(el("div", "vc-fila fuerte", "Accesorios"));
+        ultimoAccesorios.forEach(a => b.appendChild(fila("sub", a.cantidad > 1 ? `${a.nombre} ×${a.cantidad}` : a.nombre, formatoUSD.format(a.total))));
+        cont.appendChild(b);
+    }
+
+    const tot = el("div", "vc-bloque");
+    if (c.prima > 0) tot.appendChild(fila("", "Prima", `-${formatoUSD.format(c.prima)}`));
+    if (c.tradein > 0) tot.appendChild(fila("", "Trade-in (tu equipo actual)", `-${formatoUSD.format(c.tradein)}`));
+    tot.appendChild(fila("fuerte", "Total a financiar", formatoUSD.format(c.totalUSD)));
+    cont.appendChild(tot);
+
+    const q = el("div", "vc-cuota");
+    q.append(el("small", "", `Cuota mensual · ${c.plazo} meses`), el("div", "vc-n", formatoUSD.format(c.cuotaUSD)), el("div", "vc-c", `${formatoCRC0.format(c.cuotaCRC)} al mes`));
+    cont.append(q, el("p", "vc-nota", "Cotización informativa, sujeta a cambios."));
+}
+
+function textoCotizacion() {
+    const f = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+    const f0 = new Intl.NumberFormat("es-CR", { style: "currency", currency: "CRC", maximumFractionDigits: 0 });
+    const c = ultimoCalculo;
+    const L = [`*Cotización iShop* · ${fechaHoy()}`, ""];
+    ultimoDetalle.filter(d => d.precio > 0).forEach(d => {
+        L.push(`*${d.nombre}:* ${f.format(d.precio)}`);
+        if (d.descuento > 0) L.push(`  • Descuento: -${f.format(d.descuento)}`);
+        if (d.garex) L.push(`  • Garantía extendida +${d.garex.meses} meses: ${f.format(d.garex.costo)}`);
+        if (d.seguro) L.push(`  • ${COBERTURA[d.seguro.tipo] || "Seguro"} (${d.seguro.meses} meses): ${f.format(d.seguro.costo)}`);
+    });
+    if (ultimoAccesorios.length) {
+        L.push("*Accesorios:*");
+        ultimoAccesorios.forEach(a => L.push(`  • ${a.cantidad > 1 ? `${a.nombre} ×${a.cantidad}` : a.nombre}: ${f.format(a.total)}`));
+    }
+    L.push("");
+    if (c.prima > 0) L.push(`Prima: -${f.format(c.prima)}`);
+    if (c.tradein > 0) L.push(`Trade-in: -${f.format(c.tradein)}`);
+    L.push(`Total a financiar: ${f.format(c.totalUSD)}`);
+    L.push(`*Cuota mensual (${c.plazo} meses): ${f.format(c.cuotaUSD)} (${f0.format(c.cuotaCRC)})*`);
+    L.push("", "Cotización informativa, sujeta a cambios.");
+    return L.join("\n");
+}
+
+function compartirCotizacion() {
+    actualizarResumen();
+    if (!ultimoCalculo || ultimoCalculo.precioPrincipal <= 0) {
+        mostrarToast("Escribe el precio del dispositivo para compartir la cotización.");
+        return;
+    }
+    const texto = textoCotizacion();
+    const modoCliente = document.body.classList.contains("vista-cliente");
+    if (!modoCliente && navigator.share) {
+        navigator.share({ text: texto }).catch(() => {});
+    } else {
+        window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
+    }
+}
+
+// Dibuja el desglose del Resumen: cada dispositivo con su descuento, Garex y seguro
+function renderizarDetalleResumen(detalle, formatoUSD) {
+    const cont = document.getElementById("resumen-detalle");
+    cont.innerHTML = "";
+    function fila(clase, texto, valor) {
+        const f = document.createElement("div");
+        f.className = "resumen-item " + clase;
+        const a = document.createElement("span");
+        a.textContent = texto;
+        const b = document.createElement("span");
+        b.className = "precio-moneda";
+        b.textContent = valor;
+        f.append(a, b);
+        cont.appendChild(f);
+    }
+    detalle.forEach(d => {
+        fila("resumen-disp", d.titulo, formatoUSD.format(d.precio));
+        if (d.descuento > 0) fila("resumen-sub", "Descuento", `-${formatoUSD.format(d.descuento)}`);
+        if (d.garex) fila("resumen-sub", d.garex.texto, formatoUSD.format(d.garex.costo));
+        if (d.seguro) fila("resumen-sub", d.seguro.texto, formatoUSD.format(d.seguro.costo));
+    });
+}
+
 // CÁLCULO GENERAL DE LA CUOTA Y DESGLOSE
 function actualizarResumen() {
     const formatoUSD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
@@ -1652,8 +1937,20 @@ function actualizarResumen() {
     }
     mostrarCodigo("codigo-seguro", infoSeguro);
 
+    // Desglose por dispositivo para el Resumen
+    const textoGarex = v => `Garex (+${v} meses)`;
+    const textoSeguro = v => { const [t, m] = v.split("|"); return `Seguro (${t}, ${m}m)`; };
+    const detalle = [{
+        titulo: `Dispositivo (${NOMBRES_DISP[dispositivoActual]}):`,
+        nombre: NOMBRES_DISP[dispositivoActual],
+        precio: precioDispositivo,
+        descuento: descuento,
+        garex: (infoGarex && costoGarex > 0) ? { texto: textoGarex(document.getElementById("garex-select").value), costo: costoGarex, meses: document.getElementById("garex-select").value } : null,
+        seguro: (infoSeguro && costoSeguro > 0) ? { texto: textoSeguro(document.getElementById("seguro-select").value), costo: costoSeguro, tipo: document.getElementById("seguro-select").value.split("|")[0], meses: document.getElementById("seguro-select").value.split("|")[1] } : null
+    }];
+
     // Otros dispositivos: su Garex y seguro se calculan con SU propio precio original
-    let extrasPrecio = 0, garexExtras = 0, seguroExtras = 0;
+    let extrasPrecio = 0, extrasDescuento = 0, garexExtras = 0, seguroExtras = 0;
     const extrasNombres = [];
     const codsGarex = infoGarex ? [infoGarex.cod] : [];
     const codsSeguro = infoSeguro ? [infoSeguro.cod] : [];
@@ -1661,6 +1958,14 @@ function actualizarResumen() {
         const precioEx = parseFloat(ex.precio) || 0;
         extrasPrecio += precioEx;
         extrasNombres.push(NOMBRES_DISP[ex.dev]);
+        // Descuento del adicional (no afecta su Garex ni seguro: usan el precio original)
+        let descEx = 0;
+        if (precioEx > 0) {
+            const vDesc = Math.max(0, parseFloat(ex.descValor) || 0);
+            descEx = (ex.descTipo === "porcentaje") ? precioEx * Math.min(vDesc, 100) / 100 : Math.min(vDesc, precioEx);
+            descEx = Math.round(descEx * 100) / 100;
+        }
+        extrasDescuento += descEx;
         let g = null, s = null;
         if (precioEx > 0 && ex.garexOn && ex.garexVal) g = obtenerCostoGarex(precioEx, ex.garexVal, ex.dev);
         if (precioEx > 0 && ex.seguroOn && ex.seguroVal && dbSeguros[ex.dev]) {
@@ -1669,6 +1974,14 @@ function actualizarResumen() {
         }
         if (g) { garexExtras += g.costo; codsGarex.push(g.cod); }
         if (s) { seguroExtras += s.costo; codsSeguro.push(s.cod); }
+        detalle.push({
+            titulo: `Dispositivo adicional ${i + 1} (${NOMBRES_DISP[ex.dev]}):`,
+            nombre: NOMBRES_DISP[ex.dev],
+            precio: precioEx,
+            descuento: descEx,
+            garex: g ? { texto: textoGarex(ex.garexVal), costo: g.costo, meses: ex.garexVal } : null,
+            seguro: s ? { texto: textoSeguro(ex.seguroVal), costo: s.costo, tipo: ex.seguroVal.split("|")[0], meses: ex.seguroVal.split("|")[1] } : null
+        });
         const ui = extrasUI[i];
         if (ui) {
             ui.garexCosto.textContent = `+${formatoUSD.format(g ? g.costo : 0)}`;
@@ -1690,23 +2003,15 @@ function actualizarResumen() {
     let tradein = parseFloat(document.getElementById("tradein").value) || 0;
     let meses = parseInt(document.getElementById("meses").value) || 12;
     
-    let totalUSD = precioDispositivo - descuento + extrasPrecio + subtotalAccesorios + garexTotal + seguroTotal - prima - tradein;
+    let totalUSD = precioDispositivo - descuento + extrasPrecio - extrasDescuento + subtotalAccesorios + garexTotal + seguroTotal - prima - tradein;
     totalUSD = Math.max(0, totalUSD);
     
     let totalCRC = totalUSD * tipoCambio;
     let cuotaUSD = totalUSD / meses;
     let cuotaCRC = totalCRC / meses;
     
-    document.getElementById("precio-dispositivo-display").textContent = formatoUSD.format(precioDispositivo);
-    document.getElementById("descuento-display").textContent = `-${formatoUSD.format(descuento)}`;
+    renderizarDetalleResumen(detalle, formatoUSD);
     document.getElementById("subtotal-accesorios").textContent = formatoUSD.format(subtotalAccesorios);
-    document.getElementById("etiqueta-dispositivo").textContent = `Dispositivo (${NOMBRES_DISP[dispositivoActual]}):`;
-    document.getElementById("etiqueta-extras").textContent = extras.length
-        ? `Otros dispositivos (${resumenNombres(extras.map(e => e.dev))}):`
-        : "Otros dispositivos:";
-    document.getElementById("extras-display").textContent = formatoUSD.format(extrasPrecio);
-    document.getElementById("costo-garex-total").textContent = formatoUSD.format(garexTotal);
-    document.getElementById("costo-seguro-total").textContent = formatoUSD.format(seguroTotal);
     document.getElementById("prima-display").textContent = primaCRC > 0
         ? `-${formatoUSD.format(prima)} (${formatoCRC.format(primaCRC)})`
         : `-${formatoUSD.format(prima)}`;
@@ -1723,12 +2028,32 @@ function actualizarResumen() {
 
     ultimoCalculo = {
         precioPrincipal: precioDispositivo,
-        precio: precioDispositivo + extrasPrecio, descuento, accesorios: subtotalAccesorios,
+        precio: precioDispositivo + extrasPrecio, descuento: descuento + extrasDescuento, accesorios: subtotalAccesorios,
         garex: codsGarex.length ? { costo: garexTotal, cods: codsGarex } : null,
         seguro: codsSeguro.length ? { costo: seguroTotal, cods: codsSeguro } : null,
         prima, primaCRC, tradein, plazo: meses,
         totalUSD, totalCRC, cuotaUSD, cuotaCRC
     };
+    ultimoDetalle = detalle;
+    ultimoAccesorios = accesorios
+        .map(a => ({ nombre: a.nombre.trim() || "Accesorio", cantidad: a.cantidad, total: a.precio * a.cantidad }))
+        .filter(a => a.total > 0);
+
+    // Plazo con botones: marca el activo y muestra la cuota de cada plazo
+    document.querySelectorAll(".plazo-chip").forEach(b => b.classList.toggle("activo", parseInt(b.dataset.m) === meses));
+    document.querySelectorAll("#plazo-cuotas div").forEach(dv => {
+        const m = parseInt(dv.dataset.m);
+        dv.textContent = formatoUSD.format(totalUSD / m);
+        dv.classList.toggle("activo", m === meses);
+    });
+
+    // Barra fija con la cuota
+    const formatoCRC0 = new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC', maximumFractionDigits: 0 });
+    document.getElementById("barra-plazo").textContent = `Cuota mensual · ${meses} meses`;
+    document.getElementById("barra-usd").textContent = formatoUSD.format(cuotaUSD);
+    document.getElementById("barra-crc").textContent = `· ${formatoCRC0.format(cuotaCRC)}`;
+
+    renderizarVistaCliente(formatoUSD, formatoCRC0);
 }
 
 // Inicialización consistente
