@@ -549,111 +549,6 @@ body.vista-cliente .cmp-seccion.vacia { display: none; }
 .vc-nota { font-size: 11px; opacity: 0.55; text-align: center; margin: 8px 0 0 0; }
 .vc-vacio { font-size: 14px; opacity: 0.7; padding: 14px 0; }
 
-/* GUÍA TRADE-IN (visor visual) */
-button.btn-guia-tradein {
-    background: rgba(0,113,227,0.10);
-    color: #0071E3;
-    border: 1px solid rgba(0,113,227,0.35);
-    box-shadow: none;
-    margin: 0 0 16px 0;
-    font-size: 14px;
-    padding: 11px 14px;
-}
-
-button.btn-guia-tradein:hover { background: rgba(0,113,227,0.18); }
-
-.tradein-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    background: rgba(0,0,0,0.55);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-}
-
-.tradein-overlay.abierto { display: flex; }
-
-.tradein-visor {
-    background: #ffffff;
-    border-radius: 18px;
-    width: 100%;
-    max-width: 920px;
-    height: 100%;
-    max-height: 94vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
-}
-
-.tradein-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 18px;
-    border-bottom: 1px solid rgba(0,0,0,0.08);
-    flex-shrink: 0;
-}
-
-.tradein-header h3 {
-    margin: 0;
-    font-size: 17px;
-    color: #1D1D1F;
-}
-
-.tradein-header small {
-    display: block;
-    font-size: 12px;
-    color: #86868b;
-    font-weight: 400;
-    margin-top: 2px;
-}
-
-button.tradein-cerrar {
-    width: auto;
-    margin: 0;
-    padding: 8px 14px;
-    font-size: 13px;
-    background: #86868b;
-    flex-shrink: 0;
-}
-
-.tradein-paginas {
-    overflow: auto;
-    padding: 12px;
-    background: #f2f2f7;
-    flex: 1;
-    -webkit-overflow-scrolling: touch;
-}
-
-.tradein-paginas img {
-    display: block;
-    width: 100%;
-    height: auto;
-    margin: 0 auto 12px auto;
-    background: #fff;
-    border-radius: 10px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
-    cursor: zoom-in;
-}
-
-.tradein-paginas img.ampliada {
-    width: 220%;
-    max-width: none;
-    margin-left: 0;
-    cursor: zoom-out;
-}
-
-@media (max-width: 600px) {
-    .tradein-overlay { padding: 0; }
-    .tradein-visor { border-radius: 0; max-height: 100%; }
-}
-
 /* BOTONES */
 button {
     background: #0071E3;
@@ -880,10 +775,6 @@ button:active {
     .cmp-tabla > div.cmp-vacio { color: #636366; }
     button.cmp-btn { background: rgba(255,255,255,0.1); color: #ffffff; }
     button.cmp-btn:hover { background: rgba(255,255,255,0.16); }
-    .tradein-visor { background: #1c1c1e; }
-    .tradein-header { border-bottom-color: rgba(255,255,255,0.12); }
-    .tradein-header h3 { color: #ffffff; }
-    .tradein-paginas { background: #000000; }
 }
 </style>
 </head>
@@ -998,7 +889,7 @@ button:active {
 
         <div class="form-group">
             <label>Trade-in ($)</label>
-            <input type="number" id="tradein" placeholder="0" min="0" step="0.01" onchange="actualizarResumen()">
+            <input type="number" id="tradein" placeholder="0" min="0" step="0.01" oninput="actualizarResumen()">
         </div>
 
         <div class="form-group">
@@ -1090,17 +981,6 @@ button:active {
     <button type="button" class="btn-compartir" id="btn-compartir" onclick="compartirCotizacion()">Compartir</button>
 </div>
 <div class="toast" id="toast"></div>
-
-<div id="tradein-guia" class="tradein-overlay" onclick="if(event.target===this)cerrarGuiaTradeIn()">
-    <div class="tradein-visor" role="dialog" aria-modal="true" aria-label="Paso a paso de Trade-In">
-        <div class="tradein-header">
-            <h3>Paso a paso de Trade-In<small>Toca una página para ampliarla</small></h3>
-            <button type="button" class="tradein-cerrar" onclick="cerrarGuiaTradeIn()">Cerrar ✕</button>
-        </div>
-        <div class="tradein-paginas" id="tradein-paginas">
-        </div>
-    </div>
-</div>
 
 <script>
 // MATRICES GAREX Y SEGUROS (fuente: Referencias_Insurama_191126.xlsx) — cod = código del producto
@@ -1538,22 +1418,46 @@ function renderizarComparacion() {
 
 // CAMBIAR DISPOSITIVO
 function cambiarDispositivo(event, dispositivo) {
+    const tarjeta = event.target.closest(".dispositivo-card");
+    if (dispositivo === dispositivoActual) return;
     dispositivoActual = dispositivo;
 
-    document.querySelectorAll(".dispositivo-card").forEach(card => card.classList.remove("activo"));
-    event.target.closest(".dispositivo-card").classList.add("activo");
+    // Solo las tarjetas del equipo principal: las de los adicionales no se tocan
+    tarjeta.parentElement.querySelectorAll(".dispositivo-card").forEach(card => card.classList.remove("activo"));
+    tarjeta.classList.add("activo");
 
     document.getElementById("precio-dispositivo").value = "";
     document.getElementById("descuento-valor").value = "";
     elegirTipoDescuento("monto");
-    accesorios = [];
 
+    // Garex y seguro dependen del equipo: se desmarcan para elegirlos de nuevo.
+    // Los accesorios se conservan.
+    desmarcarAgregados();
     aplicarVisibilidadSeguro();
+    pintarPreciosTarjetas();
 
-    renderizarAccesorios();
     renderizarOpcionesGarex();
     renderizarOpcionesSeguro();
     actualizarResumen();
+}
+
+function desmarcarAgregados() {
+    ["garex", "seguro"].forEach(a => {
+        document.getElementById(`agregar-${a}`).checked = false;
+        document.getElementById(`${a}-selector-container`).style.display = "none";
+        document.getElementById(`${a}-select`).value = "";
+    });
+}
+
+// Solo la tarjeta del equipo elegido muestra el precio escrito; las demás, su precio "Desde"
+function pintarPreciosTarjetas() {
+    const precio = parseFloat(document.getElementById("precio-dispositivo").value) || 0;
+    const formatoUSD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+    Object.keys(NOMBRES_DISP).forEach(k => {
+        document.getElementById(`precio-${k}`).textContent = (k === dispositivoActual && precio > 0)
+            ? `Base: ${formatoUSD.format(precio)}`
+            : DESDE_DISP[k];
+    });
 }
 
 // Audio no tiene seguro: se oculta la opción y se desmarca
@@ -1568,9 +1472,7 @@ function aplicarVisibilidadSeguro() {
 }
 
 function actualizarPrecioDispositivo() {
-    const precio = parseFloat(document.getElementById("precio-dispositivo").value) || 0;
-    const formatoUSD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-    document.getElementById(`precio-${dispositivoActual}`).textContent = `Base: ${formatoUSD.format(precio)}`;
+    pintarPreciosTarjetas();
     actualizarResumen();
 }
 
@@ -1603,7 +1505,7 @@ function renderizarAccesorios() {
         nombre.className = "acc-nombre";
         nombre.placeholder = "Nombre (ej. Case, Cargador)";
         nombre.value = acc.nombre;
-        nombre.addEventListener("input", () => { accesorios[index].nombre = nombre.value; });
+        nombre.addEventListener("input", () => { accesorios[index].nombre = nombre.value; actualizarResumen(); });
 
         const precio = document.createElement("input");
         precio.type = "number";
@@ -1991,7 +1893,8 @@ function actualizarResumen() {
     const primaCRC = (monedaPrima === "CRC" && primaIngresada > 0) ? primaIngresada : 0;
     let prima = (monedaPrima === "CRC") ? primaIngresada / tipoCambio : primaIngresada;
     prima = Math.round(prima * 100) / 100;
-    let tradein = parseFloat(document.getElementById("tradein").value) || 0;
+    // Trade-in: monto que se le reconoce al cliente. Siempre resta, aunque se escriba con signo negativo.
+    let tradein = Math.abs(parseFloat(document.getElementById("tradein").value) || 0);
     let meses = parseInt(document.getElementById("meses").value) || 12;
     
     let totalUSD = precioDispositivo - descuento + extrasPrecio - extrasDescuento + subtotalAccesorios + garexTotal + seguroTotal - prima - tradein;
@@ -2052,21 +1955,6 @@ renderizarAccesorios();
 renderizarOpcionesGarex();
 renderizarOpcionesSeguro();
 actualizarResumen();
-
-// GUÍA TRADE-IN
-function abrirGuiaTradeIn() {
-    document.getElementById("tradein-guia").classList.add("abierto");
-    document.body.style.overflow = "hidden";
-    document.getElementById("tradein-paginas").scrollTop = 0;
-}
-
-function cerrarGuiaTradeIn() {
-    document.getElementById("tradein-guia").classList.remove("abierto");
-    document.body.style.overflow = "";
-    document.querySelectorAll("#tradein-paginas img.ampliada").forEach(i => i.classList.remove("ampliada"));
-}
-
-document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarGuiaTradeIn(); });
 </script>
 
 </body>
