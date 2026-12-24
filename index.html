@@ -1160,6 +1160,8 @@ const COLORES_MACBOOK_PROLED = [
 ];
 // "orbita" es el ángulo inicial de la cámara. Sin ella se empieza por la parte de atrás, como en los iPhone.
 const ORBITA_FRENTE = "25deg 75deg auto";
+// "giro" endereza un 3D que viene acostado (iPad Air y iPad Pro).
+const GIRO_VERTICAL = "-90deg 0deg 0deg";
 // ACCESORIOS CON 3D. Cada uno tiene su botón rápido; el precio se escribe a mano.
 const ACCESORIOS_3D = [
     { id: "studio-display", nombre: "Studio Display", orbita: ORBITA_FRENTE, colores: [
@@ -1240,10 +1242,10 @@ const MODELOS = {
             { nombre: "Rosado", muestra: "#ee5f77", archivo: "ipad-rosada" },
             { nombre: "Amarillo", muestra: "#f6d774", archivo: "ipad-amarilla" },
             { nombre: "Plata", muestra: "#e3e4e5", archivo: "ipad-plata" }] },
-        { id: "ipad-air-11", nombre: "iPad Air 11\"", colores: COLORES_IPAD_AIR },
-        { id: "ipad-air-13", nombre: "iPad Air 13\"", colores: COLORES_IPAD_AIR },
-        { id: "ipad-pro-11", nombre: "iPad Pro 11\"", colores: COLORES_IPAD_PRO },
-        { id: "ipad-pro-13", nombre: "iPad Pro 13\"", colores: COLORES_IPAD_PRO },
+        { id: "ipad-air-11", nombre: "iPad Air 11\"", giro: GIRO_VERTICAL, colores: COLORES_IPAD_AIR },
+        { id: "ipad-air-13", nombre: "iPad Air 13\"", giro: GIRO_VERTICAL, colores: COLORES_IPAD_AIR },
+        { id: "ipad-pro-11", nombre: "iPad Pro 11\"", giro: GIRO_VERTICAL, colores: COLORES_IPAD_PRO },
+        { id: "ipad-pro-13", nombre: "iPad Pro 13\"", giro: GIRO_VERTICAL, colores: COLORES_IPAD_PRO },
         { id: "ipad-mini", nombre: "iPad mini" }
     ]
 };
@@ -2026,6 +2028,7 @@ function mostrarEquipo3D() {
     archivo3D = archivo;
     if (orbitaDe3D !== m) {   // al cambiar de equipo la cámara vuelve a su ángulo inicial; al cambiar de color, no
         orbitaDe3D = m;
+        visor3D.setAttribute("orientation", m.giro || "0deg 0deg 0deg");
         visor3D.setAttribute("camera-orbit", m.orbita || "200deg 80deg auto");
         if (visor3D.resetTurntableRotation) { visor3D.resetTurntableRotation(); visor3D.jumpCameraToGoal(); }
     }
