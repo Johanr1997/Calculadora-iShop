@@ -522,7 +522,7 @@ button.btn-compartir { width: auto; margin: 0; padding: 11px 18px; font-size: 13
 #vista-cliente { display: none; }
 body.vista-cliente #vista-cliente { display: block; }
 body.vista-cliente .container:not(.resumen) { display: none; }
-body.vista-cliente .container.resumen > *:not(#vista-cliente):not(.cmp-seccion):not(.logo-final) { display: none; }
+body.vista-cliente .container.resumen > *:not(#vista-cliente):not(#visor-3d):not(.cmp-seccion):not(.logo-final) { display: none; }
 body.vista-cliente .main-container { grid-template-columns: 1fr; max-width: 720px; }
 body.vista-cliente .container.resumen { position: static; }
 body.vista-cliente .barra-info { display: none; }
@@ -548,6 +548,23 @@ body.vista-cliente .cmp-seccion.vacia { display: none; }
 .vc-cuota .vc-c { font-size: 15px; opacity: 0.75; }
 .vc-nota { font-size: 11px; opacity: 0.55; text-align: center; margin: 8px 0 0 0; }
 .vc-vacio { font-size: 14px; opacity: 0.7; padding: 14px 0; }
+
+/* IPHONE EN 3D (solo en la vista cliente y si la cotización incluye un iPhone) */
+#visor-3d { display: none; }
+body.vista-cliente #visor-3d.disponible { display: block; margin: 18px 0; }
+button.v3d-boton { background: rgba(0,113,227,0.10); color: #0071E3; border: 1px solid rgba(0,113,227,0.35); box-shadow: none; margin: 0; }
+button.v3d-boton:hover { background: rgba(0,113,227,0.18); }
+.v3d-panel { border: 1px solid rgba(128,128,128,0.22); border-radius: 18px; overflow: hidden; }
+.v3d-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 0 16px; font-size: 15px; font-weight: 700; }
+button.v3d-cerrar { width: auto; margin: 0; padding: 6px 12px; font-size: 13px; background: rgba(128,128,128,0.18); color: inherit; box-shadow: none; }
+#v3d-escena { position: relative; height: 420px; }
+#v3d-escena model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; --progress-bar-color: transparent; }
+.v3d-estado { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 24px; text-align: center; font-size: 14px; opacity: 0.7; pointer-events: none; }
+.v3d-estado:empty { display: none; }
+.v3d-colores { display: flex; justify-content: center; gap: 14px; padding: 4px 14px 4px 14px; }
+button.v3d-color { width: 34px; height: 34px; min-height: 0; margin: 0; padding: 0; border-radius: 50%; border: 2px solid rgba(128,128,128,0.45); box-shadow: none; }
+button.v3d-color.activo { outline: 2px solid #0071E3; outline-offset: 3px; }
+.v3d-nombre { text-align: center; font-size: 13px; opacity: 0.75; margin: 8px 0 14px 0; }
 
 /* BOTONES */
 button {
@@ -910,6 +927,18 @@ button:active {
 
     <div class="container resumen">
         <div id="vista-cliente"></div>
+        <div id="visor-3d">
+            <button type="button" class="v3d-boton" id="v3d-abrir" onclick="abrirVisor3D()">Ver el iPhone en 3D</button>
+            <div class="v3d-panel" id="v3d-panel" style="display: none;">
+                <div class="v3d-cab">
+                    <span>iPhone 18 Pro y Pro Max</span>
+                    <button type="button" class="v3d-cerrar" onclick="cerrarVisor3D()">Cerrar</button>
+                </div>
+                <div id="v3d-escena"><div class="v3d-estado" id="v3d-estado" aria-live="polite"></div></div>
+                <div class="v3d-colores" id="v3d-colores"></div>
+                <div class="v3d-nombre" id="v3d-nombre"></div>
+            </div>
+        </div>
         <h2 style="font-size: 20px;">Resumen</h2>
 
         <div class="tipo-cambio-info">
@@ -1662,6 +1691,90 @@ function alternarVistaCliente() {
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+// ---------- IPHONE EN 3D ----------
+// La librería y el modelo se descargan solo al tocar el botón, para no hacer lenta la calculadora.
+const LIB_3D = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js";
+const COLORES_3D = [
+    { id: "burgundy", nombre: "Borgoña", muestra: "#5a2a35" },
+    { id: "glacier", nombre: "Glaciar", muestra: "#a9b5d8" },
+    { id: "silver", nombre: "Plata", muestra: "#e3e4e5" },
+    { id: "black", nombre: "Negro", muestra: "#2b2b2d" }
+];
+let color3D = "burgundy";
+let visor3D = null;
+
+function hayIPhoneEnCotizacion() {
+    return ultimoDetalle.some(d => d.nombre === "iPhone" && d.precio > 0);
+}
+
+function actualizarDisponibilidad3D() {
+    const disponible = hayIPhoneEnCotizacion();
+    document.getElementById("visor-3d").classList.toggle("disponible", disponible);
+    if (!disponible) cerrarVisor3D();
+}
+
+async function abrirVisor3D() {
+    document.getElementById("v3d-abrir").style.display = "none";
+    document.getElementById("v3d-panel").style.display = "block";
+    pintarColores3D();
+    const estado = document.getElementById("v3d-estado");
+    if (visor3D) return;
+    estado.textContent = "Cargando el iPhone…";
+    try {
+        await import(LIB_3D);
+    } catch (e) {
+        estado.textContent = "No se pudo cargar el visor 3D. Revisa la conexión, cierra e inténtalo de nuevo.";
+        return;
+    }
+    if (visor3D) return;
+    visor3D = document.createElement("model-viewer");
+    const atributos = {
+        alt: "iPhone 18 Pro y iPhone 18 Pro Max en 3D", "camera-controls": "", "auto-rotate": "", "touch-action": "pan-y",
+        "interaction-prompt": "none", "environment-image": "neutral", "shadow-intensity": "0.8", exposure: "1.1"
+    };
+    Object.keys(atributos).forEach(k => visor3D.setAttribute(k, atributos[k]));
+    visor3D.addEventListener("load", () => { estado.textContent = ""; });
+    visor3D.addEventListener("error", () => { estado.textContent = "No se pudo cargar el modelo 3D."; });
+    ponerModelo3D();
+    document.getElementById("v3d-escena").prepend(visor3D);
+}
+
+function cerrarVisor3D() {
+    document.getElementById("v3d-panel").style.display = "none";
+    document.getElementById("v3d-abrir").style.display = "";
+}
+
+function ponerModelo3D() {
+    visor3D.setAttribute("src", `modelos/iphone-${color3D}.glb`);
+}
+
+function elegirColor3D(id) {
+    if (id === color3D) return;
+    color3D = id;
+    pintarColores3D();
+    if (visor3D) {
+        document.getElementById("v3d-estado").textContent = "Cambiando color…";
+        ponerModelo3D();
+    }
+}
+
+function pintarColores3D() {
+    const cont = document.getElementById("v3d-colores");
+    cont.innerHTML = "";
+    COLORES_3D.forEach(c => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "v3d-color" + (c.id === color3D ? " activo" : "");
+        b.style.background = c.muestra;
+        b.title = c.nombre;
+        b.setAttribute("aria-label", c.nombre);
+        b.setAttribute("aria-pressed", c.id === color3D ? "true" : "false");
+        b.addEventListener("click", () => elegirColor3D(c.id));
+        cont.appendChild(b);
+    });
+    document.getElementById("v3d-nombre").textContent = COLORES_3D.find(c => c.id === color3D).nombre;
+}
+
 function fechaHoy() {
     return new Date().toLocaleDateString("es-CR", { day: "numeric", month: "long", year: "numeric" });
 }
@@ -1948,6 +2061,7 @@ function actualizarResumen() {
     document.getElementById("barra-crc").textContent = `· ${formatoCRC0.format(cuotaCRC)}`;
 
     renderizarVistaCliente(formatoUSD, formatoCRC0);
+    actualizarDisponibilidad3D();
 }
 
 // Inicialización consistente
