@@ -549,7 +549,10 @@ body.vista-cliente .cmp-seccion.vacia { display: none; }
 .vc-nota { font-size: 11px; opacity: 0.55; text-align: center; margin: 8px 0 0 0; }
 .vc-vacio { font-size: 14px; opacity: 0.7; padding: 14px 0; }
 
-/* IPHONE EN 3D (solo en la vista cliente y si la cotización incluye un iPhone) */
+.modelo-otro { margin-top: 8px; }
+.extra-modelo { margin-bottom: 10px; }
+
+/* EQUIPOS EN 3D (solo en la vista cliente y si el modelo elegido tiene 3D) */
 #visor-3d { display: none; }
 body.vista-cliente #visor-3d.disponible { display: block; margin: 18px 0; }
 button.v3d-boton { background: rgba(0,113,227,0.10); color: #0071E3; border: 1px solid rgba(0,113,227,0.35); box-shadow: none; margin: 0; }
@@ -564,6 +567,10 @@ button.v3d-cerrar { width: auto; margin: 0; padding: 6px 12px; font-size: 13px; 
 .v3d-colores { display: flex; justify-content: center; gap: 14px; padding: 4px 14px 4px 14px; }
 button.v3d-color { width: 34px; height: 34px; min-height: 0; margin: 0; padding: 0; border-radius: 50%; border: 2px solid rgba(128,128,128,0.45); box-shadow: none; }
 button.v3d-color.activo { outline: 2px solid #0071E3; outline-offset: 3px; }
+.v3d-opciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 14px 6px 14px; }
+.v3d-opciones:empty { display: none; }
+button.v3d-opcion { width: auto; min-height: 0; margin: 0; padding: 7px 14px; font-size: 13px; background: rgba(128,128,128,0.16); color: inherit; box-shadow: none; }
+button.v3d-opcion.activo { background: #0071E3; color: #ffffff; }
 .v3d-nombre { text-align: center; font-size: 13px; opacity: 0.75; margin: 8px 0 14px 0; }
 
 /* BOTONES */
@@ -841,6 +848,12 @@ button:active {
             </div>
         </div>
 
+        <div class="form-group" id="grupo-modelo">
+            <label for="modelo-select">Modelo</label>
+            <select id="modelo-select" onchange="elegirModelo()"></select>
+            <input type="text" id="modelo-otro" class="modelo-otro" placeholder="Escribe el modelo" style="display: none;" oninput="actualizarResumen()">
+        </div>
+
         <div class="form-group">
             <label>Precio del Dispositivo Base ($)</label>
             <input type="number" id="precio-dispositivo" class="sin-flechas" inputmode="decimal" placeholder="0.00" step="0.01" min="0" oninput="actualizarPrecioDispositivo()">
@@ -928,13 +941,15 @@ button:active {
     <div class="container resumen">
         <div id="vista-cliente"></div>
         <div id="visor-3d">
-            <button type="button" class="v3d-boton" id="v3d-abrir" onclick="abrirVisor3D()">Ver el iPhone en 3D</button>
+            <button type="button" class="v3d-boton" id="v3d-abrir" onclick="abrirVisor3D()">Ver en 3D</button>
             <div class="v3d-panel" id="v3d-panel" style="display: none;">
                 <div class="v3d-cab">
-                    <span>iPhone 18 Pro y Pro Max</span>
+                    <span id="v3d-titulo"></span>
                     <button type="button" class="v3d-cerrar" onclick="cerrarVisor3D()">Cerrar</button>
                 </div>
+                <div class="v3d-opciones" id="v3d-equipos"></div>
                 <div id="v3d-escena"><div class="v3d-estado" id="v3d-estado" aria-live="polite"></div></div>
+                <div class="v3d-opciones" id="v3d-vistas"></div>
                 <div class="v3d-colores" id="v3d-colores"></div>
                 <div class="v3d-nombre" id="v3d-nombre"></div>
             </div>
@@ -1111,6 +1126,90 @@ function elegirMonedaPrima(m) {
 const NOMBRES_DISP = { iPhone: "iPhone", MacBook: "Mac", iPad: "iPad", Watch: "Apple Watch", AirPods: "AirPods", Audio: "Audio" };
 const DESDE_DISP = { iPhone: "Desde: $589.00", MacBook: "Desde: $779.00", iPad: "Desde: $479.00", Watch: "Desde: $359.00", AirPods: "Base: $0.00", Audio: "Base: $0.00" };
 
+// MODELOS FIJOS. El precio siempre se escribe a mano.
+// Para agregar uno, copia una línea: "nombre" es lo que ve el cliente. Sin "colores", se cotiza sin 3D.
+// Cada color usa el archivo modelos/<archivo>.glb. "vistas" es opcional (ej. plegable cerrado y abierto).
+const COLORES_IPAD_AIR = [
+    { nombre: "Azul", muestra: "#cfe6ea", archivo: "ipad-air-azul" },
+    { nombre: "Morado", muestra: "#dcd5e8", archivo: "ipad-air-morada" },
+    { nombre: "Blanco Estelar", muestra: "#efe9df", archivo: "ipad-air-blanco-estelar" },
+    { nombre: "Gris Espacial", muestra: "#6b6a6d", archivo: "ipad-air-gris-espacial" }
+];
+const COLORES_IPAD_PRO = [
+    { nombre: "Plata", muestra: "#dcdcde", archivo: "ipad-pro-plata" },
+    { nombre: "Negro Espacial", muestra: "#3a393d", archivo: "ipad-pro-negro-espacial" }
+];
+const MODELOS = {
+    iPhone: [
+        { id: "iphone-18-pro-max", nombre: "iPhone 18 Pro Max", colores: [
+            { nombre: "Borgoña", muestra: "#5a2a35", archivo: "iphone-18-pro-max-burgundy" },
+            { nombre: "Glaciar", muestra: "#a9b5d8", archivo: "iphone-18-pro-max-glacier" },
+            { nombre: "Plata", muestra: "#e3e4e5", archivo: "iphone-18-pro-max-silver" },
+            { nombre: "Negro", muestra: "#2b2b2d", archivo: "iphone-18-pro-max-black" }] },
+        { id: "iphone-18-pro", nombre: "iPhone 18 Pro", colores: [
+            { nombre: "Borgoña", muestra: "#5a2a35", archivo: "iphone-18-pro-burgundy" },
+            { nombre: "Glaciar", muestra: "#a9b5d8", archivo: "iphone-18-pro-glacier" },
+            { nombre: "Plata", muestra: "#e3e4e5", archivo: "iphone-18-pro-silver" },
+            { nombre: "Negro", muestra: "#2b2b2d", archivo: "iphone-18-pro-black" }] },
+        { id: "iphone-duo", nombre: "iPhone Duo",
+            vistas: [{ nombre: "Cerrado", sufijo: "-closed" }, { nombre: "Abierto", sufijo: "-landscape" }],
+            colores: [
+            { nombre: "Cielo Nocturno", muestra: "#14273c", archivo: "iphone-duo-night-sky" },
+            { nombre: "Blanco Estrella", muestra: "#f4f0e8", archivo: "iphone-duo-star-white" }] },
+        { id: "iphone-air", nombre: "iPhone Air", colores: [
+            { nombre: "Azul Cielo", muestra: "#dbe8f0", archivo: "iphone-air-azul-cielo" }] },
+        { id: "iphone-17", nombre: "iPhone 17", colores: [
+            { nombre: "Lavanda", muestra: "#ddd0ec", archivo: "iphone-17-lavanda" }] },
+        { id: "iphone-17e", nombre: "iPhone 17e", colores: [
+            { nombre: "Rosado", muestra: "#f1d5d5", archivo: "iphone-17e-rosado" }] }
+    ],
+    iPad: [
+        { id: "ipad-11", nombre: "iPad 11 (A16)", colores: [
+            { nombre: "Azul", muestra: "#6f9fdc", archivo: "ipad-azul" },
+            { nombre: "Rosado", muestra: "#ee5f77", archivo: "ipad-rosada" },
+            { nombre: "Amarillo", muestra: "#f6d774", archivo: "ipad-amarilla" },
+            { nombre: "Plata", muestra: "#e3e4e5", archivo: "ipad-plata" }] },
+        { id: "ipad-air-11", nombre: "iPad Air 11\"", colores: COLORES_IPAD_AIR },
+        { id: "ipad-air-13", nombre: "iPad Air 13\"", colores: COLORES_IPAD_AIR },
+        { id: "ipad-pro-11", nombre: "iPad Pro 11\"", colores: COLORES_IPAD_PRO },
+        { id: "ipad-pro-13", nombre: "iPad Pro 13\"", colores: COLORES_IPAD_PRO },
+        { id: "ipad-mini", nombre: "iPad mini" }
+    ]
+};
+
+function buscarModelo(dev, id) {
+    return (MODELOS[dev] || []).find(m => m.id === id) || null;
+}
+
+// Nombre para la cotización: el modelo elegido, lo escrito en "Otro modelo" o, si no hay, la categoría
+function nombreEquipo(dev, id, otro) {
+    if (!MODELOS[dev]) return NOMBRES_DISP[dev];
+    if (id === "otro") return (otro || "").trim() || NOMBRES_DISP[dev];
+    const m = buscarModelo(dev, id);
+    return m ? m.nombre : NOMBRES_DISP[dev];
+}
+
+function opcionesModeloDe(dev) {
+    return [...(MODELOS[dev] || []).map(m => ({ value: m.id, texto: m.nombre })), { value: "otro", texto: "Otro modelo" }];
+}
+
+function renderizarModelo(id = "", otro = "") {
+    const sel = document.getElementById("modelo-select");
+    llenarSelect(sel, "Selecciona el modelo", opcionesModeloDe(dispositivoActual));
+    sel.value = id;
+    document.getElementById("modelo-otro").value = otro;
+    document.getElementById("modelo-otro").style.display = id === "otro" ? "" : "none";
+    document.getElementById("grupo-modelo").style.display = MODELOS[dispositivoActual] ? "" : "none";
+}
+
+function elegirModelo() {
+    const esOtro = document.getElementById("modelo-select").value === "otro";
+    const otro = document.getElementById("modelo-otro");
+    otro.style.display = esOtro ? "" : "none";
+    if (esOtro) otro.focus();
+    actualizarResumen();
+}
+
 // "Apple Watch, iPad ×2" para el texto entre paréntesis del Resumen
 function resumenNombres(devs) {
     const cuenta = {};
@@ -1121,7 +1220,7 @@ let extras = [];
 let extrasUI = [];
 
 function agregarExtra() {
-    extras.push({ dev: "Watch", precio: "", descTipo: "monto", descValor: "", garexOn: false, garexVal: "", seguroOn: false, seguroVal: "" });
+    extras.push({ dev: "Watch", modelo: "", modeloOtro: "", precio: "", descTipo: "monto", descValor: "", garexOn: false, garexVal: "", seguroOn: false, seguroVal: "" });
     renderizarExtras();
     actualizarResumen();
     const precios = document.querySelectorAll("#extras-lista .extra-precio");
@@ -1174,12 +1273,34 @@ function renderizarExtras() {
             c.addEventListener("click", () => {
                 if (ex.dev === k) return;
                 ex.dev = k;
+                ex.modelo = ""; ex.modeloOtro = "";
                 ex.garexOn = false; ex.garexVal = ""; ex.seguroOn = false; ex.seguroVal = "";
                 renderizarExtras();
                 actualizarResumen();
             });
             grid.appendChild(c);
         });
+
+        // Modelo
+        const modeloWrap = document.createElement("div");
+        modeloWrap.className = "extra-modelo";
+        modeloWrap.style.display = MODELOS[ex.dev] ? "" : "none";
+        const modeloSel = document.createElement("select");
+        modeloSel.setAttribute("aria-label", "Modelo");
+        llenarSelect(modeloSel, "Selecciona el modelo", opcionesModeloDe(ex.dev));
+        modeloSel.value = ex.modelo || "";
+        const modeloOtro = document.createElement("input");
+        modeloOtro.type = "text"; modeloOtro.className = "modelo-otro"; modeloOtro.placeholder = "Escribe el modelo";
+        modeloOtro.value = ex.modeloOtro || "";
+        modeloOtro.style.display = ex.modelo === "otro" ? "" : "none";
+        modeloSel.addEventListener("change", () => {
+            ex.modelo = modeloSel.value;
+            modeloOtro.style.display = ex.modelo === "otro" ? "" : "none";
+            if (ex.modelo === "otro") modeloOtro.focus();
+            actualizarResumen();
+        });
+        modeloOtro.addEventListener("input", () => { ex.modeloOtro = modeloOtro.value; actualizarResumen(); });
+        modeloWrap.append(modeloSel, modeloOtro);
 
         // Precio
         const precio = document.createElement("input");
@@ -1256,7 +1377,7 @@ function renderizarExtras() {
         }
 
         const filaGarex = filaAgregado("ex-garex", "Garantía Garex", "Selecciona plazo", opcionesGarexDe(ex.dev), "garexOn", "garexVal");
-        card.append(head, grid, precio, descGrupo, filaGarex.g);
+        card.append(head, grid, modeloWrap, precio, descGrupo, filaGarex.g);
         const ui = { descGrupo: descGrupo, garexCosto: filaGarex.costo, garexCod: filaGarex.cod, seguroCosto: null, seguroCod: null };
         if (dbSeguros[ex.dev]) {
             const filaSeguro = filaAgregado("ex-seguro", "Seguro iShop", "Selecciona tipo", opcionesSeguroDe(ex.dev), "seguroOn", "seguroVal");
@@ -1289,16 +1410,17 @@ function guardarOpcion() {
         cmpMensaje("Ingresa el precio del dispositivo para guardar la opción.");
         return;
     }
-    const card = document.querySelector(".dispositivo-card.activo .dispositivo-nombre");
     opcionesGuardadas.push({
-        nombre: card ? card.textContent : dispositivoActual,
+        nombre: ultimoDetalle[0].nombre,
         calc: JSON.parse(JSON.stringify(ultimoCalculo)),
         nombresAccesorios: accesorios.filter(a => a.nombre.trim()).map(a => a.nombre.trim()),
-        nombresExtras: extras.map(e => NOMBRES_DISP[e.dev]),
+        nombresExtras: ultimoDetalle.slice(1).map(d => d.nombre),
         estado: {
             extras: JSON.parse(JSON.stringify(extras)),
             monedaPrima: monedaPrima,
             dispositivo: dispositivoActual,
+            modelo: document.getElementById("modelo-select").value,
+            modeloOtro: document.getElementById("modelo-otro").value,
             precio: document.getElementById("precio-dispositivo").value,
             descTipo: descuentoTipo,
             descValor: document.getElementById("descuento-valor").value,
@@ -1342,6 +1464,7 @@ function cargarOpcion(i) {
     document.getElementById("meses").value = e.meses;
     document.getElementById("tipo-cambio").value = e.tipoCambio;
 
+    renderizarModelo(e.modelo, e.modeloOtro);
     renderizarAccesorios();
     renderizarExtras();
     renderizarOpcionesGarex();
@@ -1465,6 +1588,7 @@ function cambiarDispositivo(event, dispositivo) {
     aplicarVisibilidadSeguro();
     pintarPreciosTarjetas();
 
+    renderizarModelo();
     renderizarOpcionesGarex();
     renderizarOpcionesSeguro();
     actualizarResumen();
@@ -1691,35 +1815,41 @@ function alternarVistaCliente() {
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// ---------- IPHONE EN 3D ----------
-// La librería y el modelo se descargan solo al tocar el botón, para no hacer lenta la calculadora.
+// ---------- EQUIPOS EN 3D ----------
+// La librería y cada modelo se descargan solo al tocar el botón, para no hacer lenta la calculadora.
 const LIB_3D = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js";
-const COLORES_3D = [
-    { id: "burgundy", nombre: "Borgoña", muestra: "#5a2a35" },
-    { id: "glacier", nombre: "Glaciar", muestra: "#a9b5d8" },
-    { id: "silver", nombre: "Plata", muestra: "#e3e4e5" },
-    { id: "black", nombre: "Negro", muestra: "#2b2b2d" }
-];
-let color3D = "burgundy";
 let visor3D = null;
+let equipo3D = null;      // modelo que se está mostrando
+let archivo3D = "";
+const elegido3D = {};     // color y vista elegidos por modelo: { id: { color, vista } }
 
-function hayIPhoneEnCotizacion() {
-    return ultimoDetalle.some(d => d.nombre === "iPhone" && d.precio > 0);
+// Modelos de la cotización que tienen 3D, sin repetir
+function equiposCon3D() {
+    const lista = [];
+    ultimoDetalle.forEach(d => {
+        if (d.precio > 0 && d.modelo && d.modelo.colores && !lista.includes(d.modelo)) lista.push(d.modelo);
+    });
+    return lista;
 }
 
 function actualizarDisponibilidad3D() {
-    const disponible = hayIPhoneEnCotizacion();
-    document.getElementById("visor-3d").classList.toggle("disponible", disponible);
-    if (!disponible) cerrarVisor3D();
+    const equipos = equiposCon3D();
+    document.getElementById("visor-3d").classList.toggle("disponible", equipos.length > 0);
+    if (!equipos.length) { equipo3D = null; cerrarVisor3D(); return; }
+    document.getElementById("v3d-abrir").textContent = equipos.length === 1 ? `Ver el ${equipos[0].nombre} en 3D` : "Ver los equipos en 3D";
+    if (!equipos.includes(equipo3D)) equipo3D = equipos[0];
+    if (document.getElementById("v3d-panel").style.display !== "none") mostrarEquipo3D();
 }
 
 async function abrirVisor3D() {
+    if (!equipo3D) return;
+    equipo3D = equiposCon3D()[0];   // siempre empieza por el equipo principal
     document.getElementById("v3d-abrir").style.display = "none";
     document.getElementById("v3d-panel").style.display = "block";
-    pintarColores3D();
-    const estado = document.getElementById("v3d-estado");
+    mostrarEquipo3D();
     if (visor3D) return;
-    estado.textContent = "Cargando el iPhone…";
+    const estado = document.getElementById("v3d-estado");
+    estado.textContent = "Cargando 3D…";
     try {
         await import(LIB_3D);
     } catch (e) {
@@ -1729,14 +1859,14 @@ async function abrirVisor3D() {
     if (visor3D) return;
     visor3D = document.createElement("model-viewer");
     const atributos = {
-        alt: "iPhone 18 Pro y iPhone 18 Pro Max en 3D", "camera-controls": "", "auto-rotate": "", "touch-action": "pan-y",
-        "interaction-prompt": "none", "environment-image": "neutral", "shadow-intensity": "0.8", exposure: "1.1"
+        "camera-controls": "", "auto-rotate": "", "touch-action": "pan-y", "interaction-prompt": "none",
+        "environment-image": "neutral", "shadow-intensity": "0.8", exposure: "1.1", "camera-orbit": "200deg 80deg auto"
     };
     Object.keys(atributos).forEach(k => visor3D.setAttribute(k, atributos[k]));
     visor3D.addEventListener("load", () => { estado.textContent = ""; });
     visor3D.addEventListener("error", () => { estado.textContent = "No se pudo cargar el modelo 3D."; });
-    ponerModelo3D();
     document.getElementById("v3d-escena").prepend(visor3D);
+    if (equipo3D) mostrarEquipo3D();
 }
 
 function cerrarVisor3D() {
@@ -1744,35 +1874,43 @@ function cerrarVisor3D() {
     document.getElementById("v3d-abrir").style.display = "";
 }
 
-function ponerModelo3D() {
-    visor3D.setAttribute("src", `modelos/iphone-${color3D}.glb`);
-}
+// Dibuja los botones del equipo elegido y carga su modelo si cambió
+function mostrarEquipo3D() {
+    const m = equipo3D;
+    const sel = elegido3D[m.id] || (elegido3D[m.id] = { color: 0, vista: 0 });
+    const color = m.colores[sel.color];
+    document.getElementById("v3d-titulo").textContent = m.nombre;
+    document.getElementById("v3d-nombre").textContent = color.nombre;
 
-function elegirColor3D(id) {
-    if (id === color3D) return;
-    color3D = id;
-    pintarColores3D();
-    if (visor3D) {
-        document.getElementById("v3d-estado").textContent = "Cambiando color…";
-        ponerModelo3D();
-    }
-}
-
-function pintarColores3D() {
-    const cont = document.getElementById("v3d-colores");
-    cont.innerHTML = "";
-    COLORES_3D.forEach(c => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "v3d-color" + (c.id === color3D ? " activo" : "");
-        b.style.background = c.muestra;
-        b.title = c.nombre;
-        b.setAttribute("aria-label", c.nombre);
-        b.setAttribute("aria-pressed", c.id === color3D ? "true" : "false");
-        b.addEventListener("click", () => elegirColor3D(c.id));
-        cont.appendChild(b);
+    const botones = (id, clase, lista, activo, alTocar, pintar) => {
+        const cont = document.getElementById(id);
+        cont.innerHTML = "";
+        lista.forEach((x, i) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = clase + (i === activo ? " activo" : "");
+            b.setAttribute("aria-pressed", i === activo ? "true" : "false");
+            pintar(b, x);
+            b.addEventListener("click", () => { alTocar(x, i); mostrarEquipo3D(); });
+            cont.appendChild(b);
+        });
+    };
+    const conTexto = (b, x) => { b.textContent = x.nombre; };
+    const equipos = equiposCon3D();
+    botones("v3d-equipos", "v3d-opcion", equipos.length > 1 ? equipos : [], equipos.indexOf(m), x => { equipo3D = x; }, conTexto);
+    botones("v3d-vistas", "v3d-opcion", m.vistas || [], sel.vista, (x, i) => { sel.vista = i; }, conTexto);
+    botones("v3d-colores", "v3d-color", m.colores, sel.color, (x, i) => { sel.color = i; }, (b, x) => {
+        b.style.background = x.muestra;
+        b.title = x.nombre;
+        b.setAttribute("aria-label", x.nombre);
     });
-    document.getElementById("v3d-nombre").textContent = COLORES_3D.find(c => c.id === color3D).nombre;
+
+    const archivo = `modelos/${color.archivo}${m.vistas ? m.vistas[sel.vista].sufijo : ""}.glb`;
+    if (!visor3D || (archivo === archivo3D)) return;
+    archivo3D = archivo;
+    document.getElementById("v3d-estado").textContent = "Cargando 3D…";
+    visor3D.setAttribute("alt", `${m.nombre} color ${color.nombre} en 3D`);
+    visor3D.setAttribute("src", archivo);
 }
 
 function fechaHoy() {
@@ -1946,9 +2084,12 @@ function actualizarResumen() {
     // Desglose por dispositivo para el Resumen
     const textoGarex = v => `Garex (+${v} meses)`;
     const textoSeguro = v => { const [t, m] = v.split("|"); return `Seguro (${t}, ${m}m)`; };
+    const modeloId = document.getElementById("modelo-select").value;
+    const nombrePrincipal = nombreEquipo(dispositivoActual, modeloId, document.getElementById("modelo-otro").value);
     const detalle = [{
-        titulo: `Dispositivo (${NOMBRES_DISP[dispositivoActual]}):`,
-        nombre: NOMBRES_DISP[dispositivoActual],
+        titulo: `Dispositivo (${nombrePrincipal}):`,
+        nombre: nombrePrincipal,
+        modelo: buscarModelo(dispositivoActual, modeloId),
         precio: precioDispositivo,
         descuento: descuento,
         garex: (infoGarex && costoGarex > 0) ? { texto: textoGarex(document.getElementById("garex-select").value), costo: costoGarex, meses: document.getElementById("garex-select").value } : null,
@@ -1981,8 +2122,9 @@ function actualizarResumen() {
         if (g) { garexExtras += g.costo; codsGarex.push(g.cod); }
         if (s) { seguroExtras += s.costo; codsSeguro.push(s.cod); }
         detalle.push({
-            titulo: `Dispositivo adicional ${i + 1} (${NOMBRES_DISP[ex.dev]}):`,
-            nombre: NOMBRES_DISP[ex.dev],
+            titulo: `Dispositivo adicional ${i + 1} (${nombreEquipo(ex.dev, ex.modelo, ex.modeloOtro)}):`,
+            nombre: nombreEquipo(ex.dev, ex.modelo, ex.modeloOtro),
+            modelo: buscarModelo(ex.dev, ex.modelo),
             precio: precioEx,
             descuento: descEx,
             garex: g ? { texto: textoGarex(ex.garexVal), costo: g.costo, meses: ex.garexVal } : null,
@@ -2065,6 +2207,7 @@ function actualizarResumen() {
 }
 
 // Inicialización consistente
+renderizarModelo();
 renderizarAccesorios();
 renderizarOpcionesGarex();
 renderizarOpcionesSeguro();
