@@ -391,6 +391,8 @@ button.btn-agregar-acc {
     box-shadow: 0 4px 16px rgba(0,113,227,0.3);
 }
 button.btn-agregar-acc:hover { background: #0077ED; }
+.acc-rapidos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.acc-rapidos button { width: auto; min-height: 0; margin: 0; padding: 9px 14px; font-size: 13px; background: rgba(0,113,227,0.10); color: #0071E3; border: 1px solid rgba(0,113,227,0.35); box-shadow: none; }
 
 /* Campos numéricos que se escriben a mano, sin flechitas */
 input.sin-flechas::-webkit-outer-spin-button,
@@ -906,6 +908,7 @@ button:active {
             <label>Accesorios</label>
             <div id="accesorios-lista"></div>
             <button type="button" class="btn-agregar-acc" onclick="agregarAccesorio()">+ Agregar accesorio</button>
+            <div class="acc-rapidos" id="acc-rapidos"></div>
         </div>
 
         <div class="form-group">
@@ -1139,7 +1142,51 @@ const COLORES_IPAD_PRO = [
     { nombre: "Plata", muestra: "#dcdcde", archivo: "ipad-pro-plata" },
     { nombre: "Negro Espacial", muestra: "#3a393d", archivo: "ipad-pro-negro-espacial" }
 ];
+// MacBook Air de 13" y 15", y MacBook Pro de 14" y 16", comparten el mismo 3D.
+const COLORES_MACBOOK_AIR = [
+    { nombre: "Azul Cielo", muestra: "#c3d5e2", archivo: "macbook-air-azul-cielo" }
+];
+const COLORES_MACBOOK_PRO = [
+    { nombre: "Negro Espacial", muestra: "#2e2d30", archivo: "macbook-pro-negro-espacial" },
+    { nombre: "Plata", muestra: "#e3e4e5", archivo: "macbook-pro-plata" }
+];
+const COLORES_MACBOOK_PROLED = [
+    { nombre: "Negro Espacial", muestra: "#2e2d30", archivo: "macbook-pro-proled-negro-espacial" },
+    { nombre: "Plata", muestra: "#e3e4e5", archivo: "macbook-pro-proled-plata" }
+];
+// "orbita" es el ángulo inicial de la cámara. Sin ella se empieza por la parte de atrás, como en los iPhone.
+const ORBITA_FRENTE = "25deg 75deg auto";
+// ACCESORIOS CON 3D. Cada uno tiene su botón rápido; el precio se escribe a mano.
+const ACCESORIOS_3D = [
+    { id: "studio-display", nombre: "Studio Display", orbita: ORBITA_FRENTE, colores: [
+        { nombre: "Plata", muestra: "#e3e4e5", archivo: "studio-display" }] }
+];
 const MODELOS = {
+    MacBook: [
+        { id: "macbook-neo", nombre: "MacBook Neo", orbita: ORBITA_FRENTE, colores: [
+            { nombre: "Amarillo Cítrico", muestra: "#e6e36a", archivo: "macbook-neo-citrus" },
+            { nombre: "Rosa Rubor", muestra: "#ecc9c6", archivo: "macbook-neo-blush" },
+            { nombre: "Índigo", muestra: "#4a566e", archivo: "macbook-neo-indigo" },
+            { nombre: "Plata", muestra: "#e3e4e5", archivo: "macbook-neo-silver" }] },
+        { id: "macbook-air-13", nombre: "MacBook Air 13\"", orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_AIR },
+        { id: "macbook-air-15", nombre: "MacBook Air 15\"", orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_AIR },
+        { id: "macbook-pro-14", nombre: "MacBook Pro 14\"", orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_PRO },
+        { id: "macbook-pro-16", nombre: "MacBook Pro 16\"", orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_PRO },
+        { id: "macbook-pro-proled-14", nombre: "MacBook Pro 14\" PROLED XDR", orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_PROLED },
+        { id: "macbook-pro-proled-16", nombre: "MacBook Pro 16\" PROLED XDR", orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_PROLED },
+        { id: "imac-24", nombre: "iMac 24\"", orbita: ORBITA_FRENTE, colores: [
+            { nombre: "Azul", muestra: "#5b8bdc", archivo: "imac-azul" },
+            { nombre: "Morado", muestra: "#8480bd", archivo: "imac-morado" },
+            { nombre: "Rosado", muestra: "#d9506a", archivo: "imac-rosado" },
+            { nombre: "Naranja", muestra: "#dd6136", archivo: "imac-naranja" },
+            { nombre: "Amarillo", muestra: "#f0b73c", archivo: "imac-amarillo" },
+            { nombre: "Verde", muestra: "#66bd82", archivo: "imac-verde" },
+            { nombre: "Plata", muestra: "#e3e4e5", archivo: "imac-plata" }] },
+        { id: "mac-mini", nombre: "Mac mini", orbita: ORBITA_FRENTE,
+            vistas: [{ nombre: "Solo Mac mini", sufijo: "-solo" }, { nombre: "Con accesorios", sufijo: "-accesorios" }],
+            colores: [{ nombre: "Plata", muestra: "#e3e4e5", archivo: "mac-mini" }] },
+        { id: "mac-studio", nombre: "Mac Studio" }
+    ],
     iPhone: [
         { id: "iphone-18-pro-max", nombre: "iPhone 18 Pro Max", colores: [
             { nombre: "Borgoña", muestra: "#5a2a35", archivo: "iphone-18-pro-max-burgundy" },
@@ -1646,6 +1693,24 @@ function agregarAccesorio() {
     actualizarResumen();
 }
 
+// Botones rápidos: agregan el accesorio con el nombre puesto y dejan el cursor en el precio
+function renderizarAccesoriosRapidos() {
+    const cont = document.getElementById("acc-rapidos");
+    ACCESORIOS_3D.forEach(m => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = "+ " + m.nombre;
+        b.addEventListener("click", () => {
+            accesorios.push({ nombre: m.nombre, precio: 0, cantidad: 1 });
+            renderizarAccesorios();
+            const precios = document.querySelectorAll("#accesorios-lista .acc-precio");
+            precios[precios.length - 1].focus();
+            actualizarResumen();
+        });
+        cont.appendChild(b);
+    });
+}
+
 function eliminarAccesorio(index) {
     accesorios.splice(index, 1);
     renderizarAccesorios();
@@ -1830,13 +1895,18 @@ const LIB_3D = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-v
 let visor3D = null;
 let equipo3D = null;      // modelo que se está mostrando
 let archivo3D = "";
+let orbitaDe3D = null;    // modelo para el que se acomodó la cámara
 const elegido3D = {};     // color y vista elegidos por modelo: { id: { color, vista } }
 
-// Modelos de la cotización que tienen 3D, sin repetir
+// Equipos y accesorios de la cotización que tienen 3D, sin repetir
 function equiposCon3D() {
     const lista = [];
     ultimoDetalle.forEach(d => {
         if (d.precio > 0 && d.modelo && d.modelo.colores && !lista.includes(d.modelo)) lista.push(d.modelo);
+    });
+    ultimoAccesorios.forEach(a => {
+        const m = ACCESORIOS_3D.find(x => x.nombre.toLowerCase() === a.nombre.toLowerCase());
+        if (m && !lista.includes(m)) lista.push(m);
     });
     return lista;
 }
@@ -1845,7 +1915,7 @@ function actualizarDisponibilidad3D() {
     const equipos = equiposCon3D();
     document.getElementById("visor-3d").classList.toggle("disponible", equipos.length > 0);
     if (!equipos.length) { equipo3D = null; cerrarVisor3D(); return; }
-    document.getElementById("v3d-abrir").textContent = equipos.length === 1 ? `Ver el ${equipos[0].nombre} en 3D` : "Ver los equipos en 3D";
+    document.getElementById("v3d-abrir").textContent = equipos.length === 1 ? `Ver ${equipos[0].nombre} en 3D` : "Ver los equipos en 3D";
     if (!equipos.includes(equipo3D)) equipo3D = equipos[0];
     if (document.getElementById("v3d-panel").style.display !== "none") mostrarEquipo3D();
 }
@@ -1869,7 +1939,7 @@ async function abrirVisor3D() {
     visor3D = document.createElement("model-viewer");
     const atributos = {
         "camera-controls": "", "auto-rotate": "", "touch-action": "pan-y", "interaction-prompt": "none",
-        "environment-image": "neutral", "shadow-intensity": "0.8", exposure: "1.1", "camera-orbit": "200deg 80deg auto"
+        "environment-image": "neutral", "shadow-intensity": "0.8", exposure: "1.1"
     };
     Object.keys(atributos).forEach(k => visor3D.setAttribute(k, atributos[k]));
     visor3D.addEventListener("load", () => { estado.textContent = ""; });
@@ -1917,6 +1987,11 @@ function mostrarEquipo3D() {
     const archivo = `modelos/${color.archivo}${m.vistas ? m.vistas[sel.vista].sufijo : ""}.glb`;
     if (!visor3D || (archivo === archivo3D)) return;
     archivo3D = archivo;
+    if (orbitaDe3D !== m) {   // al cambiar de equipo la cámara vuelve a su ángulo inicial; al cambiar de color, no
+        orbitaDe3D = m;
+        visor3D.setAttribute("camera-orbit", m.orbita || "200deg 80deg auto");
+        if (visor3D.resetTurntableRotation) { visor3D.resetTurntableRotation(); visor3D.jumpCameraToGoal(); }
+    }
     document.getElementById("v3d-estado").textContent = "Cargando 3D…";
     visor3D.setAttribute("alt", `${m.nombre} color ${color.nombre} en 3D`);
     visor3D.setAttribute("src", archivo);
@@ -2217,6 +2292,7 @@ function actualizarResumen() {
 
 // Inicialización consistente
 renderizarModelo();
+renderizarAccesoriosRapidos();
 renderizarAccesorios();
 renderizarOpcionesGarex();
 renderizarOpcionesSeguro();
