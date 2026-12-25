@@ -403,6 +403,11 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
 .lados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .lado { padding: 24px; text-align: center; display: flex; flex-direction: column; }
 .lado-escena { position: relative; height: 350px; margin-top: 8px; }
+.lado-escena model-viewer, .lado-escena .v3d-foto { scale: var(--tamano, 1); transform-origin: 50% 94%; transition: scale 0.5s cubic-bezier(0.3, 1.2, 0.5, 1); }
+.lado-escena .v3d-foto { left: 0; right: 0; margin: 0 auto; transform: none; }
+.lado-vistas { align-self: center; }
+.lados:has(.lado-vistas button) .lado-vistas:empty { display: flex; visibility: hidden; }
+.lados:has(.lado-vistas button) .lado-vistas { min-height: 44px; }
 .lado-escena model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; --progress-bar-color: transparent; }
 .lado h2 { font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; margin-top: 20px; text-wrap: balance; }
 .lado .v3d-colores { flex-wrap: wrap; padding-top: 12px; min-height: 48px; }
@@ -680,7 +685,7 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
             <button type="button" class="plazo-chip" data-meses="24" onclick="elegirPlazoComparador(24)"><b>24 meses</b></button>
         </div>
     </div>
-    <p class="cmp-escala">Los equipos no están a escala entre sí.</p>
+    <p class="cmp-escala" id="cmp-escala">Los equipos no están a escala entre sí.</p>
 </div>
 
 <div class="barra-cuota" id="barra-cuota"><div>
@@ -828,6 +833,7 @@ const COLORES_MACBOOK_PROLED = [
 const ORBITA_FRENTE = "25deg 75deg auto";
 // "giro" endereza un 3D que viene acostado (iPad Air y iPad Pro).
 const GIRO_VERTICAL = "-90deg 0deg 0deg";
+// "tamano" es qué tan grande se ve cada equipo al lado de otros de su misma categoría (solo en Comparar)
 const MODELOS = {
     AirPods: [
         { id: "airpods-5", nombre: "AirPods 5", orbita: "20deg 78deg auto", exposicion: 0.8, colores: [
@@ -842,18 +848,18 @@ const MODELOS = {
             { nombre: "Blanco Estelar", muestra: "#ecdcc4", archivo: "airpods-max-blanco-estelar" }] }
     ],
     MacBook: [
-        { id: "macbook-neo", nombre: "MacBook Neo", orbita: ORBITA_FRENTE, colores: [
+        { id: "macbook-neo", nombre: "MacBook Neo", tamano: 0.84, orbita: ORBITA_FRENTE, colores: [
             { nombre: "Amarillo Cítrico", muestra: "#e6e36a", archivo: "macbook-neo-citrus" },
             { nombre: "Rosa Rubor", muestra: "#ecc9c6", archivo: "macbook-neo-blush" },
             { nombre: "Índigo", muestra: "#4a566e", archivo: "macbook-neo-indigo" },
             { nombre: "Plata", muestra: "#e3e4e5", archivo: "macbook-neo-silver" }] },
-        { id: "macbook-air-13", nombre: "MacBook Air 13\"", orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_AIR },
-        { id: "macbook-air-15", nombre: "MacBook Air 15\"", orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_AIR },
-        { id: "macbook-pro-14", nombre: "MacBook Pro 14\"", orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_PRO },
-        { id: "macbook-pro-16", nombre: "MacBook Pro 16\"", orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_PRO },
-        { id: "macbook-pro-proled-14", nombre: "MacBook Pro 14\" PROLED XDR", orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_PROLED },
-        { id: "macbook-pro-proled-16", nombre: "MacBook Pro 16\" PROLED XDR", orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_PROLED },
-        { id: "imac-24", nombre: "iMac 24\"", orbita: ORBITA_FRENTE, colores: [
+        { id: "macbook-air-13", nombre: "MacBook Air 13\"", tamano: 0.84, orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_AIR },
+        { id: "macbook-air-15", nombre: "MacBook Air 15\"", tamano: 0.96, orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_AIR },
+        { id: "macbook-pro-14", nombre: "MacBook Pro 14\"", tamano: 0.87, orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_PRO },
+        { id: "macbook-pro-16", nombre: "MacBook Pro 16\"", tamano: 1, orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_PRO },
+        { id: "macbook-pro-proled-14", nombre: "MacBook Pro 14\" PROLED XDR", tamano: 0.87, orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_PROLED },
+        { id: "macbook-pro-proled-16", nombre: "MacBook Pro 16\" PROLED XDR", tamano: 1, orbita: ORBITA_FRENTE, colores: COLORES_MACBOOK_PROLED },
+        { id: "imac-24", nombre: "iMac 24\"", tamano: 1.25, orbita: ORBITA_FRENTE, colores: [
             { nombre: "Azul", muestra: "#5b8bdc", archivo: "imac-azul" },
             { nombre: "Morado", muestra: "#8480bd", archivo: "imac-morado" },
             { nombre: "Rosado", muestra: "#d9506a", archivo: "imac-rosado" },
@@ -861,65 +867,65 @@ const MODELOS = {
             { nombre: "Amarillo", muestra: "#f0b73c", archivo: "imac-amarillo" },
             { nombre: "Verde", muestra: "#66bd82", archivo: "imac-verde" },
             { nombre: "Plata", muestra: "#e3e4e5", archivo: "imac-plata" }] },
-        { id: "mac-mini", nombre: "Mac mini", orbita: ORBITA_FRENTE,
-            vistas: [{ nombre: "Solo Mac mini", sufijo: "-solo" }, { nombre: "Con accesorios", sufijo: "-accesorios" }],
+        { id: "mac-mini", nombre: "Mac mini", tamano: 0.6, orbita: ORBITA_FRENTE,
+            vistas: [{ nombre: "Solo Mac mini", sufijo: "-solo" }, { nombre: "Con accesorios", tamano: 1.2, sufijo: "-accesorios" }],
             colores: [{ nombre: "Plata", muestra: "#e3e4e5", archivo: "mac-mini" }] },
         { id: "mac-studio", nombre: "Mac Studio" }
     ],
     Watch: [
-        { id: "watch-series-12", nombre: "Apple Watch Series 12", colores: [
+        { id: "watch-series-12", nombre: "Apple Watch Series 12", medidas: [{ nombre: "46 mm", tamano: 1 }, { nombre: "42 mm", tamano: 0.88 }], colores: [
             { nombre: "Negro", muestra: "#2f2d2c", foto: "watch-series-12-negro" },
             { nombre: "Oro Claro", muestra: "#c3a98a", foto: "watch-series-12-oro-claro" },
             { nombre: "Bronce Oscuro", muestra: "#6b4f3c", foto: "watch-series-12-bronce-oscuro" },
             { nombre: "Gris Espacial", muestra: "#b5b0a9", foto: "watch-series-12-gris-espacial" }] },
-        { id: "watch-se-3", nombre: "Apple Watch SE 3", colores: [
+        { id: "watch-se-3", nombre: "Apple Watch SE 3", medidas: [{ nombre: "44 mm", tamano: 0.96 }, { nombre: "40 mm", tamano: 0.84 }], colores: [
             { nombre: "Medianoche", muestra: "#2b303b", foto: "watch-se-3-medianoche" },
             { nombre: "Blanco Estelar", muestra: "#e2d8cd", foto: "watch-se-3-blanco-estelar" }] },
         { id: "watch-ultra-4", nombre: "Apple Watch Ultra 4" }
     ],
     iPhone: [
-        { id: "iphone-18-pro-max", nombre: "iPhone 18 Pro Max", colores: [
+        { id: "iphone-18-pro-max", nombre: "iPhone 18 Pro Max", tamano: 1, colores: [
             { nombre: "Borgoña", muestra: "#5a2a35", archivo: "iphone-18-pro-max-burgundy" },
             { nombre: "Glaciar", muestra: "#a9b5d8", archivo: "iphone-18-pro-max-glacier" },
             { nombre: "Plata", muestra: "#e3e4e5", archivo: "iphone-18-pro-max-silver" },
             { nombre: "Negro", muestra: "#2b2b2d", archivo: "iphone-18-pro-max-black" }] },
-        { id: "iphone-18-pro", nombre: "iPhone 18 Pro", colores: [
+        { id: "iphone-18-pro", nombre: "iPhone 18 Pro", tamano: 0.9, colores: [
             { nombre: "Borgoña", muestra: "#5a2a35", archivo: "iphone-18-pro-burgundy" },
             { nombre: "Glaciar", muestra: "#a9b5d8", archivo: "iphone-18-pro-glacier" },
             { nombre: "Plata", muestra: "#e3e4e5", archivo: "iphone-18-pro-silver" },
             { nombre: "Negro", muestra: "#2b2b2d", archivo: "iphone-18-pro-black" }] },
-        { id: "iphone-duo", nombre: "iPhone Duo",
+        { id: "iphone-duo", nombre: "iPhone Duo", tamano: 0.9,
             vistas: [{ nombre: "Cerrado", sufijo: "-closed" }, { nombre: "Abierto", sufijo: "-landscape" }],
             colores: [
             { nombre: "Cielo Nocturno", muestra: "#14273c", archivo: "iphone-duo-night-sky" },
             { nombre: "Blanco Estrella", muestra: "#f4f0e8", archivo: "iphone-duo-star-white" }] },
-        { id: "iphone-air", nombre: "iPhone Air", colores: [
+        { id: "iphone-air", nombre: "iPhone Air", tamano: 0.9, colores: [
             { nombre: "Azul Cielo", muestra: "#dbe8f0", archivo: "iphone-air-azul-cielo" },
             { nombre: "Oro Claro", muestra: "#f3e9d2", archivo: "iphone-air-oro-claro" },
             { nombre: "Blanco Nube", muestra: "#f7f7f6", archivo: "iphone-air-blanco-nube" },
             { nombre: "Negro Espacial", muestra: "#29292b", archivo: "iphone-air-negro-espacial" }] },
-        { id: "iphone-17", nombre: "iPhone 17", colores: [
+        { id: "iphone-17", nombre: "iPhone 17", tamano: 0.9, colores: [
             { nombre: "Lavanda", muestra: "#ddd0ec", archivo: "iphone-17-lavanda" },
             { nombre: "Salvia", muestra: "#c1cca4", archivo: "iphone-17-salvia" },
             { nombre: "Azul Neblina", muestra: "#b5c5db", archivo: "iphone-17-azul-neblina" },
             { nombre: "Blanco", muestra: "#f5f5f4", archivo: "iphone-17-blanco" },
             { nombre: "Negro", muestra: "#656565", archivo: "iphone-17-negro" }] },
-        { id: "iphone-17e", nombre: "iPhone 17e", colores: [
+        { id: "iphone-17e", nombre: "iPhone 17e", tamano: 0.9, colores: [
             { nombre: "Rosado", muestra: "#f1d5d5", archivo: "iphone-17e-rosado" },
             { nombre: "Blanco", muestra: "#f5f5f4", archivo: "iphone-17e-blanco" },
             { nombre: "Negro", muestra: "#363739", archivo: "iphone-17e-negro" }] }
     ],
     iPad: [
-        { id: "ipad-11", nombre: "iPad 11 (A16)", colores: [
+        { id: "ipad-11", nombre: "iPad 11 (A16)", tamano: 0.86, colores: [
             { nombre: "Azul", muestra: "#6f9fdc", archivo: "ipad-azul" },
             { nombre: "Rosado", muestra: "#ee5f77", archivo: "ipad-rosada" },
             { nombre: "Amarillo", muestra: "#f6d774", archivo: "ipad-amarilla" },
             { nombre: "Plata", muestra: "#e3e4e5", archivo: "ipad-plata" }] },
-        { id: "ipad-air-11", nombre: "iPad Air 11\"", giro: GIRO_VERTICAL, colores: COLORES_IPAD_AIR },
-        { id: "ipad-air-13", nombre: "iPad Air 13\"", giro: GIRO_VERTICAL, colores: COLORES_IPAD_AIR },
-        { id: "ipad-pro-11", nombre: "iPad Pro 11\"", giro: GIRO_VERTICAL, colores: COLORES_IPAD_PRO },
-        { id: "ipad-pro-13", nombre: "iPad Pro 13\"", giro: GIRO_VERTICAL, colores: COLORES_IPAD_PRO },
-        { id: "ipad-mini", nombre: "iPad mini", colores: COLORES_IPAD_MINI }
+        { id: "ipad-air-11", nombre: "iPad Air 11\"", tamano: 0.86, giro: GIRO_VERTICAL, colores: COLORES_IPAD_AIR },
+        { id: "ipad-air-13", nombre: "iPad Air 13\"", tamano: 1, giro: GIRO_VERTICAL, colores: COLORES_IPAD_AIR },
+        { id: "ipad-pro-11", nombre: "iPad Pro 11\"", tamano: 0.86, giro: GIRO_VERTICAL, colores: COLORES_IPAD_PRO },
+        { id: "ipad-pro-13", nombre: "iPad Pro 13\"", tamano: 1, giro: GIRO_VERTICAL, colores: COLORES_IPAD_PRO },
+        { id: "ipad-mini", nombre: "iPad mini", tamano: 0.7, colores: COLORES_IPAD_MINI }
     ]
 };
 
@@ -1719,7 +1725,7 @@ function mostrarEquipo3D() {
 
 // ---------- COMPARADOR DE DOS EQUIPOS ----------
 // Cada lado guarda su equipo, color, precio y visor. Es independiente de la cotización.
-const lados = [0, 1].map(i => ({ i, dev: "", id: "", color: 0, vista: 0, precio: "", visor: null, cargando: false, archivo: "", orbitaDe: null }));
+const lados = [0, 1].map(i => ({ i, dev: "", id: "", color: 0, vista: 0, medida: 0, precio: "", visor: null, cargando: false, archivo: "", orbitaDe: null }));
 let mesesComparador = 24;
 let comparadorListo = false;
 const cajaLado = l => document.querySelector(`.lado[data-lado="${l.i}"]`);
@@ -1755,6 +1761,9 @@ function prepararLado(l) {
     sel.addEventListener("change", () => {
         [l.dev, l.id] = sel.value.split("|");
         l.color = 0; l.vista = 0; l.precio = "";
+        // Si el otro lado ya tiene el mismo equipo en la medida grande, este empieza en la pequeña
+        const otro = lados[1 - l.i];
+        l.medida = otro.id === l.id && otro.medida === 0 ? 1 : 0;
         caja.querySelector(".lado-precio").value = "";
         mostrarLado(l);
         actualizarComparador();
@@ -1765,13 +1774,31 @@ function prepararLado(l) {
     caja.querySelector(".lado-cotizar").addEventListener("click", () => cotizarLado(l));
 }
 
+const medidaDe = l => (buscarModelo(l.dev, l.id).medidas || [])[l.medida];
+const nombreLado = l => buscarModelo(l.dev, l.id).nombre + (medidaDe(l) ? ` de ${medidaDe(l).nombre}` : "");
+
+// Dos equipos de la misma categoría se ven con su diferencia de tamaño: el más grande llena el espacio
+function ajustarTamanos() {
+    const t = lados.map(l => {
+        const m = buscarModelo(l.dev, l.id), vista = (m.vistas || [])[l.vista] || {};
+        return (medidaDe(l) || {}).tamano || vista.tamano || m.tamano;
+    });
+    const comparables = lados[0].dev === lados[1].dev && t[0] && t[1];
+    lados.forEach((l, i) => cajaLado(l).querySelector(".lado-escena").style.setProperty("--tamano", comparables ? t[i] / Math.max(...t) : 1));
+    document.getElementById("cmp-escala").textContent = comparables
+        ? "La diferencia de tamaño es aproximada."
+        : "Los equipos no están a escala entre sí.";
+}
+
 async function mostrarLado(l) {
     const caja = cajaLado(l), q = s => caja.querySelector(s);
     const m = buscarModelo(l.dev, l.id), color = m.colores[l.color];
     q("h2").textContent = m.nombre;
     q(".v3d-nombre").textContent = color.nombre;
     pintarBotones(q(".v3d-colores"), "v3d-color", m.colores, l.color, (x, i) => { l.color = i; mostrarLado(l); }, botonColor);
-    pintarBotones(q(".lado-vistas"), "v3d-opcion", m.vistas || [], l.vista, (x, i) => { l.vista = i; mostrarLado(l); }, botonTexto);
+    if (m.medidas) pintarBotones(q(".lado-vistas"), "v3d-opcion", m.medidas, l.medida, (x, i) => { l.medida = i; mostrarLado(l); actualizarComparador(); }, botonTexto);
+    else pintarBotones(q(".lado-vistas"), "v3d-opcion", m.vistas || [], l.vista, (x, i) => { l.vista = i; mostrarLado(l); }, botonTexto);
+    ajustarTamanos();
     if (vistaActual === "comparar") pintarLuz(...lados.map(x => buscarModelo(x.dev, x.id).colores[x.color].muestra));
 
     const foto = q(".v3d-foto"), estado = q(".v3d-estado");
@@ -1837,7 +1864,7 @@ function actualizarComparador() {
     const dif = Math.abs(cuotas[0] - cuotas[1]);
     texto.textContent = dif < 0.005
         ? "Los dos quedan en la misma cuota."
-        : `Por ${usd.format(dif)} más al mes, se lleva el ${buscarModelo(caro.dev, caro.id).nombre}.`;
+        : `Por ${usd.format(dif)} más al mes, se lleva el ${nombreLado(caro)}.`;
 }
 
 // Pasa el equipo elegido a la calculadora
