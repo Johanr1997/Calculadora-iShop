@@ -59,12 +59,6 @@ body { background: var(--fondo); color: var(--texto); min-height: 100vh; font-si
 }
 .barra-arriba > div { max-width: 1120px; margin: 0 auto; padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; }
 .barra-arriba img { height: 30px; width: auto; display: block; }
-button.switch-modo { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; color: var(--texto); }
-.sw-pista { width: 44px; height: 26px; border-radius: 13px; background: var(--linea); position: relative; transition: background 0.25s ease; }
-.sw-bola { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform 0.25s ease; }
-button.switch-modo[aria-checked="true"] .sw-pista { background: var(--verde); }
-button.switch-modo[aria-checked="true"] .sw-bola { transform: translateX(18px); }
-
 /* ESTRUCTURA */
 .encabezado { max-width: 1120px; margin: 0 auto; padding: 56px 24px 32px; }
 h1 { font-size: 48px; line-height: 1.08; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
@@ -233,9 +227,7 @@ body.vista-cliente .container.resumen { position: static; padding: 48px 56px 40p
 body.vista-cliente .barra-info { display: none; }
 body.vista-cliente .barra-cuota > div { justify-content: center; }
 body.vista-cliente button.btn-compartir { width: 100%; max-width: 420px; }
-body.vista-cliente .cmp-seccion > button, body.vista-cliente .cmp-conteo, body.vista-cliente .cmp-msg,
-body.vista-cliente .cmp-cod, body.vista-cliente .cmp-fin, body.vista-cliente .cmp-seccion.vacia { display: none; }
-body.vista-cliente .cmp-tabla { font-size: 13px; grid-template-columns: 90px repeat(3, minmax(0, 1fr)); }
+body.vista-cliente .cmp-seccion { display: none; }
 @keyframes aparecer { from { opacity: 0; transform: translateY(12px); } }
 
 #vista-cabeza { text-align: center; }
@@ -245,12 +237,6 @@ body.vista-cliente .cmp-tabla { font-size: 13px; grid-template-columns: 90px rep
 .vc-cuota .vc-n { font-size: 64px; line-height: 1.05; font-weight: 700; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
 .vc-cuota .vc-n span { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
 .vc-cuota .vc-c { font-size: 17px; color: var(--gris); margin-top: 8px; }
-.vc-bloque { border-top: 1px solid var(--linea-suave); padding: 16px 0; }
-.vc-fila { display: flex; justify-content: space-between; gap: 16px; font-size: 17px; padding: 3px 0; }
-.vc-fila span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.vc-fila.fuerte { font-weight: 600; }
-.vc-fila.sub { font-size: 15px; color: var(--gris); }
-.vc-nota { font-size: 12px; color: var(--gris); text-align: center; margin-top: 12px; }
 .vc-vacio { font-size: 17px; color: var(--gris); text-align: center; padding: 20px 0 32px; }
 
 /* EQUIPOS EN 3D O FOTO */
@@ -259,7 +245,7 @@ body.vista-cliente #visor-3d.disponible { display: block; }
 #v3d-escena model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; --progress-bar-color: transparent; }
 .v3d-estado { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 24px; text-align: center; font-size: 14px; color: var(--gris); pointer-events: none; }
 .v3d-estado:empty { display: none; }
-.v3d-foto { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); height: calc(100% - 32px); max-width: 100%; object-fit: contain; background: #FFFFFF; border-radius: 24px; }
+.v3d-foto { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); height: calc(100% - 32px); max-width: 100%; object-fit: contain; }
 .v3d-colores { display: flex; justify-content: center; gap: 16px; padding: 8px 0 4px; }
 button.v3d-color { width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(128,128,128,0.45), inset 0 2px 5px rgba(0,0,0,0.12); }
 button.v3d-color.activo { outline: 2px solid var(--azul); outline-offset: 3px; }
@@ -269,10 +255,6 @@ button.v3d-opcion { padding: 0 18px; min-height: 36px; font-size: 14px; border-r
 button.v3d-opcion.activo { background: var(--tarjeta); color: var(--texto); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.14); }
 #v3d-vistas { margin: 0 auto 14px; }
 .v3d-nombre { text-align: center; font-size: 14px; color: var(--gris); margin-top: 10px; }
-
-@media (prefers-color-scheme: dark) {
-    button.btn-desc.activo, button.v3d-opcion.activo { background: #636366; }
-}
 
 @media (max-width: 960px) {
     .main-container { grid-template-columns: minmax(0, 1fr); }
@@ -307,9 +289,163 @@ button.v3d-opcion.activo { background: var(--tarjeta); color: var(--texto); font
     .vc-titulo { font-size: 36px; }
     .vc-cuota .vc-n { font-size: 50px; }
     .vc-cuota .vc-n span { font-size: 20px; }
-    .vc-fila { font-size: 16px; }
     #v3d-escena { height: 330px; }
-    body.vista-cliente .cmp-tabla { font-size: 11px; grid-template-columns: 62px repeat(3, minmax(0, 1fr)); }
+}
+
+/* ═══════════════════════════════════════════
+   LIQUID GLASS: paneles y controles de vidrio sobre una luz de color que cambia con el equipo
+   ═══════════════════════════════════════════ */
+@property --luz1 { syntax: "<color>"; inherits: true; initial-value: #9DBDFF; }
+@property --luz2 { syntax: "<color>"; inherits: true; initial-value: #E3C4FF; }
+:root {
+    --luz1: #9DBDFF; --luz2: #E3C4FF;
+    --vidrio: linear-gradient(145deg, rgba(255,255,255,0.58), rgba(255,255,255,0.26));
+    --vidrio-solido: #FFFFFF;
+    --lente: linear-gradient(160deg, rgba(255,255,255,0.62), rgba(255,255,255,0.28));
+    --lente-activa: linear-gradient(160deg, #FFFFFF, rgba(255,255,255,0.78));
+    --hueco: rgba(120,120,135,0.13);
+    --brillo: inset 0 1px 0.5px rgba(255,255,255,0.95), inset 1px 0 0.5px rgba(255,255,255,0.55), inset -1px -1px 0.5px rgba(255,255,255,0.45), inset 0 0 0 0.5px rgba(60,60,80,0.10);
+    --sombra: 0 18px 50px rgba(40,45,90,0.12), 0 2px 8px rgba(40,45,90,0.05);
+    --sombra-chica: 0 3px 10px rgba(40,45,90,0.10), 0 1px 2px rgba(40,45,90,0.08);
+    --gris: #5F5F65;
+    --linea-suave: rgba(60,60,80,0.13);
+    --campo: rgba(255,255,255,0.62);
+    transition: --luz1 0.8s ease, --luz2 0.8s ease;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --vidrio: linear-gradient(145deg, rgba(255,255,255,0.15), rgba(255,255,255,0.06));
+        --vidrio-solido: #1C1C1E;
+        --lente: linear-gradient(160deg, rgba(255,255,255,0.13), rgba(255,255,255,0.05));
+        --lente-activa: linear-gradient(160deg, rgba(255,255,255,0.34), rgba(255,255,255,0.20));
+        --hueco: rgba(255,255,255,0.09);
+        --brillo: inset 0 1px 0.5px rgba(255,255,255,0.38), inset 1px 0 0.5px rgba(255,255,255,0.14), inset -1px -1px 0.5px rgba(255,255,255,0.12), inset 0 0 0 0.5px rgba(255,255,255,0.14);
+        --sombra: 0 18px 50px rgba(0,0,0,0.45);
+        --sombra-chica: 0 3px 10px rgba(0,0,0,0.35);
+        --gris: #B4B4BA;
+        --linea-suave: rgba(255,255,255,0.14);
+        --campo: rgba(255,255,255,0.08);
+    }
+}
+
+/* Luz de fondo */
+body::before {
+    content: ""; position: fixed; inset: -10%; z-index: -1; pointer-events: none; opacity: 0.85;
+    background:
+        radial-gradient(42vmax 38vmax at 14% 12%, var(--luz1), transparent 70%),
+        radial-gradient(40vmax 36vmax at 90% 34%, var(--luz2), transparent 70%),
+        radial-gradient(34vmax 30vmax at 58% 78%, var(--luz2), transparent 72%),
+        radial-gradient(46vmax 40vmax at 18% 100%, var(--luz1), transparent 70%);
+}
+@media (prefers-color-scheme: dark) { body::before { opacity: 0.34; } }
+
+/* Piezas de vidrio */
+.container, .barra-arriba > div, .barra-cuota > div, .toast {
+    background: var(--vidrio); box-shadow: var(--brillo), var(--sombra);
+    -webkit-backdrop-filter: blur(26px) saturate(190%); backdrop-filter: blur(26px) saturate(190%);
+}
+
+/* Barra de arriba: cápsula flotante con las tres vistas */
+.barra-arriba { top: 0; padding: 12px 24px 0; background: none; border: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
+.barra-arriba > div { max-width: 1072px; height: 60px; padding: 0 8px 0 22px; border-radius: 30px; pointer-events: auto; }
+.vistas { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--hueco); border-radius: 22px; padding: 3px; }
+.vistas::before {
+    content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 19px;
+    background: var(--lente-activa); box-shadow: var(--brillo), var(--sombra-chica);
+    transform: translateX(calc(var(--pos, 0) * 100%)); transition: transform 0.45s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.vistas button { position: relative; height: 38px; padding: 0 20px; border-radius: 19px; font-size: 15px; font-weight: 500; white-space: nowrap; }
+.vistas button[aria-selected="true"] { font-weight: 600; }
+
+/* Tarjetas, plazos, campos y botones */
+button.dispositivo-card, button.plazo-chip { background: var(--lente); box-shadow: var(--brillo); transition: box-shadow 0.25s ease, background 0.25s ease, transform 0.25s ease; }
+button.dispositivo-card:hover, button.plazo-chip:hover { box-shadow: var(--brillo), var(--sombra-chica); }
+button.dispositivo-card.activo, button.plazo-chip.activo { background: var(--lente-activa); box-shadow: inset 0 0 0 2px var(--azul), var(--sombra-chica); }
+button.dispositivo-card:active, button.plazo-chip:active, button.btn-compartir:active, button.btn-suave:active { transform: scale(0.97); }
+select, input[type="number"], input[type="text"] { border: none; background-color: var(--campo); box-shadow: inset 0 1px 3px rgba(40,45,90,0.10), inset 0 0 0 1px var(--linea-suave); border-radius: 16px; }
+select:focus, input[type="number"]:focus, input[type="text"]:focus { box-shadow: inset 0 0 0 1.5px var(--azul), 0 0 0 4px rgba(0,113,227,0.18); }
+.par, .v3d-opciones { background: var(--hueco); border-radius: 16px; }
+.v3d-opciones { border-radius: 22px; }
+button.btn-desc { border-radius: 12px; }
+button.btn-desc.activo, button.v3d-opcion.activo { background: var(--lente-activa); box-shadow: var(--brillo), var(--sombra-chica); }
+.extra-card { background: var(--lente); box-shadow: var(--brillo); }
+.extra-card .btn-desc { background: var(--hueco); }
+.extra-card .btn-desc.activo { background: var(--lente-activa); box-shadow: inset 0 0 0 2px var(--azul); }
+button.btn-suave, button.btn-suave:hover, button.btn-eliminar { background: var(--lente); box-shadow: var(--brillo), var(--sombra-chica); }
+.checkbox-group > input { background: rgba(120,120,135,0.32); box-shadow: inset 0 1px 3px rgba(0,0,0,0.12); }
+button.btn-compartir {
+    background: linear-gradient(180deg, #2A8CF2, #0068D6); transition: transform 0.25s ease, filter 0.2s ease;
+    box-shadow: inset 0 1px 0.5px rgba(255,255,255,0.65), inset 0 -1px 1px rgba(0,30,90,0.25), 0 6px 18px rgba(0,105,220,0.30);
+}
+button.btn-compartir:hover { background: linear-gradient(180deg, #2A8CF2, #0068D6); filter: brightness(1.06); }
+.cmp-tabla > div.cmp-mejor { background: var(--lente); }
+.toast { color: var(--texto); }
+
+/* Barra de la cuota: cápsula flotante */
+.barra-cuota { background: none; border: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; padding: 0 24px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.barra-cuota > div { max-width: 1072px; padding: 10px 12px 10px 26px; border-radius: 36px; pointer-events: auto; }
+body.vista-cliente .barra-cuota > div { max-width: 444px; padding: 10px 12px; }
+body.vista-comparar .barra-cuota { display: none; }
+
+/* VISTA CLIENTE: equipo, colores y cuota */
+.vc-cuota { padding: 20px 0 4px; }
+@media (max-height: 1000px) and (min-width: 601px) {
+    #v3d-escena { height: max(240px, calc(100vh - 560px)); }
+    body.vista-cliente .container.resumen { padding-top: 28px; padding-bottom: 24px; }
+}
+
+/* COMPARADOR */
+#comparador { display: none; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+body.vista-comparar #comparador { display: block; animation: aparecer 0.5s ease both; }
+body.vista-comparar .main-container, body.vista-comparar .encabezado { display: none; }
+#comparador .encabezado-cmp { text-align: center; padding: 36px 0 24px; }
+.encabezado-cmp p { font-size: 19px; color: var(--gris); margin-top: 8px; }
+.lados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.lado { padding: 24px; text-align: center; display: flex; flex-direction: column; }
+.lado-escena { position: relative; height: 350px; margin-top: 8px; }
+.lado-escena model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; --progress-bar-color: transparent; }
+.lado h2 { font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; margin-top: 20px; text-wrap: balance; }
+.lado .v3d-colores { flex-wrap: wrap; padding-top: 12px; min-height: 48px; }
+.lado .lado-abajo { margin-top: auto; padding-top: 20px; }
+.lado .lado-precio { max-width: 240px; margin: 0 auto; text-align: center; display: block; }
+.lado-cuota { font-size: 38px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-top: 18px; font-variant-numeric: tabular-nums; }
+.lado-cuota span { font-size: 17px; font-weight: 600; letter-spacing: 0; }
+.lado-cuota.vacia { color: var(--gris); opacity: 0.6; }
+.lado-crc { font-size: 14px; color: var(--gris); margin-top: 4px; min-height: 20px; }
+.lado button.btn-agregar-acc { margin-top: 6px; }
+.cmp-plazo { margin-top: 20px; padding: 24px; }
+.cmp-plazo .plazo-fila { max-width: 640px; margin: 0 auto; }
+.cmp-diferencia { text-align: center; font-size: 21px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 18px; text-wrap: balance; }
+.cmp-diferencia:empty { display: none; }
+.cmp-escala { text-align: center; font-size: 12px; color: var(--gris); margin-top: 16px; }
+
+@media (max-width: 600px) {
+    .barra-arriba { padding: 8px 10px 0; }
+    .barra-arriba > div { height: 54px; padding: 0 6px 0 14px; }
+    .barra-arriba img { height: 25px; }
+    .vistas button { height: 36px; padding: 0 11px; font-size: 13px; }
+    .barra-cuota { padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px)); }
+    .barra-cuota > div { padding: 9px 10px 9px 20px; }
+    #comparador { padding: 0 10px; }
+    #comparador .encabezado-cmp { padding: 28px 10px 20px; }
+    .encabezado-cmp p { font-size: 16px; }
+    .lados { gap: 8px; }
+    .lado, .lado.container { padding: 12px 10px 14px; border-radius: 24px; }
+    .lado select { font-size: 16px; height: 46px; padding: 0 28px 0 12px; background-position: right 10px center; border-radius: 14px; text-overflow: ellipsis; }
+    .lado-escena { height: 230px; }
+    .lado h2 { font-size: 18px; margin-top: 14px; min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
+    .lado .v3d-colores { gap: 11px; padding: 10px 0 4px; }
+    .lado button.v3d-color { width: 26px; height: 26px; }
+    .lado button.v3d-opcion { padding: 0 10px; font-size: 12px; }
+    .lado input[type="number"] { height: 46px; padding: 0 8px; }
+    .lado-cuota { font-size: 25px; }
+    .lado-cuota span { font-size: 13px; display: block; }
+    .lado-crc { font-size: 12px; }
+    .cmp-plazo.container { margin-top: 8px; padding: 20px 14px; }
+    .cmp-diferencia { font-size: 17px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .container, .barra-arriba > div, .barra-cuota > div, .toast { background: var(--vidrio-solido); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
@@ -320,9 +456,11 @@ button.v3d-opcion.activo { background: var(--tarjeta); color: var(--texto); font
         <source srcset="miniaturas/logo-blanco.png" media="(prefers-color-scheme: dark)">
         <img src="miniaturas/logo.png" alt="iShop">
     </picture>
-    <button type="button" class="switch-modo" id="switch-cliente" role="switch" aria-checked="false" onclick="alternarVistaCliente()">
-        <span>Vista cliente</span><span class="sw-pista"><span class="sw-bola"></span></span>
-    </button>
+    <div class="vistas" id="vistas" role="tablist" aria-label="Vista">
+        <button type="button" role="tab" data-vista="cotizar" aria-selected="true" onclick="elegirVista('cotizar')">Cotizar</button>
+        <button type="button" role="tab" data-vista="comparar" aria-selected="false" onclick="elegirVista('comparar')">Comparar</button>
+        <button type="button" role="tab" data-vista="cliente" aria-selected="false" onclick="elegirVista('cliente')">Cliente</button>
+    </div>
 </div></header>
 
 <div class="encabezado">
@@ -356,7 +494,7 @@ button.v3d-opcion.activo { background: var(--tarjeta); color: var(--texto); font
                     <span class="dispositivo-precio" id="precio-Watch">Desde $359</span>
                 </button>
                 <button type="button" class="dispositivo-card" onclick="cambiarDispositivo(event, 'AirPods')">
-                    <img src="miniaturas/airpods.svg" alt="">
+                    <img src="miniaturas/airpods.webp" alt="">
                     <span class="dispositivo-nombre">AirPods</span>
                     <span class="dispositivo-precio" id="precio-AirPods"></span>
                 </button>
@@ -488,7 +626,7 @@ button.v3d-opcion.activo { background: var(--tarjeta); color: var(--texto); font
 
         <div class="cmp-seccion vacia">
             <div class="cmp-titulo">
-                <span>Comparar opciones</span>
+                <span>Opciones guardadas</span>
                 <span class="cmp-conteo" id="cmp-conteo">0 de 3</span>
             </div>
             <button type="button" class="btn-suave" onclick="guardarOpcion()">Guardar esta opción</button>
@@ -496,6 +634,53 @@ button.v3d-opcion.activo { background: var(--tarjeta); color: var(--texto); font
             <div class="cmp-tabla" id="cmp-tabla" style="display: none;"></div>
         </div>
     </div>
+</div>
+
+<div id="comparador">
+    <div class="encabezado-cmp">
+        <h1>Compara dos equipos</h1>
+        <p>Míralos lado a lado y gíralos con el dedo.</p>
+    </div>
+    <div class="lados">
+        <div class="container lado" data-lado="0">
+            <select class="lado-modelo" aria-label="Primer dispositivo"></select>
+            <div class="v3d-opciones lado-vistas"></div>
+            <div class="lado-escena"><img class="v3d-foto" alt="" hidden><div class="v3d-estado" aria-live="polite"></div></div>
+            <h2></h2>
+            <div class="v3d-colores"></div>
+            <div class="v3d-nombre"></div>
+            <div class="lado-abajo">
+                <input type="number" class="sin-flechas lado-precio" inputmode="decimal" min="0" step="0.01" placeholder="$ Precio" aria-label="Precio del primer dispositivo">
+                <div class="lado-cuota"></div>
+                <div class="lado-crc"></div>
+                <button type="button" class="btn-agregar-acc lado-cotizar">Cotizar este</button>
+            </div>
+        </div>
+        <div class="container lado" data-lado="1">
+            <select class="lado-modelo" aria-label="Segundo dispositivo"></select>
+            <div class="v3d-opciones lado-vistas"></div>
+            <div class="lado-escena"><img class="v3d-foto" alt="" hidden><div class="v3d-estado" aria-live="polite"></div></div>
+            <h2></h2>
+            <div class="v3d-colores"></div>
+            <div class="v3d-nombre"></div>
+            <div class="lado-abajo">
+                <input type="number" class="sin-flechas lado-precio" inputmode="decimal" min="0" step="0.01" placeholder="$ Precio" aria-label="Precio del segundo dispositivo">
+                <div class="lado-cuota"></div>
+                <div class="lado-crc"></div>
+                <button type="button" class="btn-agregar-acc lado-cotizar">Cotizar este</button>
+            </div>
+        </div>
+    </div>
+    <div class="container cmp-plazo">
+        <div class="cmp-diferencia" id="cmp-diferencia"></div>
+        <div class="plazo-fila">
+            <button type="button" class="plazo-chip" data-meses="6" onclick="elegirPlazoComparador(6)"><b>6 meses</b></button>
+            <button type="button" class="plazo-chip" data-meses="12" onclick="elegirPlazoComparador(12)"><b>12 meses</b></button>
+            <button type="button" class="plazo-chip" data-meses="18" onclick="elegirPlazoComparador(18)"><b>18 meses</b></button>
+            <button type="button" class="plazo-chip" data-meses="24" onclick="elegirPlazoComparador(24)"><b>24 meses</b></button>
+        </div>
+    </div>
+    <p class="cmp-escala">Los equipos no están a escala entre sí.</p>
 </div>
 
 <div class="barra-cuota" id="barra-cuota"><div>
@@ -644,6 +829,18 @@ const ORBITA_FRENTE = "25deg 75deg auto";
 // "giro" endereza un 3D que viene acostado (iPad Air y iPad Pro).
 const GIRO_VERTICAL = "-90deg 0deg 0deg";
 const MODELOS = {
+    AirPods: [
+        { id: "airpods-5", nombre: "AirPods 5", orbita: "20deg 78deg auto", exposicion: 0.8, colores: [
+            { nombre: "Blanco", muestra: "#f7f7f7", archivo: "airpods-5" }] },
+        { id: "airpods-pro-3", nombre: "AirPods Pro 3", orbita: "20deg 78deg auto", exposicion: 0.8, colores: [
+            { nombre: "Blanco", muestra: "#f7f7f7", archivo: "airpods-pro" }] },
+        { id: "airpods-max-2", nombre: "AirPods Max 2", orbita: "20deg 80deg 118%", colores: [
+            { nombre: "Azul", muestra: "#bcd6e6", archivo: "airpods-max-azul" },
+            { nombre: "Medianoche", muestra: "#343a45", archivo: "airpods-max-medianoche" },
+            { nombre: "Naranja", muestra: "#f0a486", archivo: "airpods-max-naranja" },
+            { nombre: "Morado", muestra: "#d3c4ee", archivo: "airpods-max-morado" },
+            { nombre: "Blanco Estelar", muestra: "#ecdcc4", archivo: "airpods-max-blanco-estelar" }] }
+    ],
     MacBook: [
         { id: "macbook-neo", nombre: "MacBook Neo", orbita: ORBITA_FRENTE, colores: [
             { nombre: "Amarillo Cítrico", muestra: "#e6e36a", archivo: "macbook-neo-citrus" },
@@ -1358,14 +1555,40 @@ function mostrarToast(texto) {
     toastTimer = setTimeout(() => t.classList.remove("visible"), 3000);
 }
 
-function alternarVistaCliente() {
-    const activa = document.body.classList.toggle("vista-cliente");
-    const sw = document.getElementById("switch-cliente");
-    sw.setAttribute("aria-checked", activa ? "true" : "false");
-    document.getElementById("btn-compartir").textContent = activa ? "Enviar por WhatsApp" : "Compartir";
-    if (activa) equipo3D = null;   // siempre empieza por el equipo principal
+// Las tres vistas: "cotizar" (asesor), "comparar" (dos equipos) y "cliente"
+let vistaActual = "cotizar";
+const VISTAS = ["cotizar", "comparar", "cliente"];
+
+function elegirVista(v) {
+    vistaActual = v;
+    document.body.classList.toggle("vista-cliente", v === "cliente");
+    document.body.classList.toggle("vista-comparar", v === "comparar");
+    const cont = document.getElementById("vistas");
+    cont.style.setProperty("--pos", VISTAS.indexOf(v));
+    cont.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.vista === v ? "true" : "false"));
+    document.getElementById("btn-compartir").textContent = v === "cliente" ? "Enviar por WhatsApp" : "Compartir";
+    pintarLuz();
+    if (v === "comparar") abrirComparador();
+    if (v === "cliente") equipo3D = null;   // siempre empieza por el equipo principal
     actualizarDisponibilidad3D();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0 });
+}
+
+// Aclara un color para usarlo de luz. Los grises, blancos y negros no dan luz: queda la normal
+function aLuz(hex) {
+    if (!hex) return null;
+    const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    const max = Math.max(...c), min = Math.min(...c);
+    if (max - min < 14) return null;
+    // Mismo tono, con el canal más fuerte al máximo y una mezcla pareja de blanco
+    return `rgb(${c.map(x => Math.round(255 - (max - x) / (max - min) * 85)).join(",")})`;
+}
+
+// La luz del fondo toma el color del equipo que se está viendo; sin colores vuelve a la normal
+function pintarLuz(uno, dos) {
+    const raiz = document.documentElement.style;
+    uno = aLuz(uno); dos = aLuz(dos);
+    [["--luz1", uno], ["--luz2", dos || uno]].forEach(([k, c]) => c ? raiz.setProperty(k, c) : raiz.removeProperty(k));
 }
 
 // ---------- EQUIPOS EN 3D ----------
@@ -1393,10 +1616,54 @@ function actualizarDisponibilidad3D() {
     document.getElementById("visor-3d").classList.toggle("disponible", equipos.length > 0);
     if (!equipos.length) { equipo3D = null; return; }
     if (!equipos.includes(equipo3D)) equipo3D = equipos[0];
-    if (document.body.classList.contains("vista-cliente")) mostrarEquipo3D();
+    if (vistaActual === "cliente") mostrarEquipo3D();
 }
 
-// Descarga el visor la primera vez que hace falta
+// Crea un visor 3D dentro de "escena". La librería se descarga la primera vez que hace falta.
+async function crearVisor(escena, estado) {
+    await import(LIB_3D);
+    const v = document.createElement("model-viewer");
+    const atributos = {
+        "camera-controls": "", "auto-rotate": "", "touch-action": "pan-y", "interaction-prompt": "none",
+        "environment-image": "neutral", "shadow-intensity": "0.8"
+    };
+    Object.keys(atributos).forEach(k => v.setAttribute(k, atributos[k]));
+    v.addEventListener("load", () => { estado.textContent = ""; });
+    v.addEventListener("error", () => { if (v.style.display !== "none") estado.textContent = "No se pudo cargar el modelo 3D."; });
+    escena.prepend(v);
+    return v;
+}
+
+// Pone un modelo en el visor. "acomodar" lleva la cámara a su ángulo inicial (al cambiar de equipo, no de color)
+function ponerModelo(v, m, color, archivo, acomodar) {
+    if (acomodar) {
+        v.setAttribute("orientation", m.giro || "0deg 0deg 0deg");
+        v.setAttribute("exposure", m.exposicion || 1.1);
+        v.setAttribute("camera-orbit", m.orbita || "200deg 80deg auto");
+        if (v.resetTurntableRotation) { v.resetTurntableRotation(); v.jumpCameraToGoal(); }
+    }
+    v.setAttribute("alt", `${m.nombre} color ${color.nombre} en 3D`);
+    v.setAttribute("src", archivo);
+}
+
+const archivoDe = (m, sel) => `modelos/${m.colores[sel.color].archivo}${m.vistas ? m.vistas[sel.vista].sufijo : ""}.glb`;
+
+// Dibuja una fila de botones (colores, vistas o equipos)
+function pintarBotones(cont, clase, lista, activo, alTocar, pintar) {
+    cont.innerHTML = "";
+    lista.forEach((x, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = clase + (i === activo ? " activo" : "");
+        b.setAttribute("aria-pressed", i === activo ? "true" : "false");
+        pintar(b, x);
+        b.addEventListener("click", () => alTocar(x, i));
+        cont.appendChild(b);
+    });
+}
+const botonTexto = (b, x) => { b.textContent = x.nombre; };
+const botonColor = (b, x) => { b.style.background = x.muestra; b.title = x.nombre; b.setAttribute("aria-label", x.nombre); };
+
 let cargando3D = false;
 async function cargarVisor3D() {
     if (visor3D || cargando3D) return;
@@ -1404,22 +1671,13 @@ async function cargarVisor3D() {
     const estado = document.getElementById("v3d-estado");
     estado.textContent = "Cargando 3D…";
     try {
-        await import(LIB_3D);
+        visor3D = await crearVisor(document.getElementById("v3d-escena"), estado);
     } catch (e) {
         if (equipo3D && !esFoto(equipo3D)) estado.textContent = "No se pudo cargar el visor 3D. Revisa la conexión e inténtalo de nuevo.";
         return;
     } finally {
         cargando3D = false;
     }
-    visor3D = document.createElement("model-viewer");
-    const atributos = {
-        "camera-controls": "", "auto-rotate": "", "touch-action": "pan-y", "interaction-prompt": "none",
-        "environment-image": "neutral", "shadow-intensity": "0.8", exposure: "1.1"
-    };
-    Object.keys(atributos).forEach(k => visor3D.setAttribute(k, atributos[k]));
-    visor3D.addEventListener("load", () => { estado.textContent = ""; });
-    visor3D.addEventListener("error", () => { if (equipo3D && !esFoto(equipo3D)) estado.textContent = "No se pudo cargar el modelo 3D."; });
-    document.getElementById("v3d-escena").prepend(visor3D);
     if (equipo3D) mostrarEquipo3D();
 }
 
@@ -1432,28 +1690,13 @@ function mostrarEquipo3D() {
     if (titulo) titulo.textContent = m.nombre;
     document.getElementById("v3d-nombre").textContent = color.nombre;
 
-    const botones = (id, clase, lista, activo, alTocar, pintar) => {
-        const cont = document.getElementById(id);
-        cont.innerHTML = "";
-        lista.forEach((x, i) => {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = clase + (i === activo ? " activo" : "");
-            b.setAttribute("aria-pressed", i === activo ? "true" : "false");
-            pintar(b, x);
-            b.addEventListener("click", () => { alTocar(x, i); mostrarEquipo3D(); });
-            cont.appendChild(b);
-        });
-    };
-    const conTexto = (b, x) => { b.textContent = x.nombre; };
+    pintarLuz(color.muestra);
+
     const equipos = equiposCon3D();
-    botones("v3d-equipos", "v3d-opcion", equipos.length > 1 ? equipos : [], equipos.indexOf(m), x => { equipo3D = x; }, conTexto);
-    botones("v3d-vistas", "v3d-opcion", m.vistas || [], sel.vista, (x, i) => { sel.vista = i; }, conTexto);
-    botones("v3d-colores", "v3d-color", m.colores, sel.color, (x, i) => { sel.color = i; }, (b, x) => {
-        b.style.background = x.muestra;
-        b.title = x.nombre;
-        b.setAttribute("aria-label", x.nombre);
-    });
+    const $ = id => document.getElementById(id);
+    pintarBotones($("v3d-equipos"), "v3d-opcion", equipos.length > 1 ? equipos : [], equipos.indexOf(m), x => { equipo3D = x; mostrarEquipo3D(); }, botonTexto);
+    pintarBotones($("v3d-vistas"), "v3d-opcion", m.vistas || [], sel.vista, (x, i) => { sel.vista = i; mostrarEquipo3D(); }, botonTexto);
+    pintarBotones($("v3d-colores"), "v3d-color", m.colores, sel.color, (x, i) => { sel.color = i; mostrarEquipo3D(); }, botonColor);
 
     const foto = document.getElementById("v3d-foto");
     foto.style.display = esFoto(m) ? "" : "none";
@@ -1466,24 +1709,154 @@ function mostrarEquipo3D() {
     }
     if (!visor3D) { cargarVisor3D(); return; }
 
-    const archivo = `modelos/${color.archivo}${m.vistas ? m.vistas[sel.vista].sufijo : ""}.glb`;
+    const archivo = archivoDe(m, sel);
     if (archivo === archivo3D) return;
     archivo3D = archivo;
-    if (orbitaDe3D !== m) {   // al cambiar de equipo la cámara vuelve a su ángulo inicial; al cambiar de color, no
-        orbitaDe3D = m;
-        visor3D.setAttribute("orientation", m.giro || "0deg 0deg 0deg");
-        visor3D.setAttribute("camera-orbit", m.orbita || "200deg 80deg auto");
-        if (visor3D.resetTurntableRotation) { visor3D.resetTurntableRotation(); visor3D.jumpCameraToGoal(); }
-    }
     document.getElementById("v3d-estado").textContent = "Cargando 3D…";
-    visor3D.setAttribute("alt", `${m.nombre} color ${color.nombre} en 3D`);
-    visor3D.setAttribute("src", archivo);
+    ponerModelo(visor3D, m, color, archivo, orbitaDe3D !== m);
+    orbitaDe3D = m;
+}
+
+// ---------- COMPARADOR DE DOS EQUIPOS ----------
+// Cada lado guarda su equipo, color, precio y visor. Es independiente de la cotización.
+const lados = [0, 1].map(i => ({ i, dev: "", id: "", color: 0, vista: 0, precio: "", visor: null, cargando: false, archivo: "", orbitaDe: null }));
+let mesesComparador = 24;
+let comparadorListo = false;
+const cajaLado = l => document.querySelector(`.lado[data-lado="${l.i}"]`);
+
+function abrirComparador() {
+    if (!comparadorListo) {
+        comparadorListo = true;
+        // Empieza con el equipo de la cotización (si tiene imagen) y otro distinto al lado
+        const actual = ultimoDetalle[0].modelo;
+        if (actual && actual.colores) Object.assign(lados[0], { dev: dispositivoActual, id: actual.id, precio: document.getElementById("precio-dispositivo").value });
+        else Object.assign(lados[0], { dev: "iPhone", id: "iphone-18-pro" });
+        const otro = MODELOS[lados[0].dev].find(m => m.colores && m.id !== lados[0].id && m.id !== "iphone-18-pro-max");
+        Object.assign(lados[1], { dev: lados[0].dev, id: lados[0].id === "iphone-18-pro" ? "iphone-17" : otro.id });
+        lados.forEach(prepararLado);
+        document.querySelector(`.cmp-plazo [data-meses="${document.getElementById("meses").value}"]`) && (mesesComparador = parseInt(document.getElementById("meses").value));
+    }
+    lados.forEach(mostrarLado);
+    actualizarComparador();
+}
+
+function prepararLado(l) {
+    const caja = cajaLado(l);
+    const sel = caja.querySelector(".lado-modelo");
+    Object.keys(NOMBRES_DISP).forEach(dev => {
+        const conImagen = (MODELOS[dev] || []).filter(m => m.colores);
+        if (!conImagen.length) return;
+        const g = document.createElement("optgroup");
+        g.label = NOMBRES_DISP[dev];
+        conImagen.forEach(m => g.appendChild(new Option(m.nombre, `${dev}|${m.id}`)));
+        sel.appendChild(g);
+    });
+    sel.value = `${l.dev}|${l.id}`;
+    sel.addEventListener("change", () => {
+        [l.dev, l.id] = sel.value.split("|");
+        l.color = 0; l.vista = 0; l.precio = "";
+        caja.querySelector(".lado-precio").value = "";
+        mostrarLado(l);
+        actualizarComparador();
+    });
+    const precio = caja.querySelector(".lado-precio");
+    precio.value = l.precio;
+    precio.addEventListener("input", () => { l.precio = precio.value; actualizarComparador(); });
+    caja.querySelector(".lado-cotizar").addEventListener("click", () => cotizarLado(l));
+}
+
+async function mostrarLado(l) {
+    const caja = cajaLado(l), q = s => caja.querySelector(s);
+    const m = buscarModelo(l.dev, l.id), color = m.colores[l.color];
+    q("h2").textContent = m.nombre;
+    q(".v3d-nombre").textContent = color.nombre;
+    pintarBotones(q(".v3d-colores"), "v3d-color", m.colores, l.color, (x, i) => { l.color = i; mostrarLado(l); }, botonColor);
+    pintarBotones(q(".lado-vistas"), "v3d-opcion", m.vistas || [], l.vista, (x, i) => { l.vista = i; mostrarLado(l); }, botonTexto);
+    if (vistaActual === "comparar") pintarLuz(...lados.map(x => buscarModelo(x.dev, x.id).colores[x.color].muestra));
+
+    const foto = q(".v3d-foto"), estado = q(".v3d-estado");
+    foto.hidden = !esFoto(m);
+    if (l.visor) l.visor.style.display = esFoto(m) ? "none" : "";
+    if (esFoto(m)) {
+        estado.textContent = "";
+        foto.alt = `${m.nombre} color ${color.nombre}`;
+        foto.src = `fotos/${color.foto}.webp`;
+        return;
+    }
+    if (!l.visor) {
+        if (l.cargando) return;
+        l.cargando = true;
+        estado.textContent = "Cargando 3D…";
+        try {
+            l.visor = await crearVisor(q(".lado-escena"), estado);
+        } catch (e) {
+            estado.textContent = "No se pudo cargar el visor 3D. Revisa la conexión e inténtalo de nuevo.";
+            return;
+        } finally {
+            l.cargando = false;
+        }
+        return mostrarLado(l);   // por si se cambió de equipo mientras cargaba
+    }
+    const archivo = archivoDe(m, l);
+    if (archivo === l.archivo) return;
+    l.archivo = archivo;
+    estado.textContent = "Cargando 3D…";
+    ponerModelo(l.visor, m, color, archivo, l.orbitaDe !== m);
+    l.orbitaDe = m;
+}
+
+function elegirPlazoComparador(n) {
+    mesesComparador = n;
+    actualizarComparador();
+}
+
+// Cuota de cada equipo (precio entre los meses) y la diferencia entre los dos
+function actualizarComparador() {
+    const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+    const crc = new Intl.NumberFormat("es-CR", { style: "currency", currency: "CRC", maximumFractionDigits: 0 });
+    const cambio = parseFloat(document.getElementById("tipo-cambio").value) || 455;
+    const cuotas = lados.map(l => {
+        const cuota = Math.max(0, parseFloat(l.precio) || 0) / mesesComparador;
+        const caja = cajaLado(l), el = caja.querySelector(".lado-cuota");
+        el.textContent = usd.format(cuota);
+        const s = document.createElement("span");
+        s.textContent = " al mes";
+        el.appendChild(s);
+        el.classList.toggle("vacia", !cuota);
+        caja.querySelector(".lado-crc").textContent = cuota ? `${crc.format(cuota * cambio)} al mes` : "Escribe el precio";
+        return cuota;
+    });
+    document.querySelectorAll(".cmp-plazo .plazo-chip").forEach(b => {
+        const activo = parseInt(b.dataset.meses) === mesesComparador;
+        b.classList.toggle("activo", activo);
+        b.setAttribute("aria-pressed", activo ? "true" : "false");
+    });
+    const texto = document.getElementById("cmp-diferencia");
+    if (!cuotas[0] || !cuotas[1]) { texto.textContent = "Elige el plazo"; return; }
+    const caro = lados[cuotas[0] > cuotas[1] ? 0 : 1];
+    const dif = Math.abs(cuotas[0] - cuotas[1]);
+    texto.textContent = dif < 0.005
+        ? "Los dos quedan en la misma cuota."
+        : `Por ${usd.format(dif)} más al mes, se lleva el ${buscarModelo(caro.dev, caro.id).nombre}.`;
+}
+
+// Pasa el equipo elegido a la calculadora
+function cotizarLado(l) {
+    if (dispositivoActual !== l.dev) document.getElementById(`precio-${l.dev}`).closest(".dispositivo-card").click();
+    document.getElementById("modelo-select").value = l.id;
+    elegirModelo();
+    document.getElementById("precio-dispositivo").value = l.precio;
+    elegido3D[l.id] = { color: l.color, vista: l.vista };
+    document.getElementById("meses").value = mesesComparador;
+    actualizarPrecioDispositivo();
+    elegirVista("cotizar");
 }
 
 function fechaHoy() {
     return new Date().toLocaleDateString("es-CR", { day: "numeric", month: "long", year: "numeric" });
 }
 
+// Solo el nombre, la cuota, los colones y el plazo. El desglose completo va en el texto de WhatsApp.
 function renderizarVistaCliente(formatoUSD, formatoCRC0) {
     const cont = document.getElementById("vista-cliente");
     cont.innerHTML = "";
@@ -1493,19 +1866,13 @@ function renderizarVistaCliente(formatoUSD, formatoCRC0) {
         if (texto !== undefined) e.textContent = texto;
         return e;
     };
-    const fila = (clase, izq, der) => {
-        const f = el("div", "vc-fila " + clase);
-        f.append(el("span", "", izq), el("span", "", der));
-        return f;
-    };
-
     const cabeza = document.getElementById("vista-cabeza");
     cabeza.innerHTML = "";
     cabeza.append(el("div", "vc-fecha", `Tu cotización · ${fechaHoy()}`), el("h2", "vc-titulo", ultimoDetalle[0].nombre));
 
     const c = ultimoCalculo;
     if (!c || c.precioPrincipal <= 0) {
-        cont.appendChild(el("p", "vc-vacio", "Aún no hay una cotización. Vuelve a la vista del asesor y escribe el precio del dispositivo."));
+        cont.appendChild(el("p", "vc-vacio", "Aún no hay una cotización. Escribe el precio del equipo en Cotizar."));
         return;
     }
 
@@ -1515,29 +1882,6 @@ function renderizarVistaCliente(formatoUSD, formatoCRC0) {
     q.append(n, el("div", "vc-c", `${formatoCRC0.format(c.cuotaCRC)} al mes, por ${c.plazo} meses`));
     cont.appendChild(q);
 
-    ultimoDetalle.filter(d => d.precio > 0).forEach(d => {
-        const b = el("div", "vc-bloque");
-        b.appendChild(fila("fuerte", d.nombre, formatoUSD.format(d.precio)));
-        if (d.descuento > 0) b.appendChild(fila("sub", "Descuento", `-${formatoUSD.format(d.descuento)}`));
-        if (d.garex) b.appendChild(fila("sub", `Garantía extendida: +${d.garex.meses} meses`, formatoUSD.format(d.garex.costo)));
-        if (d.seguro) b.appendChild(fila("sub", `${COBERTURA[d.seguro.tipo] || "Seguro"} · ${d.seguro.meses} meses`, formatoUSD.format(d.seguro.costo)));
-        cont.appendChild(b);
-    });
-
-    if (ultimoAccesorios.length) {
-        const b = el("div", "vc-bloque");
-        b.appendChild(el("div", "vc-fila fuerte", "Accesorios"));
-        ultimoAccesorios.forEach(a => b.appendChild(fila("sub", a.cantidad > 1 ? `${a.nombre} ×${a.cantidad}` : a.nombre, formatoUSD.format(a.total))));
-        cont.appendChild(b);
-    }
-
-    const tot = el("div", "vc-bloque");
-    if (c.prima > 0) tot.appendChild(fila("", "Prima", `-${formatoUSD.format(c.prima)}`));
-    if (c.tradein > 0) tot.appendChild(fila("", "Trade-in (tu equipo actual)", `-${formatoUSD.format(c.tradein)}`));
-    tot.appendChild(fila("fuerte", "Total a financiar", formatoUSD.format(c.totalUSD)));
-    cont.appendChild(tot);
-
-    cont.appendChild(el("p", "vc-nota", "Cotización informativa, sujeta a cambios."));
 }
 
 function textoCotizacion() {
@@ -1764,7 +2108,7 @@ function actualizarResumen() {
         .filter(a => a.total > 0);
 
     // Plazo con botones: marca el activo y muestra la cuota de cada plazo
-    document.querySelectorAll(".plazo-chip").forEach(b => {
+    document.querySelectorAll(".plazo-chip[data-m]").forEach(b => {
         const m = parseInt(b.dataset.m);
         b.classList.toggle("activo", m === meses);
         b.setAttribute("aria-pressed", m === meses ? "true" : "false");
