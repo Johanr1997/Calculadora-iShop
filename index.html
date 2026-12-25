@@ -7,998 +7,483 @@
 
 <style>
 /* ═══════════════════════════════════════════
-   ESTILO LIQUID GLASS — consistente con Control de Ventas iShop
+   DISEÑO: fondo limpio, el equipo como protagonista y azul solo en lo principal
    ═══════════════════════════════════════════ */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+:root {
+    --fondo: #F5F5F7;
+    --tarjeta: #FFFFFF;
+    --campo: #FFFFFF;
+    --suave: #F5F5F7;
+    --texto: #1D1D1F;
+    --gris: #6E6E73;
+    --linea: #D2D2D7;
+    --linea-suave: #E8E8ED;
+    --azul: #0071E3;
+    --azul-texto: #0066CC;
+    --rojo: #D70015;
+    --verde: #34C759;
+    --barra: rgba(255,255,255,0.82);
+    color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --fondo: #000000;
+        --tarjeta: #1C1C1E;
+        --campo: #2C2C2E;
+        --suave: #2C2C2E;
+        --texto: #F5F5F7;
+        --gris: #A1A1A6;
+        --linea: #48484A;
+        --linea-suave: #38383A;
+        --azul-texto: #2997FF;
+        --rojo: #FF6961;
+        --verde: #30D158;
+        --barra: rgba(29,29,31,0.82);
+    }
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body, button, input, select {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
 }
+body { background: var(--fondo); color: var(--texto); min-height: 100vh; font-size: 15px; line-height: 1.4; padding-bottom: 130px; }
+[hidden] { display: none !important; }
 
-body {
-    background: #F5F5F7;
-    color: #1D1D1F;
-    min-height: 100vh;
-    padding: 40px 20px;
-    position: relative;
-    overflow-x: hidden;
-    transition: background 0.3s ease, color 0.3s ease;
+/* BARRA DE ARRIBA */
+.barra-arriba {
+    position: sticky; top: 0; z-index: 800;
+    background: var(--barra);
+    -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--linea-suave);
 }
+.barra-arriba > div { max-width: 1120px; margin: 0 auto; padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; }
+.barra-arriba img { height: 30px; width: auto; display: block; }
+button.switch-modo { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; color: var(--texto); }
+.sw-pista { width: 44px; height: 26px; border-radius: 13px; background: var(--linea); position: relative; transition: background 0.25s ease; }
+.sw-bola { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform 0.25s ease; }
+button.switch-modo[aria-checked="true"] .sw-pista { background: var(--verde); }
+button.switch-modo[aria-checked="true"] .sw-bola { transform: translateX(18px); }
 
-/* ORBES DE COLOR DE FONDO */
-.s-orb {
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(70px);
-    opacity: 0.6;
-    z-index: 0;
-    pointer-events: none;
-}
-.s-orb-blue   { width: 380px; height: 380px; background: rgba(147,197,253,0.7); top: -80px; left: -100px; }
-.s-orb-orange { width: 320px; height: 320px; background: rgba(253,186,116,0.55); bottom: -100px; right: -80px; }
+/* ESTRUCTURA */
+.encabezado { max-width: 1120px; margin: 0 auto; padding: 56px 24px 32px; }
+h1 { font-size: 48px; line-height: 1.08; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
+.encabezado p { font-size: 21px; color: var(--gris); margin-top: 8px; letter-spacing: -0.01em; }
+.main-container { max-width: 1120px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.container { background: var(--tarjeta); border-radius: 28px; padding: 40px; min-width: 0; }
+.container.resumen { position: sticky; top: 80px; padding: 28px; }
 
-/* BOTÓN DE MODO OSCURO */
-
-.main-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 24px;
-    position: relative;
-    z-index: 1;
-}
-
-/* TARJETAS LIQUID GLASS */
-.container {
-    background: rgba(255,255,255,0.55);
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    border: 1px solid rgba(255,255,255,0.85);
-    padding: 32px 28px;
-    border-radius: 22px;
-    box-sizing: border-box;
-    box-shadow:
-        0 2px 20px rgba(0,0,0,0.06),
-        inset 0 1px 0 rgba(255,255,255,0.92);
-    position: relative;
-    overflow: hidden;
-}
-
-/* Reflejo especular sutil, como el resto de la app */
-.container::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 10%; right: 10%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9) 40%, rgba(255,255,255,0.9) 60%, transparent);
-    pointer-events: none;
-}
-
-.container.resumen {
-    position: sticky;
-    top: 20px;
-    height: fit-content;
-}
-
-h2 {
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.022em;
-    margin-top: 0;
-    margin-bottom: 8px;
-    color: #1D1D1F;
-    position: relative;
-    z-index: 1;
-}
-
-p.subtitle {
-    color: #86868B;
-    font-size: 13px;
-    margin-bottom: 24px;
-    margin-top: 0;
-    position: relative;
-    z-index: 1;
-}
-
-.form-group {
-    text-align: left;
-    margin-bottom: 18px;
-    position: relative;
-    z-index: 1;
-}
-
-.form-inline {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 18px;
-    position: relative;
-    z-index: 1;
-}
-
-.form-inline .form-group {
-    margin-bottom: 0;
-    flex: 1;
-}
-
-label {
-    display: block;
-    font-size: 10px;
-    font-weight: 700;
-    color: rgba(0,0,0,0.4);
-    margin-bottom: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    text-align: left;
-}
+/* SECCIONES DEL FORMULARIO */
+.seccion + .seccion { margin-top: 48px; }
+.seccion h2 { font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 18px; }
+.seccion h2 span { color: var(--gris); }
+.campo + .campo { margin-top: 16px; }
+.campo-titulo { display: block; font-size: 14px; color: var(--gris); margin-bottom: 8px; }
+.dos-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.dos-campos .campo + .campo { margin-top: 0; }
 
 select, input[type="number"], input[type="text"] {
-    width: 100%;
-    padding: 12px 14px;
-    border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.9);
-    background: rgba(255,255,255,0.6);
-    color: #1D1D1F;
-    font-size: 14px;
-    font-weight: 400;
-    box-sizing: border-box;
-    outline: none;
+    width: 100%; height: 52px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--linea);
+    background-color: var(--campo); color: var(--texto); font-size: 17px; outline: none;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-
-select:focus, input[type="number"]:focus, input[type="text"]:focus {
-    border-color: #0071E3;
-    box-shadow: 0 0 0 3px rgba(0,113,227,0.15);
+select {
+    -webkit-appearance: none; appearance: none; padding-right: 42px; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' fill='none' stroke='%2386868b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 16px center;
 }
-
-/* DISPOSITIVOS SELECTOR CON PRECIO */
-.dispositivos-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 20px;
-}
-
-.dispositivo-card {
-    padding: 14px;
-    border-radius: 14px;
-    border: 2px solid rgba(255,255,255,0.9);
-    background: rgba(255,255,255,0.55);
-    cursor: pointer;
-    font-weight: 500;
-    font-size: 13px;
-    transition: all 0.2s ease;
-    color: #1D1D1F;
-    text-align: left;
-}
-
-.dispositivo-card:hover {
-    border-color: #0071E3;
-}
-
-.dispositivo-card.activo {
-    background: #0071E3;
-    color: #ffffff;
-    border-color: #0071E3;
-    box-shadow: 0 4px 16px rgba(0,113,227,0.3);
-}
-
-.dispositivo-nombre {
-    display: block;
-    font-weight: 700;
-    margin-bottom: 4px;
-}
-
-.dispositivo-precio {
-    display: block;
-    font-size: 12px;
-    opacity: 0.8;
-}
-
-/* ACCESORIOS LISTA CONSTANTE Y EN CARRITO */
-.accesorios-container {
-    margin-bottom: 20px;
-}
-
-.accesorio-item {
-    background: rgba(255,255,255,0.45);
-    border: 1px solid rgba(255,255,255,0.85);
-    border-radius: 14px;
-    padding: 12px;
-    margin-bottom: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-}
-
-.accesorio-info {
-    flex: 1;
-}
-
-.accesorio-nombre {
-    font-weight: 600;
-    font-size: 14px;
-    color: #1D1D1F;
-}
-
-.accesorio-inputs {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.input-precio-acc {
-    width: 90px !important;
-    padding: 8px !important;
-    font-size: 13px !important;
-    text-align: right;
-}
-
-.accesorio-cantidad {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.accesorio-cantidad input {
-    width: 50px;
-    text-align: center;
-    padding: 8px;
-    border-radius: 8px;
-    border: 1px solid rgba(255,255,255,0.9);
-    font-size: 13px;
-}
-
-.btn-eliminar {
-    background: #FF3B30;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 6px 12px;
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 600;
-    transition: background 0.2s ease;
-    width: auto;
-    margin-top: 0;
-}
-
-.btn-eliminar:hover {
-    background: #FF453A;
-}
-
-/* CHECKBOX GROUP */
-.checkbox-group {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-    padding: 12px 14px;
-    background: rgba(255,255,255,0.45);
-    border: 1px solid rgba(255,255,255,0.85);
-    border-radius: 14px;
-    cursor: pointer;
-    user-select: none;
-    flex-wrap: wrap;
-    position: relative;
-    z-index: 1;
-}
-
-.checkbox-group input {
-    width: 18px;
-    height: 18px;
-    cursor: pointer;
-    accent-color: #0071E3;
-    flex-shrink: 0;
-}
-
-.checkbox-group label {
-    display: inline;
-    font-size: 14px;
-    font-weight: 500;
-    color: #1D1D1F;
-    cursor: pointer;
-    margin-bottom: 0;
-    text-transform: none;
-    letter-spacing: normal;
-}
-
-.agregado-selector {
-    flex: 1;
-    min-width: 200px;
-}
-
-.agregado-selector select {
-    font-size: 13px;
-    padding: 8px;
-}
-
-.agregado-codigo {
-    flex-basis: 100%;
-    font-size: 12px;
-    color: #86868b;
-    padding-left: 28px;
-    min-height: 0;
-}
-
-.agregado-codigo:empty { display: none; }
-
-.agregado-codigo strong {
-    color: #1D1D1F;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    letter-spacing: 0.3px;
-}
-
-.agregado-codigo .alerta-rango {
-    display: block;
-    margin-top: 4px;
-    color: #FF453A;
-    font-weight: 600;
-}
-
-.agregado-costo {
-    font-size: 12px;
-    color: #0071E3;
-    font-weight: 700;
-    flex-shrink: 0;
-}
-
-/* DESCUENTO Y ACCESORIOS LIBRES */
-.descuento-fila { display: flex; gap: 10px; align-items: center; }
-.descuento-fila input { flex: 1; min-width: 0; }
-button.btn-desc {
-    width: 56px;
-    flex: 0 0 56px;
-    margin: 0;
-    padding: 12px 0;
-    font-size: 16px;
-    border-radius: 14px;
-    border: 2px solid rgba(255,255,255,0.9);
-    background: rgba(255,255,255,0.55);
-    color: #1D1D1F;
-    box-shadow: none;
-}
-button.btn-desc:hover { background: rgba(255,255,255,0.8); }
-button.btn-desc.activo,
-button.btn-desc.activo:hover {
-    background: #0071E3;
-    color: #ffffff;
-    border-color: #0071E3;
-    box-shadow: 0 4px 16px rgba(0,113,227,0.3);
-}
-
-.accesorio-fila {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(255,255,255,0.45);
-    border: 1px solid rgba(255,255,255,0.85);
-    border-radius: 14px;
-    padding: 10px;
-    margin-bottom: 10px;
-}
-.accesorio-fila .acc-nombre { flex: 1; min-width: 0; font-size: 14px; padding: 9px 10px; }
-.accesorio-fila .acc-precio { flex: 0 0 96px; width: 96px; font-size: 13px; padding: 9px 8px; text-align: right; }
-.accesorio-fila .acc-cant { flex: 0 0 56px; width: 56px; font-size: 13px; padding: 9px 6px; text-align: center; }
-.accesorio-fila .btn-eliminar { flex-shrink: 0; }
-button.btn-agregar-acc {
-    margin-top: 5px;
-    background: #0071E3;
-    color: #ffffff;
-    box-shadow: 0 4px 16px rgba(0,113,227,0.3);
-}
-button.btn-agregar-acc:hover { background: #0077ED; }
-
-/* Campos numéricos que se escriben a mano, sin flechitas */
-input.sin-flechas::-webkit-outer-spin-button,
-input.sin-flechas::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
+::placeholder { color: #86868B; opacity: 1; }
+select:focus, input[type="number"]:focus, input[type="text"]:focus { border-color: var(--azul); box-shadow: 0 0 0 3px rgba(0,113,227,0.18); }
+input.sin-flechas::-webkit-outer-spin-button, input.sin-flechas::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input.sin-flechas { -moz-appearance: textfield; appearance: textfield; }
+.modelo-otro { margin-top: 12px; }
 
+/* BOTONES: azul relleno solo para la acción principal */
+button { background: none; border: none; color: inherit; font-size: 15px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid rgba(0,113,227,0.45); outline-offset: 2px; }
+button.btn-compartir { background: var(--azul); color: #FFFFFF; font-size: 17px; padding: 0 26px; height: 46px; border-radius: 999px; flex-shrink: 0; transition: background 0.2s ease; }
+button.btn-compartir:hover { background: #0077ED; }
+button.btn-agregar-acc { color: var(--azul-texto); font-size: 17px; min-height: 44px; }
+button.btn-agregar-acc:hover { text-decoration: underline; text-underline-offset: 3px; }
+button.btn-suave { width: 100%; height: 44px; border-radius: 999px; background: var(--suave); color: var(--texto); font-size: 15px; font-weight: 500; }
+button.btn-suave:hover { background: var(--linea-suave); }
+button.btn-eliminar { width: 32px; height: 32px; border-radius: 50%; background: var(--suave); color: var(--gris); font-size: 12px; flex-shrink: 0; transition: color 0.2s ease; }
+button.btn-eliminar:hover { color: var(--rojo); }
 
-@media (max-width: 600px) {
-    .accesorio-fila { flex-wrap: wrap; }
-    .accesorio-fila .acc-nombre { flex: 1 1 100%; }
-    .accesorio-fila .acc-precio { flex: 1; width: auto; }
+/* CATEGORÍAS */
+.dispositivos-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+button.dispositivo-card, button.plazo-chip {
+    border-radius: 18px; box-shadow: inset 0 0 0 1px var(--linea); text-align: center; color: var(--texto);
+    transition: box-shadow 0.2s ease;
 }
+button.dispositivo-card { padding: 20px 8px 16px; }
+button.dispositivo-card:hover, button.plazo-chip:hover { box-shadow: inset 0 0 0 1px #86868B; }
+button.dispositivo-card.activo, button.plazo-chip.activo { box-shadow: inset 0 0 0 2px var(--azul); }
+.dispositivo-card img { height: 84px; max-width: 86%; object-fit: contain; display: block; margin: 0 auto 14px; }
+.dispositivo-nombre { display: block; font-size: 15px; font-weight: 600; }
+.dispositivo-precio { display: block; font-size: 12px; color: var(--gris); margin-top: 2px; min-height: 17px; }
 
-/* COMPARACIÓN DE OPCIONES (azul suave, distinto al de los botones) */
-.cmp-seccion { margin-top: 22px; }
-.cmp-titulo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px 0; font-size: 15px; font-weight: 600; }
-.cmp-conteo { font-size: 12px; font-weight: 500; color: #3d7fc4; background: rgba(0,113,227,0.08); border-radius: 20px; padding: 3px 10px; }
-.cmp-msg { font-size: 12px; color: #3d7fc4; margin: 8px 0 0 0; min-height: 0; }
+/* DESCUENTO Y PRIMA */
+.descuento-fila { display: flex; gap: 10px; }
+.descuento-fila input { flex: 1; min-width: 0; }
+.par { display: flex; flex-shrink: 0; background: var(--suave); border-radius: 12px; padding: 4px; }
+button.btn-desc { width: 44px; border-radius: 9px; font-size: 17px; color: var(--gris); }
+button.btn-desc.activo { background: var(--tarjeta); color: var(--texto); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.14); }
+
+/* GAREX Y SEGURO */
+.checkbox-group { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--linea-suave); }
+.checkbox-group:last-child { border-bottom: none; padding-bottom: 0; }
+.seccion h2 + .checkbox-group { padding-top: 0; }
+.checkbox-group > label { flex: 1; font-size: 17px; cursor: pointer; padding: 4px 0; }
+.agregado-costo { font-size: 15px; color: var(--gris); font-variant-numeric: tabular-nums; }
+.checkbox-group > input {
+    -webkit-appearance: none; appearance: none; order: 2; width: 51px; height: 31px; border-radius: 16px;
+    background: var(--linea); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.25s ease;
+}
+.checkbox-group > input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: transform 0.25s ease; }
+.checkbox-group > input:checked { background: var(--verde); }
+.checkbox-group > input:checked::after { transform: translateX(20px); }
+.checkbox-group > input:focus-visible { outline: 3px solid rgba(0,113,227,0.45); outline-offset: 2px; }
+.agregado-selector { order: 3; flex: 1 0 100%; margin-top: 12px; }
+.agregado-codigo { order: 4; flex: 1 0 100%; font-size: 12px; color: var(--gris); margin-top: 8px; }
+.agregado-codigo:empty { display: none; }
+.agregado-codigo strong { color: var(--texto); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 500; }
+.agregado-codigo .alerta-rango { display: block; margin-top: 4px; color: var(--rojo); }
+
+/* ACCESORIOS Y OTROS DISPOSITIVOS */
+.accesorio-fila { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.accesorio-fila .acc-nombre { flex: 1; min-width: 0; width: auto; }
+.accesorio-fila .acc-precio { flex: 0 0 112px; width: 112px; }
+.accesorio-fila .acc-cant { flex: 0 0 60px; width: 60px; text-align: center; padding: 0 6px; }
+.extra-card { border-radius: 18px; box-shadow: inset 0 0 0 1px var(--linea); padding: 20px; margin-bottom: 14px; }
+.extra-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.extra-titulo { font-size: 17px; font-weight: 600; }
+.extra-card .dispositivos-grid { gap: 8px; margin-bottom: 14px; }
+.extra-card button.dispositivo-card { padding: 12px 6px; border-radius: 12px; }
+.extra-card .dispositivo-precio { min-height: 0; }
+.extra-modelo, .extra-card > input, .extra-desc { margin-bottom: 12px; }
+.extra-subtitulo { display: block; font-size: 14px; color: var(--gris); margin-bottom: 8px; }
+.extra-card .btn-desc { background: var(--suave); }
+.extra-card .btn-desc.activo { background: var(--tarjeta); box-shadow: inset 0 0 0 2px var(--azul); }
+
+/* PLAZO: meses y cuota juntos */
+.plazo-fila { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+button.plazo-chip { padding: 16px 4px; }
+.plazo-chip b { display: block; font-size: 17px; font-weight: 600; }
+.plazo-chip span { display: block; font-size: 13px; color: var(--gris); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+/* RESUMEN */
+.res-etiqueta { font-size: 14px; color: var(--gris); }
+.res-cuota { font-size: 44px; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.res-crc { font-size: 15px; color: var(--gris); margin-top: 2px; }
+.res-lista { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--linea-suave); }
+.resumen-item { display: flex; justify-content: space-between; gap: 14px; font-size: 14px; color: var(--gris); padding: 5px 0; }
+.resumen-item .precio-moneda { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.resumen-item.resumen-disp { color: var(--texto); font-weight: 600; font-size: 15px; }
+.resumen-item.resumen-sub { font-size: 13px; padding: 2px 0; }
+.resumen-item.total { color: var(--texto); font-weight: 600; font-size: 17px; margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--linea-suave); }
+.resumen-item.total-crc { padding-top: 0; }
+.tipo-cambio { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; font-size: 14px; color: var(--gris); }
+.tipo-cambio input[type="number"] { width: 96px; height: 38px; font-size: 15px; text-align: right; padding: 0 12px; border-radius: 10px; }
+
+/* COMPARACIÓN DE OPCIONES */
+.cmp-seccion { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--linea-suave); }
+.cmp-titulo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 15px; font-weight: 600; }
+.cmp-conteo { font-size: 13px; font-weight: 400; color: var(--gris); }
+.cmp-msg { font-size: 13px; color: var(--gris); margin-top: 10px; }
 .cmp-msg:empty { display: none; }
-.cmp-tabla {
-    display: grid;
-    grid-template-columns: 70px repeat(3, minmax(0, 1fr));
-    margin-top: 12px;
-    font-size: 11.5px;
-    line-height: 1.3;
-    border: 1px solid rgba(0,113,227,0.18);
-    border-radius: 14px;
-    overflow: hidden;
-    background: rgba(0,113,227,0.03);
-}
-.cmp-tabla > div { padding: 7px 5px; border-bottom: 1px solid rgba(0,113,227,0.12); overflow-wrap: anywhere; min-width: 0; text-align: center; display: flex; flex-direction: column; justify-content: center; }
-.cmp-tabla > div.cmp-et { text-align: left; color: #86868b; font-size: 10.5px; padding-left: 8px; }
-.cmp-tabla > div.cmp-cab { background: rgba(0,113,227,0.12); color: #2f6fb3; font-weight: 600; font-size: 11px; }
-.cmp-tabla > div.cmp-vacio { color: #b0b0b5; }
-.cmp-tabla > div.cmp-mejor { background: rgba(0,113,227,0.14); color: #1f5f9f; font-weight: 600; }
+.cmp-tabla { display: grid; grid-template-columns: 62px repeat(3, minmax(0, 1fr)); margin-top: 14px; font-size: 11px; line-height: 1.3; }
+.cmp-tabla > div { padding: 8px 3px; border-bottom: 1px solid var(--linea-suave); overflow-wrap: anywhere; min-width: 0; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+.cmp-tabla > div.cmp-et { text-align: left; color: var(--gris); padding-left: 0; }
+.cmp-tabla > div.cmp-cab { font-weight: 600; }
+.cmp-tabla > div.cmp-vacio { color: var(--linea); }
+.cmp-tabla > div.cmp-mejor { background: var(--suave); border-radius: 10px; }
 .cmp-tabla > div.cmp-fin { border-bottom: none; }
-.cmp-tabla .cmp-cod { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 8.5px; color: #86868b; letter-spacing: 0; }
-.cmp-tabla .cmp-peq { display: block; font-size: 9.5px; color: #86868b; font-weight: 400; }
-.cmp-tabla .cmp-nombre { font-weight: 600; font-size: 11px; }
-.cmp-tabla .cmp-cuota { font-size: 14px; font-weight: 600; }
-button.cmp-btn {
-    margin: 0;
-    width: 100%;
-    padding: 7px 2px;
-    font-size: 11px;
-    border-radius: 9px;
-    background: rgba(0,0,0,0.06);
-    color: #1D1D1F;
-    box-shadow: none;
-}
-button.cmp-btn:hover { background: rgba(0,0,0,0.1); }
-button.cmp-btn + button.cmp-btn { margin-top: 5px; }
+.cmp-tabla .cmp-cod { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 8.5px; color: var(--gris); }
+.cmp-tabla .cmp-peq { font-size: 10px; color: var(--gris); }
+.cmp-tabla .cmp-nombre, .cmp-tabla .cmp-cuota { font-weight: 600; }
+.cmp-tabla .cmp-cuota { font-size: 13px; }
+button.cmp-btn { width: 100%; min-height: 30px; font-size: 12px; color: var(--azul-texto); }
 
-@media (max-width: 600px) {
-    .cmp-tabla { grid-template-columns: 58px repeat(3, minmax(0, 1fr)); font-size: 11px; }
-    .cmp-tabla > div { padding: 6px 3px; }
-    .cmp-tabla > div.cmp-et { padding-left: 6px; font-size: 10px; }
-}
-
-/* OTROS DISPOSITIVOS EN LA COTIZACIÓN */
-.extra-card {
-    background: rgba(255,255,255,0.45);
-    border: 1px solid rgba(255,255,255,0.85);
-    border-radius: 14px;
-    padding: 12px;
-    margin-bottom: 12px;
-}
-.extra-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-.extra-titulo { font-size: 13px; font-weight: 600; color: #86868b; }
-.extra-card .dispositivos-grid { gap: 10px; margin-bottom: 12px; }
-.extra-desc { margin-bottom: 12px; }
-.extra-desc .extra-subtitulo { display: block; font-size: 12px; color: #86868b; margin: 0 0 6px 2px; }
-.extra-card .dispositivo-card { padding: 10px 12px; }
-.extra-card > input { margin-bottom: 10px; }
-.extra-card .checkbox-group { margin-bottom: 8px; background: rgba(255,255,255,0.5); }
-.extra-card .checkbox-group:last-child { margin-bottom: 0; }
-
-/* PLAZO CON BOTONES, BARRA FIJA DE CUOTA Y VISTA CLIENTE */
-body { padding-bottom: 130px; }
-.barra-modo { max-width: 1200px; margin: 0 auto 14px auto; display: flex; justify-content: flex-end; position: relative; z-index: 2; }
-button.switch-modo {
-    width: auto; margin: 0; padding: 6px 4px; background: transparent; color: #6E6E73; box-shadow: none;
-    font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; border-radius: 20px;
-}
-button.switch-modo:hover, button.switch-modo:active { background: transparent; transform: none; }
-.sw-pista { width: 34px; height: 20px; border-radius: 10px; background: rgba(0,0,0,0.22); position: relative; transition: background 0.2s ease; }
-.sw-bola { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; transition: left 0.2s ease; }
-button.switch-modo[aria-checked="true"] .sw-pista { background: #0071E3; }
-button.switch-modo[aria-checked="true"] .sw-bola { left: 16px; }
-
-.plazo-fila { display: flex; gap: 8px; }
-button.plazo-chip {
-    flex: 1; width: auto; margin: 0; padding: 11px 0; font-size: 15px; border-radius: 14px;
-    border: 2px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.55); color: #1D1D1F; box-shadow: none;
-}
-button.plazo-chip:hover { background: rgba(255,255,255,0.8); }
-button.plazo-chip.activo, button.plazo-chip.activo:hover {
-    background: #0071E3; color: #ffffff; border-color: #0071E3; box-shadow: 0 4px 16px rgba(0,113,227,0.3);
-}
-.plazo-nota { display: block; font-size: 11px; color: #86868b; margin: 10px 0 6px 2px; }
-.plazo-cuotas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.plazo-cuotas div { text-align: center; font-size: 12px; color: #6E6E73; background: rgba(0,113,227,0.08); border-radius: 10px; padding: 7px 0; }
-.plazo-cuotas div.activo { background: rgba(0,113,227,0.2); color: #1D1D1F; font-weight: 600; }
-
+/* BARRA FIJA CON LA CUOTA */
 .barra-cuota {
-    position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    max-width: 720px; margin: 0 auto; z-index: 900;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 10px 14px; border-radius: 22px;
-    background: rgba(255,255,255,0.82);
-    -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
-    border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 6px 30px rgba(0,0,0,0.16);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+    background: var(--barra);
+    -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+    border-top: 1px solid var(--linea-suave);
+    padding: 12px 24px calc(12px + env(safe-area-inset-bottom, 0px));
 }
-.barra-info small { display: block; font-size: 11px; color: #6E6E73; }
-.barra-info .barra-n { font-size: 21px; font-weight: 700; color: #1D1D1F; }
-.barra-info .barra-c { font-size: 12px; color: #6E6E73; margin-left: 4px; }
-button.btn-compartir { width: auto; margin: 0; padding: 11px 18px; font-size: 13px; flex-shrink: 0; }
+.barra-cuota > div { max-width: 1072px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.barra-info small { display: block; font-size: 12px; color: var(--gris); }
+.barra-info .barra-n { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.barra-info .barra-c { font-size: 13px; color: var(--gris); margin-left: 4px; white-space: nowrap; }
 .toast {
-    position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px));
-    background: rgba(29,29,31,0.92); color: #ffffff; font-size: 13px; padding: 9px 14px; border-radius: 12px;
-    z-index: 950; display: none; max-width: 90%; text-align: center;
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    background: rgba(29,29,31,0.94); color: #FFFFFF; font-size: 14px; padding: 12px 18px; border-radius: 14px;
+    z-index: 950; display: none; width: max-content; max-width: 90%; text-align: center;
 }
 .toast.visible { display: block; }
 
-/* Vista cliente: se oculta lo interno y se muestra la cotización limpia */
-#vista-cliente { display: none; }
-body.vista-cliente #vista-cliente { display: block; }
-body.vista-cliente .container:not(.resumen) { display: none; }
-body.vista-cliente .container.resumen > *:not(#vista-cliente):not(#visor-3d):not(.cmp-seccion):not(.logo-final) { display: none; }
-body.vista-cliente .main-container { grid-template-columns: 1fr; max-width: 720px; }
-body.vista-cliente .container.resumen { position: static; }
+/* VISTA CLIENTE: primero el equipo, luego la cuota y al final el desglose */
+#vista-cabeza, #vista-cliente, #visor-3d { display: none; }
+body.vista-cliente .encabezado, body.vista-cliente .container:not(.resumen), body.vista-cliente .solo-asesor { display: none; }
+body.vista-cliente #vista-cabeza, body.vista-cliente #vista-cliente { display: block; }
+body.vista-cliente .main-container { grid-template-columns: minmax(0, 1fr); max-width: 808px; padding-top: 32px; }
+body.vista-cliente .container.resumen { position: static; padding: 48px 56px 40px; animation: aparecer 0.5s ease both; }
 body.vista-cliente .barra-info { display: none; }
-body.vista-cliente button.btn-compartir { flex: 1; }
-body.vista-cliente .cmp-seccion > button,
-body.vista-cliente .cmp-conteo,
-body.vista-cliente .cmp-msg,
-body.vista-cliente .cmp-cod,
-body.vista-cliente .cmp-fin { display: none; }
-body.vista-cliente .cmp-seccion.vacia { display: none; }
+body.vista-cliente .barra-cuota > div { justify-content: center; }
+body.vista-cliente button.btn-compartir { width: 100%; max-width: 420px; }
+body.vista-cliente .cmp-seccion > button, body.vista-cliente .cmp-conteo, body.vista-cliente .cmp-msg,
+body.vista-cliente .cmp-cod, body.vista-cliente .cmp-fin, body.vista-cliente .cmp-seccion.vacia { display: none; }
+body.vista-cliente .cmp-tabla { font-size: 13px; grid-template-columns: 90px repeat(3, minmax(0, 1fr)); }
+@keyframes aparecer { from { opacity: 0; transform: translateY(12px); } }
 
-.vc-marca { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 14px 0; }
-.vc-marca b { font-size: 24px; font-weight: 700; color: #E8730C; }
-.vc-marca span { font-size: 12px; opacity: 0.65; }
-.vc-titulo { font-size: 18px; font-weight: 700; margin: 0 0 4px 0; }
-.vc-bloque { border-top: 1px solid rgba(128,128,128,0.22); padding: 12px 0; }
-.vc-fila { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; padding: 2px 0; }
-.vc-fila.fuerte { font-weight: 700; font-size: 16px; }
-.vc-fila.sub { font-size: 13px; opacity: 0.75; padding-left: 12px; }
-.vc-cuota { background: rgba(0,113,227,0.1); border-radius: 16px; padding: 14px 16px; margin: 14px 0 8px 0; }
-.vc-cuota small { display: block; font-size: 12px; opacity: 0.7; }
-.vc-cuota .vc-n { font-size: 34px; font-weight: 700; line-height: 1.15; }
-.vc-cuota .vc-c { font-size: 15px; opacity: 0.75; }
-.vc-nota { font-size: 11px; opacity: 0.55; text-align: center; margin: 8px 0 0 0; }
-.vc-vacio { font-size: 14px; opacity: 0.7; padding: 14px 0; }
+#vista-cabeza { text-align: center; }
+.vc-fecha { font-size: 14px; color: var(--gris); }
+.vc-titulo { font-size: 48px; line-height: 1.08; font-weight: 700; letter-spacing: -0.03em; margin-top: 6px; text-wrap: balance; overflow-wrap: anywhere; }
+.vc-cuota { text-align: center; padding: 28px 0 40px; }
+.vc-cuota .vc-n { font-size: 64px; line-height: 1.05; font-weight: 700; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.vc-cuota .vc-n span { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+.vc-cuota .vc-c { font-size: 17px; color: var(--gris); margin-top: 8px; }
+.vc-bloque { border-top: 1px solid var(--linea-suave); padding: 16px 0; }
+.vc-fila { display: flex; justify-content: space-between; gap: 16px; font-size: 17px; padding: 3px 0; }
+.vc-fila span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vc-fila.fuerte { font-weight: 600; }
+.vc-fila.sub { font-size: 15px; color: var(--gris); }
+.vc-nota { font-size: 12px; color: var(--gris); text-align: center; margin-top: 12px; }
+.vc-vacio { font-size: 17px; color: var(--gris); text-align: center; padding: 20px 0 32px; }
 
-.modelo-otro { margin-top: 8px; }
-.extra-modelo { margin-bottom: 10px; }
-
-/* EQUIPOS EN 3D (solo en la vista cliente y si el modelo elegido tiene 3D) */
-#visor-3d { display: none; }
-body.vista-cliente #visor-3d.disponible { display: block; margin: 18px 0; }
-button.v3d-boton { background: rgba(0,113,227,0.10); color: #0071E3; border: 1px solid rgba(0,113,227,0.35); box-shadow: none; margin: 0; }
-button.v3d-boton:hover { background: rgba(0,113,227,0.18); }
-.v3d-panel { border: 1px solid rgba(128,128,128,0.22); border-radius: 18px; overflow: hidden; }
-.v3d-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 0 16px; font-size: 15px; font-weight: 700; }
-button.v3d-cerrar { width: auto; margin: 0; padding: 6px 12px; font-size: 13px; background: rgba(128,128,128,0.18); color: inherit; box-shadow: none; }
+/* EQUIPOS EN 3D O FOTO */
+body.vista-cliente #visor-3d.disponible { display: block; }
 #v3d-escena { position: relative; height: 420px; }
 #v3d-escena model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; --progress-bar-color: transparent; }
-.v3d-estado { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 24px; text-align: center; font-size: 14px; opacity: 0.7; pointer-events: none; }
+.v3d-estado { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 24px; text-align: center; font-size: 14px; color: var(--gris); pointer-events: none; }
 .v3d-estado:empty { display: none; }
-.v3d-foto { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); height: calc(100% - 24px); max-width: calc(100% - 28px); object-fit: contain; background: #ffffff; border-radius: 16px; }
-.v3d-colores { display: flex; justify-content: center; gap: 14px; padding: 4px 14px 4px 14px; }
-button.v3d-color { width: 34px; height: 34px; min-height: 0; margin: 0; padding: 0; border-radius: 50%; border: 2px solid rgba(128,128,128,0.45); box-shadow: none; }
-button.v3d-color.activo { outline: 2px solid #0071E3; outline-offset: 3px; }
-.v3d-opciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 14px 6px 14px; }
+.v3d-foto { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); height: calc(100% - 32px); max-width: 100%; object-fit: contain; background: #FFFFFF; border-radius: 24px; }
+.v3d-colores { display: flex; justify-content: center; gap: 16px; padding: 8px 0 4px; }
+button.v3d-color { width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(128,128,128,0.45), inset 0 2px 5px rgba(0,0,0,0.12); }
+button.v3d-color.activo { outline: 2px solid var(--azul); outline-offset: 3px; }
+.v3d-opciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: fit-content; max-width: 100%; margin: 18px auto 0; padding: 4px; background: var(--suave); border-radius: 22px; }
 .v3d-opciones:empty { display: none; }
-button.v3d-opcion { width: auto; min-height: 0; margin: 0; padding: 7px 14px; font-size: 13px; background: rgba(128,128,128,0.16); color: inherit; box-shadow: none; }
-button.v3d-opcion.activo { background: #0071E3; color: #ffffff; }
-.v3d-nombre { text-align: center; font-size: 13px; opacity: 0.75; margin: 8px 0 14px 0; }
+button.v3d-opcion { padding: 0 18px; min-height: 36px; font-size: 14px; border-radius: 18px; color: var(--gris); }
+button.v3d-opcion.activo { background: var(--tarjeta); color: var(--texto); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.14); }
+#v3d-vistas { margin: 0 auto 14px; }
+.v3d-nombre { text-align: center; font-size: 14px; color: var(--gris); margin-top: 10px; }
 
-/* BOTONES */
-button {
-    background: #0071E3;
-    color: #ffffff;
-    border: none;
-    width: 100%;
-    padding: 13px;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    margin-top: 10px;
-    transition: background 0.2s ease, transform 0.1s ease;
-}
-
-button:hover {
-    background: #0077ED;
-}
-
-button:active {
-    background: #0062C4;
-    transform: scale(0.98);
-}
-
-/* RESUMEN LATERAL */
-.resumen-item {
-    display: flex;
-    justify-content: space-between;
-    font-size: 13px;
-    color: #6E6E73;
-    margin-bottom: 10px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid rgba(0,0,0,0.08);
-    position: relative;
-    z-index: 1;
-}
-
-.resumen-item.total {
-    font-size: 16px;
-    font-weight: 700;
-    color: #1D1D1F;
-    border-bottom: 2px solid rgba(0,0,0,0.1);
-    padding-bottom: 12px;
-    margin-bottom: 12px;
-}
-
-.total-crc-box {
-    background: #f5f5f7;
-    padding: 12px;
-    border-radius: 12px;
-    border: none;
-    margin-bottom: 0;
-    transition: background 0.3s ease;
-}
-
-.precio-moneda {
-    font-weight: 600;
-}
-.resumen-item.resumen-disp > span:first-child { font-weight: 600; color: #1D1D1F; }
-.resumen-item.resumen-sub {
-    font-size: 12px;
-    padding-left: 14px;
-    margin-bottom: 8px;
-    padding-bottom: 8px;
-    border-bottom-style: dashed;
-    border-bottom-color: rgba(0,0,0,0.06);
-}
-
-.tipo-cambio-info {
-    background: rgba(255,255,255,0.45);
-    border: 1px solid rgba(255,255,255,0.85);
-    border-radius: 14px;
-    padding: 12px 14px;
-    margin-bottom: 16px;
-    font-size: 12px;
-    position: relative;
-    z-index: 1;
-}
-
-.tipo-cambio-info label {
-    margin-bottom: 6px;
-}
-
-.tipo-cambio-input {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.tipo-cambio-input input {
-    flex: 1;
-    padding: 8px;
-    border-radius: 8px;
-    font-size: 13px;
-}
-
-.logo-final {
-    margin-top: 20px;
-    display: flex;
-    justify-content: center;
-    position: relative;
-    z-index: 1;
-}
-
-.logo-final img {
-    max-width: 80px;
-    height: auto;
-    opacity: 0.5;
-    transition: opacity 0.2s ease;
-}
-
-/* MODAL — mismo estilo "modal-glass" que el resto de la app */
-.modal {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0,0,0,0.35);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    z-index: 1000;
-    align-items: center;
-    justify-content: center;
-}
-
-.modal.activo {
-    display: flex;
-}
-
-.modal-content {
-    background: rgba(255,255,255,0.85);
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    border: 1px solid rgba(255,255,255,0.9);
-    border-radius: 22px;
-    padding: 30px;
-    max-width: 400px;
-    width: 90%;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.18);
-}
-
-.modal-content h3 {
-    margin-top: 0;
-    margin-bottom: 18px;
-    color: #1D1D1F;
-    font-size: 18px;
-    font-weight: 700;
-}
-
-/* RESPONSIVE MÓVIL OPTIMIZADO */
-@media (max-width: 1024px) {
-    .main-container { grid-template-columns: 1fr; }
-    .container.resumen { position: static; margin-top: 24px; }
-}
-
-@media (max-width: 768px) {
-    body { padding: 20px 12px; }
-    .container { padding: 24px 18px; }
-    h2 { font-size: 20px; }
-    select, input[type="number"], input[type="text"] { padding: 14px; font-size: 16px; }
-    .accesorio-item { flex-direction: column; align-items: flex-start; gap: 8px; }
-    .accesorio-inputs { width: 100%; justify-content: space-between; }
-    .checkbox-group { flex-direction: column; align-items: flex-start; gap: 8px; }
-    .agregado-selector { width: 100%; }
-    .agregado-codigo { padding-left: 0; }
-}
-
-/* MODO OSCURO — 100% automático vía CSS, sigue el tema del sistema operativo */
 @media (prefers-color-scheme: dark) {
-    body {
-        background: #000000;
-        color: #F2F2F7;
-    }
-    .container,
-    .modal-content {
-        background: rgba(255,255,255,0.06);
-        border-color: rgba(255,255,255,0.12);
-    }
-    h2,
-    .accesorio-nombre,
-    .checkbox-group label,
-    .resumen-item.total,
-    .modal-content h3 { color: #ffffff; }
-    label { color: rgba(255,255,255,0.5); }
-    select,
-    input[type="number"],
-    input[type="text"] {
-        background: rgba(255,255,255,0.08);
-        border-color: rgba(255,255,255,0.15);
-        color: #ffffff;
-    }
-    .dispositivo-card { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); color: #ffffff; }
-    .dispositivo-card.activo { background: #0071E3; border-color: #0071E3; }
-    .total-crc-box { background: rgba(255,255,255,0.08); }
-    .accesorio-item,
-    .checkbox-group,
-    .tipo-cambio-info { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); }
-    .resumen-item { border-bottom-color: rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); }
-    button.btn-desc { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); color: #ffffff; }
-    button.btn-desc:hover { background: rgba(255,255,255,0.12); }
-    button.btn-desc.activo, button.btn-desc.activo:hover { background: #0071E3; border-color: #0071E3; }
-    .resumen-item.resumen-disp > span:first-child { color: #ffffff; }
-    button.switch-modo { color: #c7c7cc; }
-    button.plazo-chip { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); color: #ffffff; }
-    button.plazo-chip:hover { background: rgba(255,255,255,0.12); }
-    button.plazo-chip.activo, button.plazo-chip.activo:hover { background: #0071E3; border-color: #0071E3; }
-    .plazo-cuotas div { color: #c7c7cc; background: rgba(10,132,255,0.16); }
-    .plazo-cuotas div.activo { background: rgba(10,132,255,0.32); color: #ffffff; }
-    .barra-cuota { background: rgba(44,44,46,0.82); border-color: rgba(255,255,255,0.14); }
-    .barra-info small, .barra-info .barra-c { color: #c7c7cc; }
-    .barra-info .barra-n { color: #ffffff; }
-    .vc-cuota { background: rgba(10,132,255,0.2); }
-    .resumen-item.resumen-sub { border-bottom-color: rgba(255,255,255,0.06); }
-    .extra-card, .accesorio-fila { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); }
-    .extra-card .checkbox-group { background: rgba(255,255,255,0.06); }
-    .cmp-conteo, .cmp-msg { color: #64B5FF; }
-    .cmp-conteo { background: rgba(10,132,255,0.18); }
-    .cmp-tabla { border-color: rgba(100,181,255,0.25); background: rgba(10,132,255,0.06); }
-    .cmp-tabla > div { border-bottom-color: rgba(100,181,255,0.16); }
-    .cmp-tabla > div.cmp-cab { background: rgba(10,132,255,0.22); color: #9fd0ff; }
-    .cmp-tabla > div.cmp-mejor { background: rgba(10,132,255,0.28); color: #bfe0ff; }
-    .cmp-tabla > div.cmp-vacio { color: #636366; }
-    button.cmp-btn { background: rgba(255,255,255,0.1); color: #ffffff; }
-    button.cmp-btn:hover { background: rgba(255,255,255,0.16); }
+    button.btn-desc.activo, button.v3d-opcion.activo { background: #636366; }
 }
+
+@media (max-width: 960px) {
+    .main-container { grid-template-columns: minmax(0, 1fr); }
+    .container.resumen { position: static; }
+}
+@media (max-width: 600px) {
+    .barra-arriba > div { padding: 0 20px; }
+    .encabezado { padding: 32px 20px 22px; }
+    h1 { font-size: 34px; }
+    .encabezado p { font-size: 17px; margin-top: 6px; }
+    .main-container { padding: 0 12px; gap: 12px; }
+    .container, .container.resumen { padding: 26px 20px; border-radius: 24px; }
+    .seccion + .seccion { margin-top: 42px; }
+    .seccion h2 { font-size: 21px; margin-bottom: 14px; }
+    .dispositivos-grid, .plazo-fila { gap: 8px; }
+    button.dispositivo-card { padding: 16px 4px 12px; border-radius: 16px; }
+    .dispositivo-card img { height: 62px; margin-bottom: 10px; }
+    .dispositivo-nombre { font-size: 13px; }
+    .dispositivo-precio { font-size: 11px; }
+    .plazo-chip b { font-size: 15px; }
+    .plazo-chip span { font-size: 12px; }
+    .accesorio-fila { flex-wrap: wrap; }
+    .accesorio-fila .acc-nombre { flex: 1 1 100%; }
+    .accesorio-fila .acc-precio { flex: 1 1 0; width: auto; min-width: 0; }
+    .dos-campos { grid-template-columns: minmax(0, 1fr); }
+    .plazo-fila { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    button.v3d-opcion { padding: 0 12px; font-size: 13px; }
+    .barra-cuota { padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px)); }
+    button.btn-compartir { padding: 0 22px; }
+    body.vista-cliente .main-container { padding-top: 12px; }
+    body.vista-cliente .container.resumen { padding: 30px 20px 26px; }
+    .vc-titulo { font-size: 36px; }
+    .vc-cuota .vc-n { font-size: 50px; }
+    .vc-cuota .vc-n span { font-size: 20px; }
+    .vc-fila { font-size: 16px; }
+    #v3d-escena { height: 330px; }
+    body.vista-cliente .cmp-tabla { font-size: 11px; grid-template-columns: 62px repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-
-<div class="s-orb s-orb-blue"></div>
-<div class="s-orb s-orb-orange"></div>
-
-<div class="barra-modo">
+<header class="barra-arriba"><div>
+    <picture>
+        <source srcset="miniaturas/logo-blanco.png" media="(prefers-color-scheme: dark)">
+        <img src="miniaturas/logo.png" alt="iShop">
+    </picture>
     <button type="button" class="switch-modo" id="switch-cliente" role="switch" aria-checked="false" onclick="alternarVistaCliente()">
         <span>Vista cliente</span><span class="sw-pista"><span class="sw-bola"></span></span>
     </button>
+</div></header>
+
+<div class="encabezado">
+    <h1>Calculadora de cuotas</h1>
+    <p>Arma la cotización y mira la cuota al instante.</p>
 </div>
 
 <div class="main-container">
     <div class="container">
-        <h2>Calculadora de Cuotas</h2>
-        <p class="subtitle">Elige el dispositivo y define los accesorios necesarios.</p>
-
-        <div class="form-group">
-            <label>Dispositivo</label>
+        <section class="seccion">
+            <h2>Equipo. <span>¿Cuál va a llevar?</span></h2>
             <div class="dispositivos-grid">
-                <div class="dispositivo-card activo" onclick="cambiarDispositivo(event, 'iPhone')">
+                <button type="button" class="dispositivo-card activo" onclick="cambiarDispositivo(event, 'iPhone')">
+                    <img src="miniaturas/iphone.webp" alt="">
                     <span class="dispositivo-nombre">iPhone</span>
-                    <span class="dispositivo-precio" id="precio-iPhone">Desde: $589.00</span>
-                </div>
-                <div class="dispositivo-card" onclick="cambiarDispositivo(event, 'MacBook')">
+                    <span class="dispositivo-precio" id="precio-iPhone">Desde $589</span>
+                </button>
+                <button type="button" class="dispositivo-card" onclick="cambiarDispositivo(event, 'MacBook')">
+                    <img src="miniaturas/mac.webp" alt="">
                     <span class="dispositivo-nombre">Mac</span>
-                    <span class="dispositivo-precio" id="precio-MacBook">Desde: $779.00</span>
-                </div>
-                <div class="dispositivo-card" onclick="cambiarDispositivo(event, 'iPad')">
+                    <span class="dispositivo-precio" id="precio-MacBook">Desde $779</span>
+                </button>
+                <button type="button" class="dispositivo-card" onclick="cambiarDispositivo(event, 'iPad')">
+                    <img src="miniaturas/ipad.webp" alt="">
                     <span class="dispositivo-nombre">iPad</span>
-                    <span class="dispositivo-precio" id="precio-iPad">Desde: $479.00</span>
-                </div>
-                <div class="dispositivo-card" onclick="cambiarDispositivo(event, 'Watch')">
+                    <span class="dispositivo-precio" id="precio-iPad">Desde $479</span>
+                </button>
+                <button type="button" class="dispositivo-card" onclick="cambiarDispositivo(event, 'Watch')">
+                    <img src="miniaturas/watch.webp" alt="">
                     <span class="dispositivo-nombre">Apple Watch</span>
-                    <span class="dispositivo-precio" id="precio-Watch">Desde: $359.00</span>
-                </div>
-                <div class="dispositivo-card" onclick="cambiarDispositivo(event, 'AirPods')">
+                    <span class="dispositivo-precio" id="precio-Watch">Desde $359</span>
+                </button>
+                <button type="button" class="dispositivo-card" onclick="cambiarDispositivo(event, 'AirPods')">
+                    <img src="miniaturas/airpods.svg" alt="">
                     <span class="dispositivo-nombre">AirPods</span>
-                    <span class="dispositivo-precio" id="precio-AirPods">Base: $0.00</span>
-                </div>
-                <div class="dispositivo-card" onclick="cambiarDispositivo(event, 'Audio')">
+                    <span class="dispositivo-precio" id="precio-AirPods"></span>
+                </button>
+                <button type="button" class="dispositivo-card" onclick="cambiarDispositivo(event, 'Audio')">
+                    <img src="miniaturas/audio.svg" alt="">
                     <span class="dispositivo-nombre">Audio</span>
-                    <span class="dispositivo-precio" id="precio-Audio">Base: $0.00</span>
+                    <span class="dispositivo-precio" id="precio-Audio"></span>
+                </button>
+            </div>
+        </section>
+
+        <section class="seccion" id="grupo-modelo">
+            <h2>Modelo. <span>Elige el ideal.</span></h2>
+            <select id="modelo-select" aria-label="Modelo" onchange="elegirModelo()"></select>
+            <input type="text" id="modelo-otro" class="modelo-otro" aria-label="Otro modelo" placeholder="Escribe el modelo" style="display: none;" oninput="actualizarResumen()">
+        </section>
+
+        <section class="seccion">
+            <h2>Precio. <span>En dólares.</span></h2>
+            <div class="campo">
+                <input type="number" id="precio-dispositivo" class="sin-flechas" aria-label="Precio del dispositivo en dólares" inputmode="decimal" placeholder="$0.00" step="0.01" min="0" oninput="actualizarPrecioDispositivo()">
+            </div>
+            <div class="campo" id="grupo-descuento" style="display: none;">
+                <label class="campo-titulo" for="descuento-valor">Descuento (opcional)</label>
+                <div class="descuento-fila">
+                    <input type="number" id="descuento-valor" class="sin-flechas" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="actualizarResumen()">
+                    <div class="par">
+                        <button type="button" class="btn-desc activo" id="btn-desc-monto" aria-label="Descuento en dólares" onclick="elegirTipoDescuento('monto')">$</button>
+                        <button type="button" class="btn-desc" id="btn-desc-porcentaje" aria-label="Descuento en porcentaje" onclick="elegirTipoDescuento('porcentaje')">%</button>
+                    </div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <div class="form-group" id="grupo-modelo">
-            <label for="modelo-select">Modelo</label>
-            <select id="modelo-select" onchange="elegirModelo()"></select>
-            <input type="text" id="modelo-otro" class="modelo-otro" placeholder="Escribe el modelo" style="display: none;" oninput="actualizarResumen()">
-        </div>
-
-        <div class="form-group">
-            <label>Precio del Dispositivo Base ($)</label>
-            <input type="number" id="precio-dispositivo" class="sin-flechas" inputmode="decimal" placeholder="0.00" step="0.01" min="0" oninput="actualizarPrecioDispositivo()">
-        </div>
-
-        <div class="form-group" id="grupo-descuento" style="display: none;">
-            <label>Descuento al Dispositivo (opcional)</label>
-            <div class="descuento-fila">
-                <input type="number" id="descuento-valor" class="sin-flechas" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="actualizarResumen()">
-                <button type="button" class="btn-desc activo" id="btn-desc-monto" onclick="elegirTipoDescuento('monto')">$</button>
-                <button type="button" class="btn-desc" id="btn-desc-porcentaje" onclick="elegirTipoDescuento('porcentaje')">%</button>
-            </div>
-        </div>
-
-        <div class="form-group">
-            <label style="margin-bottom: 12px;">Agregados</label>
-            
+        <section class="seccion">
+            <h2>Protección. <span>Para estar tranquilo.</span></h2>
             <div class="checkbox-group">
                 <input type="checkbox" id="agregar-garex" onchange="actualizarResumen()">
                 <label for="agregar-garex">Garantía Garex</label>
                 <div class="agregado-selector" id="garex-selector-container" style="display: none;">
-                    <select id="garex-select" onchange="actualizarResumen()">
+                    <select id="garex-select" aria-label="Plazo de Garex" onchange="actualizarResumen()">
                         <option value="">Selecciona plazo</option>
                     </select>
                 </div>
-                <span class="agregado-costo" id="costo-garex-display">+$0.00</span>
+                <span class="agregado-costo" id="costo-garex-display"></span>
                 <div class="agregado-codigo" id="codigo-garex"></div>
             </div>
-            
             <div class="checkbox-group" id="grupo-seguro">
                 <input type="checkbox" id="agregar-seguro" onchange="actualizarResumen()">
                 <label for="agregar-seguro">Seguro iShop</label>
                 <div class="agregado-selector" id="seguro-selector-container" style="display: none;">
-                    <select id="seguro-select" onchange="actualizarResumen()">
+                    <select id="seguro-select" aria-label="Tipo de seguro" onchange="actualizarResumen()">
                         <option value="">Selecciona tipo</option>
                     </select>
                 </div>
-                <span class="agregado-costo" id="costo-seguro-display">+$0.00</span>
+                <span class="agregado-costo" id="costo-seguro-display"></span>
                 <div class="agregado-codigo" id="codigo-seguro"></div>
             </div>
-        </div>
+        </section>
 
-        <div class="form-group">
-            <label>Otros dispositivos</label>
-            <div id="extras-lista"></div>
-            <button type="button" class="btn-agregar-acc" onclick="agregarExtra()">+ Agregar otro dispositivo</button>
-        </div>
-
-        <div class="form-group">
-            <label>Accesorios</label>
+        <section class="seccion">
+            <h2>Algo más. <span>Accesorios u otro equipo.</span></h2>
             <div id="accesorios-lista"></div>
-            <button type="button" class="btn-agregar-acc" onclick="agregarAccesorio()">+ Agregar accesorio</button>
-        </div>
+            <div id="extras-lista"></div>
+            <div><button type="button" class="btn-agregar-acc" onclick="agregarAccesorio()">+ Agregar accesorio</button></div>
+            <div><button type="button" class="btn-agregar-acc" onclick="agregarExtra()">+ Agregar otro dispositivo</button></div>
+        </section>
 
-        <div class="form-group">
-            <label>Prima</label>
-            <div class="descuento-fila">
-                <input type="number" id="prima" class="sin-flechas" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="actualizarResumen()">
-                <button type="button" class="btn-desc activo" id="btn-prima-usd" onclick="elegirMonedaPrima('USD')">$</button>
-                <button type="button" class="btn-desc" id="btn-prima-crc" onclick="elegirMonedaPrima('CRC')">₡</button>
+        <section class="seccion">
+            <h2>Pago inicial. <span>Baja la cuota.</span></h2>
+            <div class="dos-campos">
+                <div class="campo">
+                    <label class="campo-titulo" for="prima">Prima</label>
+                    <div class="descuento-fila">
+                        <input type="number" id="prima" class="sin-flechas" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="actualizarResumen()">
+                        <div class="par">
+                            <button type="button" class="btn-desc activo" id="btn-prima-usd" aria-label="Prima en dólares" onclick="elegirMonedaPrima('USD')">$</button>
+                            <button type="button" class="btn-desc" id="btn-prima-crc" aria-label="Prima en colones" onclick="elegirMonedaPrima('CRC')">₡</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="campo">
+                    <label class="campo-titulo" for="tradein">Trade-in, en dólares</label>
+                    <input type="number" id="tradein" class="sin-flechas" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="actualizarResumen()">
+                </div>
             </div>
-        </div>
+        </section>
 
-        <div class="form-group">
-            <label>Trade-in ($)</label>
-            <input type="number" id="tradein" placeholder="0" min="0" step="0.01" oninput="actualizarResumen()">
-        </div>
-
-        <div class="form-group">
-            <label>Plazo (meses)</label>
+        <section class="seccion">
+            <h2>Plazo. <span>¿En cuántos meses?</span></h2>
             <input type="hidden" id="meses" value="24">
             <div class="plazo-fila">
-                <button type="button" class="plazo-chip" data-m="6" onclick="elegirPlazo(6)">6</button>
-                <button type="button" class="plazo-chip" data-m="12" onclick="elegirPlazo(12)">12</button>
-                <button type="button" class="plazo-chip" data-m="18" onclick="elegirPlazo(18)">18</button>
-                <button type="button" class="plazo-chip activo" data-m="24" onclick="elegirPlazo(24)">24</button>
+                <button type="button" class="plazo-chip" data-m="6" onclick="elegirPlazo(6)"><b>6 meses</b><span>$0.00</span></button>
+                <button type="button" class="plazo-chip" data-m="12" onclick="elegirPlazo(12)"><b>12 meses</b><span>$0.00</span></button>
+                <button type="button" class="plazo-chip" data-m="18" onclick="elegirPlazo(18)"><b>18 meses</b><span>$0.00</span></button>
+                <button type="button" class="plazo-chip activo" data-m="24" onclick="elegirPlazo(24)"><b>24 meses</b><span>$0.00</span></button>
             </div>
-            <span class="plazo-nota">Cuota mensual según el plazo</span>
-            <div class="plazo-cuotas" id="plazo-cuotas">
-                <div data-m="6">$0.00</div><div data-m="12">$0.00</div><div data-m="18">$0.00</div><div class="activo" data-m="24">$0.00</div>
-            </div>
-        </div>
+        </section>
     </div>
 
     <div class="container resumen">
-        <div id="vista-cliente"></div>
+        <div id="vista-cabeza"></div>
         <div id="visor-3d">
-            <button type="button" class="v3d-boton" id="v3d-abrir" onclick="abrirVisor3D()">Ver en 3D</button>
-            <div class="v3d-panel" id="v3d-panel" style="display: none;">
-                <div class="v3d-cab">
-                    <span id="v3d-titulo"></span>
-                    <button type="button" class="v3d-cerrar" onclick="cerrarVisor3D()">Cerrar</button>
-                </div>
-                <div class="v3d-opciones" id="v3d-equipos"></div>
-                <div id="v3d-escena"><img id="v3d-foto" class="v3d-foto" alt="" style="display: none;"><div class="v3d-estado" id="v3d-estado" aria-live="polite"></div></div>
-                <div class="v3d-opciones" id="v3d-vistas"></div>
-                <div class="v3d-colores" id="v3d-colores"></div>
-                <div class="v3d-nombre" id="v3d-nombre"></div>
+            <div class="v3d-opciones" id="v3d-equipos"></div>
+            <div id="v3d-escena"><img id="v3d-foto" class="v3d-foto" alt="" style="display: none;"><div class="v3d-estado" id="v3d-estado" aria-live="polite"></div></div>
+            <div class="v3d-opciones" id="v3d-vistas"></div>
+            <div class="v3d-colores" id="v3d-colores"></div>
+            <div class="v3d-nombre" id="v3d-nombre"></div>
+        </div>
+        <div id="vista-cliente"></div>
+
+        <div class="solo-asesor">
+            <div class="res-etiqueta">Cuota mensual</div>
+            <div class="res-cuota" id="cuota-usd">$0.00</div>
+            <div class="res-crc" id="cuota-crc">₡0.00</div>
+            <div class="res-lista">
+                <div id="resumen-detalle"></div>
+                <div class="resumen-item"><span>Accesorios</span><span id="subtotal-accesorios" class="precio-moneda">$0.00</span></div>
+                <div class="resumen-item"><span>Prima</span><span id="prima-display" class="precio-moneda">-$0.00</span></div>
+                <div class="resumen-item"><span>Trade-in</span><span id="tradein-display" class="precio-moneda">-$0.00</span></div>
+                <div class="resumen-item total"><span>Total</span><span id="total-usd" class="precio-moneda">$0.00</span></div>
+                <div class="resumen-item total-crc"><span>En colones</span><span id="total-crc" class="precio-moneda">₡0.00</span></div>
             </div>
-        </div>
-        <h2 style="font-size: 20px;">Resumen</h2>
-
-        <div class="tipo-cambio-info">
-            <label>Tipo de Cambio (USD/CRC)</label>
-            <div class="tipo-cambio-input">
-                <input type="number" id="tipo-cambio" value="455" step="0.01" min="1" onchange="actualizarResumen()">
+            <div class="tipo-cambio">
+                <label for="tipo-cambio">Tipo de cambio</label>
+                <input type="number" id="tipo-cambio" class="sin-flechas" inputmode="decimal" value="455" step="0.01" min="1" onchange="actualizarResumen()">
             </div>
-        </div>
-
-        <div id="resumen-detalle"></div>
-
-        <div class="resumen-item">
-            <span>Accesorios:</span>
-            <span id="subtotal-accesorios" class="precio-moneda">$0.00</span>
-        </div>
-
-        <div class="resumen-item">
-            <span>Prima:</span>
-            <span id="prima-display" class="precio-moneda">-$0.00</span>
-        </div>
-
-        <div class="resumen-item">
-            <span>Trade-in:</span>
-            <span id="tradein-display" class="precio-moneda">-$0.00</span>
-        </div>
-
-        <div class="resumen-item total">
-            <span>TOTAL USD:</span>
-            <span id="total-usd" class="precio-moneda">$0.00</span>
-        </div>
-
-        <div class="resumen-item total total-crc-box">
-            <span>TOTAL CRC:</span>
-            <span id="total-crc" class="precio-moneda">₡0.00</span>
-        </div>
-
-        <div class="resumen-item" style="font-size: 12px; margin-top: 12px;">
-            <span>Cuota Mensual (USD):</span>
-            <span id="cuota-usd" class="precio-moneda" style="font-size: 14px;">$0.00</span>
-        </div>
-
-        <div class="resumen-item" style="font-size: 12px; border-bottom: none;">
-            <span>Cuota Mensual (CRC):</span>
-            <span id="cuota-crc" class="precio-moneda" style="font-size: 14px;">₡0.00</span>
         </div>
 
         <div class="cmp-seccion vacia">
@@ -1006,26 +491,21 @@ button:active {
                 <span>Comparar opciones</span>
                 <span class="cmp-conteo" id="cmp-conteo">0 de 3</span>
             </div>
-            <button type="button" onclick="guardarOpcion()">Guardar esta opción</button>
+            <button type="button" class="btn-suave" onclick="guardarOpcion()">Guardar esta opción</button>
             <div class="cmp-msg" id="cmp-msg"></div>
             <div class="cmp-tabla" id="cmp-tabla" style="display: none;"></div>
         </div>
-
-        <picture class="logo-final">
-            <source srcset="logo-ishop-blanco.png" media="(prefers-color-scheme: dark)">
-            <img src="logo-ishop.png" alt="Logo corporativo">
-        </picture>
     </div>
 </div>
 
-<div class="barra-cuota" id="barra-cuota">
+<div class="barra-cuota" id="barra-cuota"><div>
     <div class="barra-info">
         <small id="barra-plazo">Cuota mensual · 24 meses</small>
         <span class="barra-n" id="barra-usd">$0.00</span><span class="barra-c" id="barra-crc">· ₡0</span>
     </div>
     <button type="button" class="btn-compartir" id="btn-compartir" onclick="compartirCotizacion()">Compartir</button>
-</div>
-<div class="toast" id="toast"></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 // MATRICES GAREX Y SEGUROS (fuente: Referencias_Insurama_191126.xlsx) — cod = código del producto
@@ -1125,7 +605,7 @@ function elegirMonedaPrima(m) {
 
 // OTROS DISPOSITIVOS: cada uno con su precio, Garex y seguro (según su propio monto)
 const NOMBRES_DISP = { iPhone: "iPhone", MacBook: "Mac", iPad: "iPad", Watch: "Apple Watch", AirPods: "AirPods", Audio: "Audio" };
-const DESDE_DISP = { iPhone: "Desde: $589.00", MacBook: "Desde: $779.00", iPad: "Desde: $479.00", Watch: "Desde: $359.00", AirPods: "Base: $0.00", Audio: "Base: $0.00" };
+const DESDE_DISP = { iPhone: "Desde $589", MacBook: "Desde $779", iPad: "Desde $479", Watch: "Desde $359", AirPods: "", Audio: "" };
 
 // MODELOS FIJOS. El precio siempre se escribe a mano.
 // Para agregar uno, copia una línea: "nombre" es lo que ve el cliente. Sin "colores", se cotiza sin 3D.
@@ -1318,7 +798,7 @@ function renderizarExtras() {
         titulo.className = "extra-titulo";
         titulo.textContent = `Dispositivo adicional ${i + 1}`;
         const quitar = document.createElement("button");
-        quitar.type = "button"; quitar.className = "btn-eliminar"; quitar.textContent = "✕";
+        quitar.type = "button"; quitar.className = "btn-eliminar"; quitar.textContent = "✕"; quitar.setAttribute("aria-label", "Quitar dispositivo");
         quitar.addEventListener("click", () => eliminarExtra(i));
         head.append(titulo, quitar);
 
@@ -1327,7 +807,8 @@ function renderizarExtras() {
         grid.className = "dispositivos-grid";
         let etiquetaSel = null;
         Object.keys(NOMBRES_DISP).forEach(k => {
-            const c = document.createElement("div");
+            const c = document.createElement("button");
+            c.type = "button";
             c.className = "dispositivo-card" + (k === ex.dev ? " activo" : "");
             const n = document.createElement("span");
             n.className = "dispositivo-nombre"; n.textContent = NOMBRES_DISP[k];
@@ -1335,7 +816,7 @@ function renderizarExtras() {
             pr.className = "dispositivo-precio";
             const precioActual = parseFloat(ex.precio) || 0;
             pr.textContent = (k === ex.dev && precioActual > 0)
-                ? `Base: ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(precioActual)}`
+                ? `${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(precioActual)}`
                 : DESDE_DISP[k];
             if (k === ex.dev) etiquetaSel = pr;
             c.append(n, pr);
@@ -1382,7 +863,7 @@ function renderizarExtras() {
             const v = parseFloat(precio.value) || 0;
             descGrupo.style.display = v > 0 ? "" : "none";
             etiquetaSel.textContent = v > 0
-                ? `Base: ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(v)}`
+                ? `${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(v)}`
                 : DESDE_DISP[ex.dev];
             actualizarResumen();
         });
@@ -1431,7 +912,7 @@ function renderizarExtras() {
             s.value = ex[valKey];
             selWrap.appendChild(s);
             const costo = document.createElement("span");
-            costo.className = "agregado-costo"; costo.textContent = "+$0.00";
+            costo.className = "agregado-costo"; 
             const cod = document.createElement("div");
             cod.className = "agregado-codigo";
             chk.addEventListener("change", () => {
@@ -1677,7 +1158,7 @@ function pintarPreciosTarjetas() {
     const formatoUSD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
     Object.keys(NOMBRES_DISP).forEach(k => {
         document.getElementById(`precio-${k}`).textContent = (k === dispositivoActual && precio > 0)
-            ? `Base: ${formatoUSD.format(precio)}`
+            ? `${formatoUSD.format(precio)}`
             : DESDE_DISP[k];
     });
 }
@@ -1758,6 +1239,7 @@ function renderizarAccesorios() {
         eliminar.type = "button";
         eliminar.className = "btn-eliminar";
         eliminar.textContent = "✕";
+        eliminar.setAttribute("aria-label", "Quitar accesorio");
         eliminar.addEventListener("click", () => eliminarAccesorio(index));
 
         fila.append(nombre, precio, cantidad, eliminar);
@@ -1881,11 +1363,13 @@ function alternarVistaCliente() {
     const sw = document.getElementById("switch-cliente");
     sw.setAttribute("aria-checked", activa ? "true" : "false");
     document.getElementById("btn-compartir").textContent = activa ? "Enviar por WhatsApp" : "Compartir";
+    if (activa) equipo3D = null;   // siempre empieza por el equipo principal
+    actualizarDisponibilidad3D();
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 // ---------- EQUIPOS EN 3D ----------
-// La librería y cada modelo se descargan solo al tocar el botón, para no hacer lenta la calculadora.
+// La librería y cada modelo se descargan solo al entrar a la vista cliente, para no hacer lenta la calculadora.
 const LIB_3D = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js";
 let visor3D = null;
 let equipo3D = null;      // modelo que se está mostrando
@@ -1907,20 +1391,9 @@ function equiposCon3D() {
 function actualizarDisponibilidad3D() {
     const equipos = equiposCon3D();
     document.getElementById("visor-3d").classList.toggle("disponible", equipos.length > 0);
-    if (!equipos.length) { equipo3D = null; cerrarVisor3D(); return; }
-    document.getElementById("v3d-abrir").textContent = equipos.length === 1
-        ? (esFoto(equipos[0]) ? `Ver colores de ${equipos[0].nombre}` : `Ver ${equipos[0].nombre} en 3D`)
-        : (equipos.some(esFoto) ? "Ver los equipos" : "Ver los equipos en 3D");
+    if (!equipos.length) { equipo3D = null; return; }
     if (!equipos.includes(equipo3D)) equipo3D = equipos[0];
-    if (document.getElementById("v3d-panel").style.display !== "none") mostrarEquipo3D();
-}
-
-function abrirVisor3D() {
-    if (!equipo3D) return;
-    equipo3D = equiposCon3D()[0];   // siempre empieza por el equipo principal
-    document.getElementById("v3d-abrir").style.display = "none";
-    document.getElementById("v3d-panel").style.display = "block";
-    mostrarEquipo3D();
+    if (document.body.classList.contains("vista-cliente")) mostrarEquipo3D();
 }
 
 // Descarga el visor la primera vez que hace falta
@@ -1933,7 +1406,7 @@ async function cargarVisor3D() {
     try {
         await import(LIB_3D);
     } catch (e) {
-        if (equipo3D && !esFoto(equipo3D)) estado.textContent = "No se pudo cargar el visor 3D. Revisa la conexión, cierra e inténtalo de nuevo.";
+        if (equipo3D && !esFoto(equipo3D)) estado.textContent = "No se pudo cargar el visor 3D. Revisa la conexión e inténtalo de nuevo.";
         return;
     } finally {
         cargando3D = false;
@@ -1950,17 +1423,13 @@ async function cargarVisor3D() {
     if (equipo3D) mostrarEquipo3D();
 }
 
-function cerrarVisor3D() {
-    document.getElementById("v3d-panel").style.display = "none";
-    document.getElementById("v3d-abrir").style.display = "";
-}
-
 // Dibuja los botones del equipo elegido y carga su modelo si cambió
 function mostrarEquipo3D() {
     const m = equipo3D;
     const sel = elegido3D[m.id] || (elegido3D[m.id] = { color: 0, vista: 0 });
     const color = m.colores[sel.color];
-    document.getElementById("v3d-titulo").textContent = m.nombre;
+    const titulo = document.querySelector("#vista-cabeza .vc-titulo");
+    if (titulo) titulo.textContent = m.nombre;
     document.getElementById("v3d-nombre").textContent = color.nombre;
 
     const botones = (id, clase, lista, activo, alTocar, pintar) => {
@@ -2030,15 +1499,21 @@ function renderizarVistaCliente(formatoUSD, formatoCRC0) {
         return f;
     };
 
-    const marca = el("div", "vc-marca");
-    marca.append(el("b", "", "iShop"), el("span", "", fechaHoy()));
-    cont.append(marca, el("h3", "vc-titulo", "Tu cotización"));
+    const cabeza = document.getElementById("vista-cabeza");
+    cabeza.innerHTML = "";
+    cabeza.append(el("div", "vc-fecha", `Tu cotización · ${fechaHoy()}`), el("h2", "vc-titulo", ultimoDetalle[0].nombre));
 
     const c = ultimoCalculo;
     if (!c || c.precioPrincipal <= 0) {
         cont.appendChild(el("p", "vc-vacio", "Aún no hay una cotización. Vuelve a la vista del asesor y escribe el precio del dispositivo."));
         return;
     }
+
+    const q = el("div", "vc-cuota");
+    const n = el("div", "vc-n", formatoUSD.format(c.cuotaUSD));
+    n.appendChild(el("span", "", " al mes"));
+    q.append(n, el("div", "vc-c", `${formatoCRC0.format(c.cuotaCRC)} al mes, por ${c.plazo} meses`));
+    cont.appendChild(q);
 
     ultimoDetalle.filter(d => d.precio > 0).forEach(d => {
         const b = el("div", "vc-bloque");
@@ -2062,9 +1537,7 @@ function renderizarVistaCliente(formatoUSD, formatoCRC0) {
     tot.appendChild(fila("fuerte", "Total a financiar", formatoUSD.format(c.totalUSD)));
     cont.appendChild(tot);
 
-    const q = el("div", "vc-cuota");
-    q.append(el("small", "", `Cuota mensual · ${c.plazo} meses`), el("div", "vc-n", formatoUSD.format(c.cuotaUSD)), el("div", "vc-c", `${formatoCRC0.format(c.cuotaCRC)} al mes`));
-    cont.append(q, el("p", "vc-nota", "Cotización informativa, sujeta a cambios."));
+    cont.appendChild(el("p", "vc-nota", "Cotización informativa, sujeta a cambios."));
 }
 
 function textoCotizacion() {
@@ -2185,7 +1658,7 @@ function actualizarResumen() {
     const modeloId = document.getElementById("modelo-select").value;
     const nombrePrincipal = nombreEquipo(dispositivoActual, modeloId, document.getElementById("modelo-otro").value);
     const detalle = [{
-        titulo: `Dispositivo (${nombrePrincipal}):`,
+        titulo: nombrePrincipal,
         nombre: nombrePrincipal,
         modelo: buscarModelo(dispositivoActual, modeloId),
         precio: precioDispositivo,
@@ -2220,7 +1693,7 @@ function actualizarResumen() {
         if (g) { garexExtras += g.costo; codsGarex.push(g.cod); }
         if (s) { seguroExtras += s.costo; codsSeguro.push(s.cod); }
         detalle.push({
-            titulo: `Dispositivo adicional ${i + 1} (${nombreEquipo(ex.dev, ex.modelo, ex.modeloOtro)}):`,
+            titulo: nombreEquipo(ex.dev, ex.modelo, ex.modeloOtro),
             nombre: nombreEquipo(ex.dev, ex.modelo, ex.modeloOtro),
             modelo: buscarModelo(ex.dev, ex.modelo),
             precio: precioEx,
@@ -2230,10 +1703,10 @@ function actualizarResumen() {
         });
         const ui = extrasUI[i];
         if (ui) {
-            ui.garexCosto.textContent = `+${formatoUSD.format(g ? g.costo : 0)}`;
+            ui.garexCosto.textContent = g ? `+${formatoUSD.format(g.costo)}` : "";
             mostrarCodigo(ui.garexCod, g);
             if (ui.seguroCosto) {
-                ui.seguroCosto.textContent = `+${formatoUSD.format(s ? s.costo : 0)}`;
+                ui.seguroCosto.textContent = s ? `+${formatoUSD.format(s.costo)}` : "";
                 mostrarCodigo(ui.seguroCod, s);
             }
         }
@@ -2264,8 +1737,12 @@ function actualizarResumen() {
         : `-${formatoUSD.format(prima)}`;
     document.getElementById("tradein-display").textContent = `-${formatoUSD.format(tradein)}`;
     
-    document.getElementById("costo-garex-display").textContent = `+${formatoUSD.format(costoGarex)}`;
-    document.getElementById("costo-seguro-display").textContent = `+${formatoUSD.format(costoSeguro)}`;
+    // En el resumen solo aparecen las líneas que tienen un monto
+    [["subtotal-accesorios", subtotalAccesorios], ["prima-display", prima], ["tradein-display", tradein]]
+        .forEach(([id, monto]) => { document.getElementById(id).parentElement.hidden = !(monto > 0); });
+
+    document.getElementById("costo-garex-display").textContent = costoGarex > 0 ? `+${formatoUSD.format(costoGarex)}` : "";
+    document.getElementById("costo-seguro-display").textContent = costoSeguro > 0 ? `+${formatoUSD.format(costoSeguro)}` : "";
     
     document.getElementById("total-usd").textContent = formatoUSD.format(totalUSD);
     document.getElementById("total-crc").textContent = formatoCRC.format(totalCRC);
@@ -2287,11 +1764,11 @@ function actualizarResumen() {
         .filter(a => a.total > 0);
 
     // Plazo con botones: marca el activo y muestra la cuota de cada plazo
-    document.querySelectorAll(".plazo-chip").forEach(b => b.classList.toggle("activo", parseInt(b.dataset.m) === meses));
-    document.querySelectorAll("#plazo-cuotas div").forEach(dv => {
-        const m = parseInt(dv.dataset.m);
-        dv.textContent = formatoUSD.format(totalUSD / m);
-        dv.classList.toggle("activo", m === meses);
+    document.querySelectorAll(".plazo-chip").forEach(b => {
+        const m = parseInt(b.dataset.m);
+        b.classList.toggle("activo", m === meses);
+        b.setAttribute("aria-pressed", m === meses ? "true" : "false");
+        b.querySelector("span").textContent = formatoUSD.format(totalUSD / m);
     });
 
     // Barra fija con la cuota
