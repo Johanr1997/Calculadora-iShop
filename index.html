@@ -438,7 +438,7 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
 /* Características frente a frente */
 .lados + button.btn-suave { display: block; max-width: 420px; height: 52px; margin: 20px auto 0; font-size: 17px; }
 #cmp-carac { margin-top: 20px; padding: 32px; scroll-margin-top: 88px; }
-#cmp-carac[hidden] { display: none; }
+#cmp-carac[hidden], #cmp-carac:empty { display: none; }
 .carac-tabla { width: 100%; max-width: 820px; margin: 0 auto; border-collapse: collapse; table-layout: fixed; text-align: center; }
 .carac-tabla caption, #cmp-carac h3 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; text-align: center; padding-bottom: 14px; color: var(--texto); }
 .carac-tabla thead th { font-size: 15px; font-weight: 600; padding: 0 10px 14px; text-wrap: balance; }
@@ -1204,8 +1204,11 @@ function usarPrecios(datos) {
     // Los que tienen el precio de la tienda sin cambios se ponen al día; los escritos a mano se quedan igual
     const sinTocar = (id, x) => x.version && (buscarVersion(id, x.version) || {}).precio === parseFloat(x.precio);
     const extrasAlDia = extras.filter(ex => sinTocar(ex.modelo, ex)), ladosAlDia = lados.filter(l => sinTocar(l.id, l));
-    PRECIOS = { ...versionesFijas, ...datos.modelos, ...datos.audio.versiones };
-    MODELOS.Audio = datos.audio.lista.map(m => IMAGENES_AUDIO[m.id] ? { ...m, colores: IMAGENES_AUDIO[m.id] } : m);
+    const audio = conImagenes(datos.audio);
+    PRECIOS = { ...versionesFijas, ...datos.modelos, ...audio.versiones };
+    // Si un modelo que se está comparando ya no viene en la tienda, se conserva para no dejar el lado vacío
+    const enUso = MODELOS.Audio.filter(m => lados.some(l => l.id === m.id) && !audio.modelos.some(x => x.id === m.id));
+    MODELOS.Audio = [...audio.modelos, ...enUso];
     extrasAlDia.forEach(ex => { const n = buscarVersion(ex.modelo, ex.version); if (n) ex.precio = String(n.precio); });
     ladosAlDia.forEach(l => { l.precio = ""; });
     let modelo = document.getElementById("modelo-select").value;
@@ -1220,7 +1223,7 @@ function usarPrecios(datos) {
     pintarVersiones(v ? v.id : "");
     if (v && automatico) precio.value = precioDeTienda = String(v.precio);
     if (extras.length && !document.getElementById("extras-lista").contains(document.activeElement)) renderizarExtras();
-    if (comparadorListo) { lados.forEach(l => ponerVersionLado(l, l.version)); lados.forEach(mostrarLado); actualizarComparador(); }
+    if (comparadorListo) { lados.forEach(l => { llenarModelosLado(l); ponerVersionLado(l, l.version); }); lados.forEach(mostrarLado); actualizarComparador(); }
     pintarDesde();
     actualizarResumen();
 }
@@ -1260,9 +1263,32 @@ const GRUPOS_AUDIO = [
     ["Parlantes", /^Parlante (port|de fiesta)/], ["Barras de sonido", /^Parlante soundbar/],
     ["Audífonos de diadema", /^Audífono grande/], ["Audífonos pequeños y lentes", /^Audífono pequeño/], ["Micrófonos", /^Micrófono/]
 ];
-// Fotos (fotos/<foto>.webp) o 3D (modelos/<archivo>.glb) de cada modelo de audio, con el mismo formato de "colores" de MODELOS.
-// Ejemplo: "jbl-flip-7": [{ nombre: "Negro", muestra: "#222222", foto: "jbl-flip-7-negro" }]
+// Colores de cada modelo de audio y su foto (fotos/<foto>.webp). El nombre debe ser igual al color de la tienda.
+// Un color que la tienda no publica también aparece, con el mismo precio del modelo. Sin "foto" sale solo el color.
 const IMAGENES_AUDIO = {
+    "bose-soundlink-flex-ii": [
+        { nombre: "Negro", muestra: "#3a3a3c", foto: "bose-soundlink-flex-ii-negro" },
+        { nombre: "Azul Oscuro", muestra: "#12384a", foto: "bose-soundlink-flex-ii-azul-oscuro" },
+        { nombre: "Azul Claro", muestra: "#5f8db0", foto: "bose-soundlink-flex-ii-azul-claro" },
+        { nombre: "Menta", muestra: "#bfe3d0", foto: "bose-soundlink-flex-ii-menta" }],
+    "bose-soundlink-max": [
+        { nombre: "Negro", muestra: "#2b2b2c", foto: "bose-soundlink-max-negro" },
+        { nombre: "Azul Anochecer", muestra: "#5487a5", foto: "bose-soundlink-max-azul-anochecer" }],
+    "harman-kardon-luna-2": [
+        { nombre: "Negro", muestra: "#2b2b2c", foto: "harman-kardon-luna-2-negro" },
+        { nombre: "Menta", muestra: "#a3a78f" }],
+    "harman-kardon-onyx-studio-9": [{ nombre: "Negro", muestra: "#2b2b2c", foto: "harman-kardon-onyx-studio-9-negro" }],
+    "jbl-boombox-4": [{ nombre: "Negro", muestra: "#2b2b2c", foto: "jbl-boombox-4-negro" }],
+    "jbl-charge-6": [
+        { nombre: "Negro", muestra: "#2b2b2c", foto: "jbl-charge-6-negro" },
+        { nombre: "Azul", muestra: "#2f4a73", foto: "jbl-charge-6-azul" },
+        { nombre: "Rojo", muestra: "#c4242b", foto: "jbl-charge-6-rojo" },
+        { nombre: "Blanco", muestra: "#ececec", foto: "jbl-charge-6-blanco" },
+        { nombre: "Negro/Naranja", muestra: "#4a3a34" }],
+    "jbl-clip-5": [
+        { nombre: "Negro", muestra: "#2b2b2c", foto: "jbl-clip-5-negro" },
+        { nombre: "Azul", muestra: "#2c4a63", foto: "jbl-clip-5-azul" },
+        { nombre: "Blanco", muestra: "#ececec", foto: "jbl-clip-5-blanco" }]
 };
 MODELOS.Audio = [];
 
@@ -1297,6 +1323,40 @@ function ordenarAudio(productos) {
     const orden = g => GRUPOS_AUDIO.findIndex(x => x[0] === g);
     lista.sort((a, b) => orden(a.grupo) - orden(b.grupo) || a.nombre.localeCompare(b.nombre, "es", { numeric: true }));
     return { lista, versiones };
+}
+
+// Junta la lista de la tienda con las fotos: un color por cada versión, en el mismo orden
+function conImagenes({ lista, versiones }) {
+    const todas = { ...versiones };
+    const modelos = lista.map(m => {
+        const fotos = IMAGENES_AUDIO[m.id];
+        if (!fotos) return m;
+        const igual = (a, b) => sinTildes(a) === sinTildes(b), deTienda = versiones[m.id];
+        const precio = Math.max(...deTienda.map(v => v.antes || v.precio));
+        const primero = fotos.map(f => deTienda.find(v => igual(v.id, f.nombre))
+            || { id: f.nombre, texto: f.nombre, oferta: false, precio, antes: 0, hay: false, colores: [] });
+        todas[m.id] = [...primero, ...deTienda.filter(v => !primero.includes(v))];
+        return { ...m, colores: todas[m.id].map(v => fotos.find(f => igual(f.nombre, v.id)) || { nombre: v.texto, muestra: "#c8c8cc" }) };
+    });
+    return { modelos, versiones: todas };
+}
+
+// En audio el color es la versión: elegir uno cambia el otro. Un precio escrito a mano se queda igual.
+const colorDeVersion = (m, version) => m.grupo && m.colores ? versionesDe(m.id).findIndex(v => v.id === version) : -1;
+function elegirColorAudio(m, i) {
+    const v = versionesDe(m.id)[i], d = ultimoDetalle.find(x => x.modelo === m && x.precio > 0);
+    if (!v || !d) return;
+    if (d.extra) {
+        const sinTocar = (buscarVersion(m.id, d.extra.version) || {}).precio === parseFloat(d.extra.precio);
+        d.extra.version = v.id;
+        if (sinTocar) d.extra.precio = String(v.precio);
+        renderizarExtras();
+    } else {
+        const precio = document.getElementById("precio-dispositivo"), sinTocar = precio.value === precioDeTienda;
+        pintarVersiones(v.id);
+        if (sinTocar) precio.value = precioDeTienda = String(v.precio);
+    }
+    actualizarResumen();
 }
 
 function buscarAudio() {
@@ -2053,7 +2113,7 @@ function actualizarDisponibilidad3D() {
     const equipos = equiposCon3D();
     document.getElementById("visor-3d").classList.toggle("disponible", equipos.length > 0);
     if (!equipos.length) { equipo3D = null; return; }
-    if (!equipos.includes(equipo3D)) equipo3D = equipos[0];
+    if (!equipos.includes(equipo3D)) equipo3D = equipos.find(m => equipo3D && m.id === equipo3D.id) || equipos[0];
     if (vistaActual === "cliente") mostrarEquipo3D();
 }
 
@@ -2120,11 +2180,18 @@ async function cargarVisor3D() {
 }
 
 // Dibuja los botones del equipo elegido y carga su modelo si cambió
+const SIN_FOTO = "Todavía no hay foto de este color.";
+function ponerFoto(foto, m, color) {
+    foto.style.visibility = color.foto ? "" : "hidden";
+    foto.alt = `${m.nombre} color ${color.nombre}`;
+    if (color.foto) foto.src = `fotos/${color.foto}.webp`;
+}
 function mostrarEquipo3D() {
     const m = equipo3D;
     const sel = elegido3D[m.id] || (elegido3D[m.id] = { color: 0, vista: 0 });
-    const color = m.colores[sel.color];
     const detalle = ultimoDetalle.find(d => d.modelo === m && d.precio > 0);
+    if (m.grupo && detalle) sel.color = Math.max(0, colorDeVersion(m, detalle.idVersion) >= 0 ? colorDeVersion(m, detalle.idVersion) : sel.color);
+    const color = m.colores[sel.color] || m.colores[0];
     if (detalle) pintarEquipoCliente(detalle);
     document.getElementById("v3d-nombre").textContent = color.nombre;
 
@@ -2134,15 +2201,14 @@ function mostrarEquipo3D() {
     const $ = id => document.getElementById(id);
     pintarBotones($("v3d-equipos"), "v3d-opcion", equipos.length > 1 ? equipos : [], equipos.indexOf(m), x => { equipo3D = x; mostrarEquipo3D(); }, botonTexto);
     pintarBotones($("v3d-vistas"), "v3d-opcion", m.vistas || [], sel.vista, (x, i) => { sel.vista = i; mostrarEquipo3D(); }, botonTexto);
-    pintarBotones($("v3d-colores"), "v3d-color", m.colores, sel.color, (x, i) => { sel.color = i; mostrarEquipo3D(); }, botonColor);
+    pintarBotones($("v3d-colores"), "v3d-color", m.colores, sel.color, (x, i) => { sel.color = i; if (m.grupo) elegirColorAudio(m, i); mostrarEquipo3D(); }, botonColor);
 
     const foto = document.getElementById("v3d-foto");
     foto.style.display = esFoto(m) ? "" : "none";
     if (visor3D) visor3D.style.display = esFoto(m) ? "none" : "";
     if (esFoto(m)) {
-        document.getElementById("v3d-estado").textContent = "";
-        foto.alt = `${m.nombre} color ${color.nombre}`;
-        foto.src = `fotos/${color.foto}.webp`;
+        document.getElementById("v3d-estado").textContent = color.foto ? "" : SIN_FOTO;
+        ponerFoto(foto, m, color);
         return;
     }
     if (!visor3D) { cargarVisor3D(); return; }
@@ -2178,9 +2244,10 @@ function abrirComparador() {
     actualizarComparador();
 }
 
-function prepararLado(l) {
-    const caja = cajaLado(l);
-    const sel = caja.querySelector(".lado-modelo");
+// Lista de equipos con imagen. Se rehace cuando la tienda responde, porque el audio llega con los precios
+function llenarModelosLado(l) {
+    const sel = cajaLado(l).querySelector(".lado-modelo");
+    sel.innerHTML = "";
     Object.keys(NOMBRES_DISP).forEach(dev => {
         const conImagen = (MODELOS[dev] || []).filter(m => m.colores);
         if (!conImagen.length) return;
@@ -2190,6 +2257,12 @@ function prepararLado(l) {
         sel.appendChild(g);
     });
     sel.value = `${l.dev}|${l.id}`;
+}
+
+function prepararLado(l) {
+    const caja = cajaLado(l);
+    const sel = caja.querySelector(".lado-modelo");
+    llenarModelosLado(l);
     sel.addEventListener("change", () => {
         [l.dev, l.id] = sel.value.split("|");
         l.color = 0; l.vista = 0; l.precio = "";
@@ -2257,10 +2330,21 @@ async function mostrarLado(l) {
     const caja = cajaLado(l), q = s => caja.querySelector(s);
     const m = equipoLado(l);
     l.color = Math.min(l.color, m.colores.length - 1);
+    if (colorDeVersion(m, l.version) >= 0) l.color = colorDeVersion(m, l.version);
     const color = m.colores[l.color];
     q("h2").textContent = buscarModelo(l.dev, l.id).nombre;
     q(".v3d-nombre").textContent = color.nombre;
-    pintarBotones(q(".v3d-colores"), "v3d-color", m.colores, l.color, (x, i) => { l.color = i; mostrarLado(l); }, botonColor);
+    pintarBotones(q(".v3d-colores"), "v3d-color", m.colores, l.color, (x, i) => {
+        l.color = i;
+        const v = m.grupo && versionesDe(m.id)[i];
+        if (v) {
+            if ((buscarVersion(l.id, l.version) || {}).precio === parseFloat(l.precio)) l.precio = "";
+            ponerVersionLado(l, v.id);
+            if (l.version !== v.id) l.version = q(".lado-version").value = v.id;
+            actualizarComparador();
+        }
+        mostrarLado(l);
+    }, botonColor);
     if (m.medidas) pintarBotones(q(".lado-vistas"), "v3d-opcion", m.medidas, l.medida, (x, i) => { l.medida = i; if (l.version) { l.precio = ""; ponerVersionLado(l); } mostrarLado(l); actualizarComparador(); }, botonTexto);
     else pintarBotones(q(".lado-vistas"), "v3d-opcion", m.vistas || [], l.vista, (x, i) => { l.vista = i; mostrarLado(l); }, botonTexto);
     ajustarTamanos();
@@ -2271,9 +2355,8 @@ async function mostrarLado(l) {
     foto.hidden = !esFoto(m);
     if (l.visor) l.visor.style.display = esFoto(m) ? "none" : "";
     if (esFoto(m)) {
-        estado.textContent = "";
-        foto.alt = `${m.nombre} color ${color.nombre}`;
-        foto.src = `fotos/${color.foto}.webp`;
+        estado.textContent = color.foto ? "" : SIN_FOTO;
+        ponerFoto(foto, m, color);
         return;
     }
     if (!l.visor) {
@@ -2395,6 +2478,10 @@ function alternarCaracteristicas() {
 function pintarCaracteristicas() {
     const caja = document.getElementById("cmp-carac");
     caja.innerHTML = "";
+    // Audio no tiene ficha de características: cada marca publica datos distintos
+    const sinFicha = lados.some(l => l.dev === "Audio");
+    document.getElementById("btn-carac").style.display = sinFicha ? "none" : "";
+    if (sinFicha) return;
     const el = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto) e.textContent = texto; return e; };
     const [a, b] = lados.map(caracteristicasDe);
     const valor = (c, k, l) => Array.isArray(c[k]) ? c[k][l.medida] : c[k];
@@ -2655,6 +2742,7 @@ function actualizarResumen() {
     const detalle = [{
         titulo: conVersion(nombrePrincipal, versionPrincipal),
         version: versionPrincipal,
+        idVersion: document.getElementById("version-select").value,
         normal: precioNormal(buscarVersion(modeloId, document.getElementById("version-select").value), precioDispositivo),
         nombre: nombrePrincipal,
         modelo: modeloConCorrea(dispositivoActual, modeloId, versionPrincipal),
@@ -2693,6 +2781,8 @@ function actualizarResumen() {
             titulo: conVersion(nombreEquipo(ex.dev, ex.modelo, ex.modeloOtro), (buscarVersion(ex.modelo, ex.version) || {}).texto),
             nombre: nombreEquipo(ex.dev, ex.modelo, ex.modeloOtro),
             modelo: modeloConCorrea(ex.dev, ex.modelo, ex.version),
+            idVersion: ex.version,
+            extra: ex,
             version: (buscarVersion(ex.modelo, ex.version) || {}).texto || "",
             normal: precioNormal(buscarVersion(ex.modelo, ex.version), precioEx),
             precio: precioEx,
