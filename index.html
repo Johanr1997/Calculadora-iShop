@@ -90,7 +90,10 @@ select {
 select:focus, input[type="number"]:focus, input[type="text"]:focus { border-color: var(--azul); box-shadow: 0 0 0 3px rgba(0,113,227,0.18); }
 input.sin-flechas::-webkit-outer-spin-button, input.sin-flechas::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input.sin-flechas { -moz-appearance: textfield; appearance: textfield; }
-.modelo-otro { margin-top: 12px; }
+.modelo-otro, .version-select { margin-top: 12px; }
+.precio-nota { font-size: 14px; line-height: 1.4; color: var(--gris); margin-top: 8px; }
+.precio-nota:empty { display: none; }
+.vc-version { font-size: 17px; color: var(--gris); margin-top: 4px; }
 
 /* BOTONES: azul relleno solo para la acción principal */
 button { background: none; border: none; color: inherit; font-size: 15px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -412,6 +415,8 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
 .lado h2 { font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; margin-top: 20px; text-wrap: balance; }
 .lado .v3d-colores { flex-wrap: wrap; padding-top: 12px; min-height: 48px; }
 .lado .lado-abajo { margin-top: auto; padding-top: 20px; }
+.lado .lado-version { max-width: 340px; margin: 0 auto 12px; display: block; }
+.lado .lado-version[hidden] { display: none; }
 .lado .lado-precio { max-width: 240px; margin: 0 auto; text-align: center; display: block; }
 .lado-cuota { font-size: 38px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-top: 18px; font-variant-numeric: tabular-nums; }
 .lado-cuota span { font-size: 17px; font-weight: 600; letter-spacing: 0; }
@@ -505,22 +510,22 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
                 <button type="button" class="dispositivo-card activo" onclick="cambiarDispositivo(event, 'iPhone')">
                     <img src="miniaturas/iphone.webp" alt="">
                     <span class="dispositivo-nombre">iPhone</span>
-                    <span class="dispositivo-precio" id="precio-iPhone">Desde $589</span>
+                    <span class="dispositivo-precio" id="precio-iPhone"></span>
                 </button>
                 <button type="button" class="dispositivo-card" onclick="cambiarDispositivo(event, 'MacBook')">
                     <img src="miniaturas/mac.webp" alt="">
                     <span class="dispositivo-nombre">Mac</span>
-                    <span class="dispositivo-precio" id="precio-MacBook">Desde $779</span>
+                    <span class="dispositivo-precio" id="precio-MacBook"></span>
                 </button>
                 <button type="button" class="dispositivo-card" onclick="cambiarDispositivo(event, 'iPad')">
                     <img src="miniaturas/ipad.webp" alt="">
                     <span class="dispositivo-nombre">iPad</span>
-                    <span class="dispositivo-precio" id="precio-iPad">Desde $479</span>
+                    <span class="dispositivo-precio" id="precio-iPad"></span>
                 </button>
                 <button type="button" class="dispositivo-card" onclick="cambiarDispositivo(event, 'Watch')">
                     <img src="miniaturas/watch.webp" alt="">
                     <span class="dispositivo-nombre">Apple Watch</span>
-                    <span class="dispositivo-precio" id="precio-Watch">Desde $359</span>
+                    <span class="dispositivo-precio" id="precio-Watch"></span>
                 </button>
                 <button type="button" class="dispositivo-card" onclick="cambiarDispositivo(event, 'AirPods')">
                     <img src="miniaturas/airpods.webp" alt="">
@@ -538,6 +543,7 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
         <section class="seccion" id="grupo-modelo">
             <h2>Modelo. <span>Elige el ideal.</span></h2>
             <select id="modelo-select" aria-label="Modelo" onchange="elegirModelo()"></select>
+            <select id="version-select" class="version-select" aria-label="Versión" onchange="elegirVersion()" style="display: none;"></select>
             <input type="text" id="modelo-otro" class="modelo-otro" aria-label="Otro modelo" placeholder="Escribe el modelo" style="display: none;" oninput="actualizarResumen()">
         </section>
 
@@ -545,6 +551,8 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
             <h2>Precio. <span>En dólares.</span></h2>
             <div class="campo">
                 <input type="number" id="precio-dispositivo" class="sin-flechas" aria-label="Precio del dispositivo en dólares" inputmode="decimal" placeholder="$0.00" step="0.01" min="0" oninput="actualizarPrecioDispositivo()">
+                <p class="precio-nota" id="precio-nota" aria-live="polite"></p>
+                <p class="precio-nota" id="precios-estado"></p>
             </div>
             <div class="campo" id="grupo-descuento" style="display: none;">
                 <label class="campo-titulo" for="descuento-valor">Descuento (opcional)</label>
@@ -679,6 +687,7 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
             <div class="v3d-colores"></div>
             <div class="v3d-nombre"></div>
             <div class="lado-abajo">
+                <select class="lado-version" aria-label="Versión del primer dispositivo" hidden></select>
                 <input type="number" class="sin-flechas lado-precio" inputmode="decimal" min="0" step="0.01" placeholder="$ Precio" aria-label="Precio del primer dispositivo">
                 <div class="lado-cuota"></div>
                 <div class="lado-crc"></div>
@@ -693,6 +702,7 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
             <div class="v3d-colores"></div>
             <div class="v3d-nombre"></div>
             <div class="lado-abajo">
+                <select class="lado-version" aria-label="Versión del segundo dispositivo" hidden></select>
                 <input type="number" class="sin-flechas lado-precio" inputmode="decimal" min="0" step="0.01" placeholder="$ Precio" aria-label="Precio del segundo dispositivo">
                 <div class="lado-cuota"></div>
                 <div class="lado-crc"></div>
@@ -821,9 +831,10 @@ function elegirMonedaPrima(m) {
 
 // OTROS DISPOSITIVOS: cada uno con su precio, Garex y seguro (según su propio monto)
 const NOMBRES_DISP = { iPhone: "iPhone", MacBook: "Mac", iPad: "iPad", Watch: "Apple Watch", AirPods: "AirPods", Audio: "Audio" };
-const DESDE_DISP = { iPhone: "Desde $589", MacBook: "Desde $779", iPad: "Desde $479", Watch: "Desde $359", AirPods: "", Audio: "" };
+// El "Desde" de cada tarjeta se llena solo con los precios de la tienda
+const DESDE_DISP = { iPhone: "", MacBook: "", iPad: "", Watch: "", AirPods: "", Audio: "" };
 
-// MODELOS FIJOS. El precio siempre se escribe a mano.
+// MODELOS FIJOS. El precio viene de la tienda (ver PRECIOS DE LA TIENDA) y se puede cambiar a mano.
 // Para agregar uno, copia una línea: "nombre" es lo que ve el cliente. Sin "colores", se cotiza sin 3D.
 // Cada color usa el archivo modelos/<archivo>.glb o, si no hay 3D, una foto: fotos/<foto>.webp. "vistas" es opcional (ej. plegable cerrado y abierto).
 const COLORES_IPAD_AIR = [
@@ -963,6 +974,225 @@ const MODELOS = {
     ]
 };
 
+// ---------- PRECIOS DE LA TIENDA ----------
+// Se leen del catálogo público de la tienda en línea cada vez que se abre la página.
+// La última lectura queda guardada en el teléfono, por si no hay internet.
+const TIENDA = "https://cr.tiendasishop.com";
+const GUARDADO_PRECIOS = "preciosTienda1";
+const PRECIO_FALSO = 20000;   // la tienda pone $99,999 a lo que aún no tiene precio
+// Cómo llama la tienda a cada modelo (su "tipo de producto") y cuál es aquí. Si cambia un nombre allá, se corrige aquí.
+const TIPOS_TIENDA = {
+    "iPhone 18 Pro Max": "iphone-18-pro-max", "iPhone 18 Pro": "iphone-18-pro", "iPhone Duo": "iphone-duo", "iPhone Air": "iphone-air",
+    "iPhone 17 Pro Max": "iphone-17-pro-max", "iPhone 17 Pro": "iphone-17-pro", "iPhone 17": "iphone-17", "iPhone 17e": "iphone-17e",
+    "iPad 11 (A16)": "ipad-11", "iPad Air 11": "ipad-air-11", "iPad Air 13": "ipad-air-13",
+    "iPad Pro 11": "ipad-pro-11", "iPad Pro 13": "ipad-pro-13", "iPad mini A20 Pro": "ipad-mini",
+    "MacBook Neo": "macbook-neo", "MacBook Air 13": "macbook-air-13", "MacBook Air 15": "macbook-air-15",
+    "MacBook Pro 14": "macbook-pro-14", "MacBook Pro 16": "macbook-pro-16",
+    "MacBook Pro pantalla PROLED XDR 14": "macbook-pro-proled-14", "MacBook Pro pantalla PROLED XDR 16": "macbook-pro-proled-16",
+    "iMac": "imac-24", "iMac 24": "imac-24", "Mac mini": "mac-mini", "Mac Studio": "mac-studio",
+    "Watch Series 12": "watch-series-12", "Watch SE 3": "watch-se-3", "Watch Ultra 4": "watch-ultra-4",
+    "AirPods 5": "airpods-5", "AirPods Pro 3": "airpods-pro-3", "AirPods Max 2": "airpods-max-2"
+};
+// El catálogo no dice la memoria de las Mac: se reconoce por el número de parte. Si sale una nueva, se muestra sin memoria.
+const MEMORIA_MAC = {
+    8: "MHFA4 MHFC4 MHFD4 MHFE4 MHFF4 MHFG4 MHFH4 MHFJ4",
+    16: "MDE04 MDE14 MDE44 MDE54 MDH74 MDH84 MDHA4 MDHC4 MDHE4 MDHF4 MDHH4 MDHJ4 MDV94 MDVA4 MDVD4 MDVE4 MDVH4 MDVK4 MDVQ4 MDVT4 MHQK4 MHQL4 MHWT4 MHWW4 MU9E3 MWUC3 MWUF3 MWUU3 MWUV3",
+    24: "MDE34 MDE64 MDH94 MDHD4 MDHG4 MDHK4 MDVN4 MGDN4 MGDP4 MGDR4 MGDT4 MGEA4 MHQM4 MHQN4 MHWU4 MHWX4 MJ2G4 MJ2K4 MJ2W4 MJ304 MJLV4 MJLW4",
+    32: "MHWV4 MHWY4 MJ3D4 MJ3E4",
+    36: "MJ2J4 MJ2M4 MJ2X4 MJ314",
+    48: "MGE64 MGEC4 MJ2Y4 MJ334 MMF54 MMF64 MMF94 MMFA4"
+};
+let PRECIOS = {};        // { "iphone-18-pro": [{ id, texto, oferta, precio, antes, hay, colores }] }
+let precioDeTienda = ""; // lo último que se llenó solo en el precio, para saber si se cambió a mano
+
+const enDolares = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const primeraMayuscula = s => s ? s[0].toUpperCase() + s.slice(1) : "";
+
+function memoriaDe(titulo, sku) {
+    const enTitulo = titulo.match(/(\d+) ?GB ?,/);
+    if (enTitulo) return `${enTitulo[1]} GB`;
+    const parte = (sku || "").split("/")[0].replace(/(LL|LZ|E|CL)$/, "");
+    const gb = Object.keys(MEMORIA_MAC).find(g => MEMORIA_MAC[g].split(" ").includes(parte));
+    return gb ? `${gb} GB` : "";
+}
+
+// De un título de la tienda saca la versión ("256 GB", "46 mm"...) y el color
+function leerTitulo(id, titulo, sku) {
+    const partes = titulo.split(" - ").slice(1).filter(x => !/^Teclado/i.test(x));
+    const cap = (titulo.match(/(\d+) (GB|TB)(?= SSD| |$)/) || [""])[0];
+    const color = c => primeraMayuscula((c || "").replace(/\(.*\)/, "").trim().replace(/^color /i, "").replace(/^negra$/i, "negro"));
+    if (id.startsWith("iphone")) return { texto: cap, color: color(titulo.split(cap)[1]) };
+    if (id.startsWith("ipad")) return {
+        texto: cap + (/Cellular/.test(titulo) ? " + Cellular" : "") + (/nanotexturizado/.test(titulo) ? ", vidrio nanotexturizado" : ""),
+        color: color(partes[0])
+    };
+    if (id.startsWith("watch")) return {
+        texto: (titulo.match(/\d+ mm/) || [""])[0] + (/Cellular/.test(titulo) ? " + Cellular" : "") + (/milan/i.test(titulo) ? ", correa milanesa" : ""),
+        color: color((titulo.match(/(?:aluminio|titanio) (.+?) de \d+ mm/) || [])[1])
+    };
+    if (id.startsWith("airpods")) return { texto: /inalámbrica/.test(titulo) ? "Con estuche de carga inalámbrica" : "Estándar", color: color(partes[0]) };
+    // Mac: chip, memoria y disco. "gpu" solo se muestra si hace falta para distinguir dos versiones
+    const disco = (titulo.match(/(\d+ (?:GB|TB)) SSD/) || [])[1] || "";
+    const memoria = memoriaDe(titulo, sku);
+    return {
+        texto: [(titulo.match(/Chip (.+?) de Apple/) || [])[1], memoria && `${memoria} RAM`, disco].filter(Boolean).join(", ")
+            + (/nanotexturizado/.test(titulo) ? ", vidrio nanotexturizado" : ""),
+        gpu: (titulo.match(/GPU de (\d+)/) || [])[1],
+        color: color(partes[0])
+    };
+}
+
+// Junta los productos de la tienda en versiones: mismo modelo, misma versión y mismo precio
+function ordenarCatalogo(productos) {
+    const res = {};
+    productos.forEach(p => {
+        const tipo = p.product_type || "";
+        const id = TIPOS_TIENDA[tipo] || TIPOS_TIENDA[tipo.split(" - ")[0]];
+        if (p.vendor !== "Apple" || !id) return;
+        (p.variants || []).forEach(v => {
+            const precio = parseFloat(v.price), antes = parseFloat(v.compare_at_price) || 0;
+            if (!(precio > 0) || precio >= PRECIO_FALSO) return;
+            const { texto, color, gpu } = leerTitulo(id, p.title, v.sku);
+            if (!texto) return;
+            const lista = res[id] = res[id] || [];
+            let ver = lista.find(x => x.texto === texto && x.precio === precio && x.gpu === gpu);
+            if (!ver) lista.push(ver = { texto, gpu, precio, antes: 0, hay: false, colores: [] });
+            if (antes > precio) ver.antes = Math.max(ver.antes, antes);
+            if (v.available) {
+                ver.hay = true;
+                if (color && !ver.colores.includes(color)) ver.colores.push(color);
+            }
+        });
+    });
+    Object.keys(res).forEach(id => {
+        // Una oferta agotada no se muestra si esa misma versión todavía se vende a precio normal
+        let lista = res[id].filter(v => v.hay || !v.antes || !res[id].some(o => o !== v && o.hay && o.texto === v.texto && o.gpu === v.gpu));
+        lista.forEach(v => {
+            v.nombre = v.texto + (v.gpu && lista.some(o => o.texto === v.texto && o.gpu !== v.gpu) ? `, GPU de ${v.gpu} núcleos` : "");
+            v.oferta = v.antes > 0;
+        });
+        lista = lista.map(({ nombre, oferta, precio, antes, hay, colores }) => ({ texto: nombre, oferta, precio, antes, hay, colores }));
+        lista.sort((a, b) => a.precio - b.precio);
+        const usados = {};
+        lista.forEach(v => {
+            const base = v.texto + (v.oferta ? "|oferta" : "");
+            usados[base] = (usados[base] || 0) + 1;
+            v.id = usados[base] > 1 ? `${base}|${usados[base]}` : base;
+        });
+        res[id] = lista;
+    });
+    return res;
+}
+
+const versionesDe = id => PRECIOS[id] || [];
+const buscarVersion = (id, ver) => versionesDe(id).find(v => v.id === ver) || null;
+// La que se elige sola: la más barata que haya en la tienda, sin contar ofertas de unos pocos colores
+const versionInicial = lista => lista.find(v => v.hay && !v.oferta) || lista.find(v => v.hay) || lista[0] || null;
+const textoVersion = v => `${v.texto}${v.oferta ? ", en oferta" : ""} · ${enDolares(v.precio)}`;
+
+function pintarSelectVersion(sel, lista, elegida) {
+    sel.innerHTML = "";
+    lista.forEach(v => sel.appendChild(new Option(textoVersion(v), v.id)));
+    sel.appendChild(new Option("Otra versión (precio a mano)", ""));
+    sel.value = elegida || "";
+}
+
+function notaDeVersion(v, precio) {
+    if (!v) return "";
+    if (precio && parseFloat(precio) !== v.precio) return `Precio escrito a mano. En la tienda está a ${enDolares(v.precio)}.`;
+    const antes = v.antes ? `Antes ${enDolares(v.antes)}. ` : "";
+    if (!v.hay) return antes + "Agotado en la tienda en línea.";
+    return antes + (v.colores.length ? `En la tienda en línea hay: ${v.colores.join(", ")}.` : "Disponible en la tienda en línea.");
+}
+
+function pintarNotaPrecio() {
+    document.getElementById("precio-nota").textContent = notaDeVersion(
+        buscarVersion(document.getElementById("modelo-select").value, document.getElementById("version-select").value),
+        document.getElementById("precio-dispositivo").value);
+}
+
+// Muestra las versiones del modelo elegido en la cotización
+function pintarVersiones(elegida) {
+    const sel = document.getElementById("version-select");
+    const lista = versionesDe(document.getElementById("modelo-select").value);
+    pintarSelectVersion(sel, lista, elegida);
+    sel.style.display = lista.length ? "" : "none";
+}
+
+function elegirVersion() {
+    const v = buscarVersion(document.getElementById("modelo-select").value, document.getElementById("version-select").value);
+    const precio = document.getElementById("precio-dispositivo");
+    precioDeTienda = v ? String(v.precio) : "";
+    precio.value = precioDeTienda;
+    if (!v) precio.focus();
+    actualizarPrecioDispositivo();
+}
+
+function pintarDesde() {
+    Object.keys(MODELOS).forEach(dev => {
+        const precios = MODELOS[dev].flatMap(m => versionesDe(m.id)).filter(v => v.hay || !v.oferta).map(v => v.precio);
+        DESDE_DISP[dev] = precios.length ? `Desde ${enDolares(Math.min(...precios))}` : "";
+    });
+    pintarPreciosTarjetas();
+}
+
+function pintarEstadoPrecios(fecha, fallo) {
+    const cuando = fecha ? new Date(fecha).toLocaleString("es-CR", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }) : "";
+    document.getElementById("precios-estado").textContent = !fecha
+        ? (fallo ? "No se pudieron leer los precios de la tienda. Escríbelo a mano." : "Buscando los precios de la tienda…")
+        : `Precios de cr.tiendasishop.com, ${cuando.replace(/\.$/, "")}.${fallo ? " No se pudieron actualizar." : ""}`;
+}
+
+// Usa los precios recién leídos sin pisar lo que se haya escrito a mano
+function usarPrecios(datos) {
+    // Los que tienen el precio de la tienda sin cambios se ponen al día; los escritos a mano se quedan igual
+    const sinTocar = (id, x) => x.version && (buscarVersion(id, x.version) || {}).precio === parseFloat(x.precio);
+    const extrasAlDia = extras.filter(ex => sinTocar(ex.modelo, ex)), ladosAlDia = lados.filter(l => sinTocar(l.id, l));
+    PRECIOS = datos.modelos;
+    extrasAlDia.forEach(ex => { const n = buscarVersion(ex.modelo, ex.version); if (n) ex.precio = String(n.precio); });
+    ladosAlDia.forEach(l => { l.precio = ""; });
+    const modelo = document.getElementById("modelo-select").value;
+    const version = document.getElementById("version-select").value;
+    const precio = document.getElementById("precio-dispositivo");
+    const automatico = precio.value === precioDeTienda;   // también cuando los dos están vacíos
+    const v = buscarVersion(modelo, version) || (automatico && !version ? versionInicial(versionesDe(modelo)) : null);
+    pintarVersiones(v ? v.id : "");
+    if (v && automatico) precio.value = precioDeTienda = String(v.precio);
+    if (extras.length && !document.getElementById("extras-lista").contains(document.activeElement)) renderizarExtras();
+    if (comparadorListo) { lados.forEach(l => ponerVersionLado(l, l.version)); actualizarComparador(); }
+    pintarDesde();
+    actualizarResumen();
+}
+
+async function leerTienda() {
+    const productos = [];
+    for (let pagina = 1; pagina <= 12; pagina++) {
+        const r = await fetch(`${TIENDA}/products.json?limit=250&page=${pagina}`, { credentials: "omit" });
+        if (!r.ok) throw new Error("La tienda respondió " + r.status);
+        const lista = (await r.json()).products;
+        productos.push(...lista);
+        if (lista.length < 250) break;
+    }
+    const modelos = ordenarCatalogo(productos);
+    if (Object.keys(modelos).length < 8) throw new Error("El catálogo cambió de forma");
+    return { fecha: Date.now(), modelos };
+}
+
+async function cargarPrecios() {
+    let guardado = null;
+    try { guardado = JSON.parse(localStorage.getItem(GUARDADO_PRECIOS)); } catch (e) { }
+    if (guardado && guardado.modelos) usarPrecios(guardado); else guardado = null;
+    pintarEstadoPrecios(guardado && guardado.fecha);
+    try {
+        const nuevo = await leerTienda();
+        try { localStorage.setItem(GUARDADO_PRECIOS, JSON.stringify(nuevo)); } catch (e) { }
+        usarPrecios(nuevo);
+        pintarEstadoPrecios(nuevo.fecha);
+    } catch (e) {
+        pintarEstadoPrecios(guardado && guardado.fecha, true);
+    }
+}
+
 function buscarModelo(dev, id) {
     return (MODELOS[dev] || []).find(m => m.id === id) || null;
 }
@@ -979,21 +1209,29 @@ function opcionesModeloDe(dev) {
     return [...(MODELOS[dev] || []).map(m => ({ value: m.id, texto: m.nombre })), { value: "otro", texto: "Otro modelo" }];
 }
 
-function renderizarModelo(id = "", otro = "") {
+function renderizarModelo(id = "", otro = "", version = "") {
     const sel = document.getElementById("modelo-select");
     llenarSelect(sel, "Selecciona el modelo", opcionesModeloDe(dispositivoActual));
     sel.value = id;
     document.getElementById("modelo-otro").value = otro;
     document.getElementById("modelo-otro").style.display = id === "otro" ? "" : "none";
     document.getElementById("grupo-modelo").style.display = MODELOS[dispositivoActual] ? "" : "none";
+    pintarVersiones(version);
 }
 
 function elegirModelo() {
     const esOtro = document.getElementById("modelo-select").value === "otro";
     const otro = document.getElementById("modelo-otro");
     otro.style.display = esOtro ? "" : "none";
+    const teniaVersion = document.getElementById("version-select").value;
+    const v = versionInicial(versionesDe(document.getElementById("modelo-select").value));
+    pintarVersiones(v ? v.id : "");
+    // El precio de un modelo no sirve para otro: se pone el de la tienda o se quita el que se había puesto solo
+    const precio = document.getElementById("precio-dispositivo");
+    if (v || teniaVersion || precio.value === precioDeTienda) precio.value = v ? v.precio : "";
+    precioDeTienda = v ? String(v.precio) : "";
     if (esOtro) otro.focus();
-    actualizarResumen();
+    actualizarPrecioDispositivo();
 }
 
 // "Apple Watch, iPad ×2" para el texto entre paréntesis del Resumen
@@ -1006,7 +1244,7 @@ let extras = [];
 let extrasUI = [];
 
 function agregarExtra() {
-    extras.push({ dev: "Watch", modelo: "", modeloOtro: "", precio: "", descTipo: "monto", descValor: "", garexOn: false, garexVal: "", seguroOn: false, seguroVal: "" });
+    extras.push({ dev: "Watch", modelo: "", modeloOtro: "", version: "", precio: "", descTipo: "monto", descValor: "", garexOn: false, garexVal: "", seguroOn: false, seguroVal: "" });
     renderizarExtras();
     actualizarResumen();
     const precios = document.querySelectorAll("#extras-lista .extra-precio");
@@ -1060,7 +1298,8 @@ function renderizarExtras() {
             c.addEventListener("click", () => {
                 if (ex.dev === k) return;
                 ex.dev = k;
-                ex.modelo = ""; ex.modeloOtro = "";
+                if (ex.version) ex.precio = "";
+                ex.modelo = ""; ex.modeloOtro = ""; ex.version = "";
                 ex.garexOn = false; ex.garexVal = ""; ex.seguroOn = false; ex.seguroVal = "";
                 renderizarExtras();
                 actualizarResumen();
@@ -1080,14 +1319,33 @@ function renderizarExtras() {
         modeloOtro.type = "text"; modeloOtro.className = "modelo-otro"; modeloOtro.placeholder = "Escribe el modelo";
         modeloOtro.value = ex.modeloOtro || "";
         modeloOtro.style.display = ex.modelo === "otro" ? "" : "none";
+        const versionSel = document.createElement("select");
+        versionSel.className = "version-select";
+        versionSel.setAttribute("aria-label", "Versión");
+        const pintarVersionExtra = () => {
+            const lista = versionesDe(ex.modelo);
+            pintarSelectVersion(versionSel, lista, ex.version);
+            versionSel.style.display = lista.length ? "" : "none";
+        };
+        pintarVersionExtra();
+        const ponerPrecioExtra = valor => { precio.value = valor; precio.dispatchEvent(new Event("input")); };
+        versionSel.addEventListener("change", () => {
+            ex.version = versionSel.value;
+            const v = buscarVersion(ex.modelo, ex.version);
+            ponerPrecioExtra(v ? v.precio : "");
+        });
         modeloSel.addEventListener("change", () => {
             ex.modelo = modeloSel.value;
+            const teniaVersion = ex.version, v = versionInicial(versionesDe(ex.modelo));
+            ex.version = v ? v.id : "";
+            pintarVersionExtra();
+            if (v || teniaVersion) ponerPrecioExtra(v ? v.precio : "");
             modeloOtro.style.display = ex.modelo === "otro" ? "" : "none";
             if (ex.modelo === "otro") modeloOtro.focus();
             actualizarResumen();
         });
         modeloOtro.addEventListener("input", () => { ex.modeloOtro = modeloOtro.value; actualizarResumen(); });
-        modeloWrap.append(modeloSel, modeloOtro);
+        modeloWrap.append(modeloSel, versionSel, modeloOtro);
 
         // Precio
         const precio = document.createElement("input");
@@ -1198,16 +1456,17 @@ function guardarOpcion() {
         return;
     }
     opcionesGuardadas.push({
-        nombre: ultimoDetalle[0].nombre,
+        nombre: ultimoDetalle[0].titulo,
         calc: JSON.parse(JSON.stringify(ultimoCalculo)),
         nombresAccesorios: accesorios.filter(a => a.nombre.trim()).map(a => a.nombre.trim()),
-        nombresExtras: ultimoDetalle.slice(1).map(d => d.nombre),
+        nombresExtras: ultimoDetalle.slice(1).map(d => d.titulo),
         estado: {
             extras: JSON.parse(JSON.stringify(extras)),
             monedaPrima: monedaPrima,
             dispositivo: dispositivoActual,
             modelo: document.getElementById("modelo-select").value,
             modeloOtro: document.getElementById("modelo-otro").value,
+            version: document.getElementById("version-select").value,
             precio: document.getElementById("precio-dispositivo").value,
             descTipo: descuentoTipo,
             descValor: document.getElementById("descuento-valor").value,
@@ -1251,7 +1510,9 @@ function cargarOpcion(i) {
     document.getElementById("meses").value = e.meses;
     document.getElementById("tipo-cambio").value = e.tipoCambio;
 
-    renderizarModelo(e.modelo, e.modeloOtro);
+    renderizarModelo(e.modelo, e.modeloOtro, e.version);
+    const ver = buscarVersion(e.modelo, e.version);
+    precioDeTienda = ver && parseFloat(e.precio) === ver.precio ? e.precio : "";
     renderizarAccesorios();
     renderizarExtras();
     renderizarOpcionesGarex();
@@ -1365,7 +1626,7 @@ function cambiarDispositivo(event, dispositivo) {
     tarjeta.parentElement.querySelectorAll(".dispositivo-card").forEach(card => card.classList.remove("activo"));
     tarjeta.classList.add("activo");
 
-    document.getElementById("precio-dispositivo").value = "";
+    document.getElementById("precio-dispositivo").value = precioDeTienda = "";
     document.getElementById("descuento-valor").value = "";
     elegirTipoDescuento("monto");
 
@@ -1759,7 +2020,7 @@ function mostrarEquipo3D() {
 
 // ---------- COMPARADOR DE DOS EQUIPOS ----------
 // Cada lado guarda su equipo, color, precio y visor. Es independiente de la cotización.
-const lados = [0, 1].map(i => ({ i, dev: "", id: "", color: 0, vista: 0, medida: 0, precio: "", visor: null, cargando: false, archivo: "", orbitaDe: null }));
+const lados = [0, 1].map(i => ({ i, dev: "", id: "", color: 0, vista: 0, medida: 0, version: "", precio: "", visor: null, cargando: false, archivo: "", orbitaDe: null }));
 let mesesComparador = 24;
 let comparadorListo = false;
 const cajaLado = l => document.querySelector(`.lado[data-lado="${l.i}"]`);
@@ -1769,7 +2030,7 @@ function abrirComparador() {
         comparadorListo = true;
         // Empieza con el equipo de la cotización (si tiene imagen) y otro distinto al lado
         const actual = ultimoDetalle[0].modelo;
-        if (actual && actual.colores) Object.assign(lados[0], { dev: dispositivoActual, id: actual.id, precio: document.getElementById("precio-dispositivo").value });
+        if (actual && actual.colores) Object.assign(lados[0], { dev: dispositivoActual, id: actual.id, version: document.getElementById("version-select").value, precio: document.getElementById("precio-dispositivo").value });
         else Object.assign(lados[0], { dev: "iPhone", id: "iphone-18-pro" });
         const otro = MODELOS[lados[0].dev].find(m => m.colores && m.id !== lados[0].id && m.id !== "iphone-18-pro-max");
         Object.assign(lados[1], { dev: lados[0].dev, id: lados[0].id === "iphone-18-pro" ? "iphone-17" : otro.id });
@@ -1799,13 +2060,36 @@ function prepararLado(l) {
         const otro = lados[1 - l.i];
         l.medida = otro.id === l.id && otro.medida === 0 ? 1 : 0;
         caja.querySelector(".lado-precio").value = "";
+        ponerVersionLado(l);
         mostrarLado(l);
         actualizarComparador();
     });
     const precio = caja.querySelector(".lado-precio");
     precio.value = l.precio;
     precio.addEventListener("input", () => { l.precio = precio.value; actualizarComparador(); });
+    caja.querySelector(".lado-version").addEventListener("change", e => {
+        l.version = e.target.value;
+        const v = buscarVersion(l.id, l.version);
+        l.precio = precio.value = v ? String(v.precio) : "";
+        actualizarComparador();
+    });
+    // El reloj de la cotización se abre en su misma medida
+    const ver = buscarVersion(l.id, l.version);
+    const medidas = buscarModelo(l.dev, l.id).medidas;
+    if (ver && medidas) l.medida = Math.max(0, medidas.findIndex(x => ver.texto.startsWith(x.nombre)));
+    ponerVersionLado(l, l.version);
     caja.querySelector(".lado-cotizar").addEventListener("click", () => cotizarLado(l));
+}
+
+// Llena las versiones de un lado. El reloj solo muestra las de la medida elegida. No pisa un precio escrito a mano.
+function ponerVersionLado(l, version) {
+    const caja = cajaLado(l), sel = caja.querySelector(".lado-version"), medida = medidaDe(l);
+    const lista = versionesDe(l.id).filter(v => !medida || v.texto.startsWith(medida.nombre));
+    const v = lista.find(x => x.id === version) || (l.precio ? null : versionInicial(lista));
+    pintarSelectVersion(sel, lista, v ? v.id : "");
+    sel.hidden = !lista.length;
+    l.version = v ? v.id : "";
+    if (v && !l.precio) l.precio = caja.querySelector(".lado-precio").value = String(v.precio);
 }
 
 const medidaDe = l => (buscarModelo(l.dev, l.id).medidas || [])[l.medida];
@@ -1830,7 +2114,7 @@ async function mostrarLado(l) {
     q("h2").textContent = m.nombre;
     q(".v3d-nombre").textContent = color.nombre;
     pintarBotones(q(".v3d-colores"), "v3d-color", m.colores, l.color, (x, i) => { l.color = i; mostrarLado(l); }, botonColor);
-    if (m.medidas) pintarBotones(q(".lado-vistas"), "v3d-opcion", m.medidas, l.medida, (x, i) => { l.medida = i; mostrarLado(l); actualizarComparador(); }, botonTexto);
+    if (m.medidas) pintarBotones(q(".lado-vistas"), "v3d-opcion", m.medidas, l.medida, (x, i) => { l.medida = i; if (l.version) { l.precio = ""; ponerVersionLado(l); } mostrarLado(l); actualizarComparador(); }, botonTexto);
     else pintarBotones(q(".lado-vistas"), "v3d-opcion", m.vistas || [], l.vista, (x, i) => { l.vista = i; mostrarLado(l); }, botonTexto);
     ajustarTamanos();
     pintarCaracteristicas();
@@ -2002,7 +2286,10 @@ function cotizarLado(l) {
     if (dispositivoActual !== l.dev) document.getElementById(`precio-${l.dev}`).closest(".dispositivo-card").click();
     document.getElementById("modelo-select").value = l.id;
     elegirModelo();
+    const v = buscarVersion(l.id, l.version);
+    pintarVersiones(l.version);
     document.getElementById("precio-dispositivo").value = l.precio;
+    precioDeTienda = v && parseFloat(l.precio) === v.precio ? l.precio : "";
     elegido3D[l.id] = { color: l.color, vista: l.vista };
     document.getElementById("meses").value = mesesComparador;
     actualizarPrecioDispositivo();
@@ -2026,6 +2313,7 @@ function renderizarVistaCliente(formatoUSD, formatoCRC0) {
     const cabeza = document.getElementById("vista-cabeza");
     cabeza.innerHTML = "";
     cabeza.append(el("div", "vc-fecha", `Tu cotización · ${fechaHoy()}`), el("h2", "vc-titulo", ultimoDetalle[0].nombre));
+    if (ultimoDetalle[0].titulo !== ultimoDetalle[0].nombre && ultimoDetalle[0].precio > 0) cabeza.append(el("p", "vc-version", ultimoDetalle[0].version));
 
     const c = ultimoCalculo;
     if (!c || c.precioPrincipal <= 0) {
@@ -2047,7 +2335,7 @@ function textoCotizacion() {
     const c = ultimoCalculo;
     const L = [`*Cotización iShop* · ${fechaHoy()}`, ""];
     ultimoDetalle.filter(d => d.precio > 0).forEach(d => {
-        L.push(`*${d.nombre}:* ${f.format(d.precio)}`);
+        L.push(`*${d.titulo}:* ${f.format(d.precio)}`);
         if (d.descuento > 0) L.push(`  • Descuento: -${f.format(d.descuento)}`);
         if (d.garex) L.push(`  • Garantía extendida +${d.garex.meses} meses: ${f.format(d.garex.costo)}`);
         if (d.seguro) L.push(`  • ${COBERTURA[d.seguro.tipo] || "Seguro"} (${d.seguro.meses} meses): ${f.format(d.seguro.costo)}`);
@@ -2109,6 +2397,7 @@ function actualizarResumen() {
     const formatoCRC = new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC' });
     
     let precioDispositivo = parseFloat(document.getElementById("precio-dispositivo").value) || 0;
+    pintarNotaPrecio();
     let tipoCambio = parseFloat(document.getElementById("tipo-cambio").value) || 455.00;
     
     // Suma de accesorios ingresados a mano
@@ -2158,8 +2447,11 @@ function actualizarResumen() {
     const textoSeguro = v => { const [t, m] = v.split("|"); return `Seguro (${t}, ${m}m)`; };
     const modeloId = document.getElementById("modelo-select").value;
     const nombrePrincipal = nombreEquipo(dispositivoActual, modeloId, document.getElementById("modelo-otro").value);
+    const versionPrincipal = (buscarVersion(modeloId, document.getElementById("version-select").value) || {}).texto || "";
+    const conVersion = (nombre, version) => version && version !== "Estándar" ? `${nombre} (${version})` : nombre;
     const detalle = [{
-        titulo: nombrePrincipal,
+        titulo: conVersion(nombrePrincipal, versionPrincipal),
+        version: versionPrincipal,
         nombre: nombrePrincipal,
         modelo: buscarModelo(dispositivoActual, modeloId),
         precio: precioDispositivo,
@@ -2194,7 +2486,7 @@ function actualizarResumen() {
         if (g) { garexExtras += g.costo; codsGarex.push(g.cod); }
         if (s) { seguroExtras += s.costo; codsSeguro.push(s.cod); }
         detalle.push({
-            titulo: nombreEquipo(ex.dev, ex.modelo, ex.modeloOtro),
+            titulo: conVersion(nombreEquipo(ex.dev, ex.modelo, ex.modeloOtro), (buscarVersion(ex.modelo, ex.version) || {}).texto),
             nombre: nombreEquipo(ex.dev, ex.modelo, ex.modeloOtro),
             modelo: buscarModelo(ex.dev, ex.modelo),
             precio: precioEx,
@@ -2288,6 +2580,7 @@ renderizarAccesorios();
 renderizarOpcionesGarex();
 renderizarOpcionesSeguro();
 actualizarResumen();
+cargarPrecios();
 </script>
 
 </body>
