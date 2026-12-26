@@ -1031,8 +1031,12 @@ const MODELOS = {
 // ---------- PRECIOS DE LA TIENDA ----------
 // Se leen del catálogo público de la tienda en línea cada vez que se abre la página.
 // La última lectura queda guardada en el teléfono, por si no hay internet.
+// La tienda a veces rechaza la lectura (muchas visitas desde la misma red). Para esos casos la página trae su propia
+// copia en precios.json, con la misma forma que lo guardado en el teléfono. Se usa la más reciente de las dos.
 const TIENDA = "https://cr.tiendasishop.com";
 const GUARDADO_PRECIOS = "preciosTienda5";
+const COPIA_PRECIOS = "precios.json";
+const PRECIOS_FRESCOS = 60 * 60 * 1000;   // con menos de una hora no se vuelve a leer la tienda (son unos 4 MB)
 const PRECIO_FALSO = 20000;   // la tienda pone $99,999 a lo que aún no tiene precio
 // Cómo llama la tienda a cada modelo (su "tipo de producto") y cuál es aquí. Si cambia un nombre allá, se corrige aquí.
 const TIPOS_TIENDA = {
@@ -1313,17 +1317,26 @@ async function leerTienda() {
 }
 
 async function cargarPrecios() {
-    let guardado = null;
-    try { guardado = JSON.parse(localStorage.getItem(GUARDADO_PRECIOS)); } catch (e) { }
-    if (guardado && guardado.modelos && guardado.audio) usarPrecios(guardado); else guardado = null;
-    pintarEstadoPrecios(guardado && guardado.fecha);
+    const sirve = d => d && d.fecha && d.modelos && d.audio;
+    let actual = null;
+    const usar = datos => { actual = datos; usarPrecios(datos); pintarEstadoPrecios(datos.fecha); };
+    pintarEstadoPrecios();
+    try {
+        const guardado = JSON.parse(localStorage.getItem(GUARDADO_PRECIOS));
+        if (sirve(guardado)) usar(guardado);
+    } catch (e) { }
+    try {
+        const r = await fetch(COPIA_PRECIOS, { cache: "no-cache" });
+        const copia = r.ok ? await r.json() : null;
+        if (sirve(copia) && (!actual || copia.fecha > actual.fecha)) usar(copia);
+    } catch (e) { }
+    if (actual && Math.abs(Date.now() - actual.fecha) < PRECIOS_FRESCOS) return;
     try {
         const nuevo = await leerTienda();
         try { localStorage.setItem(GUARDADO_PRECIOS, JSON.stringify(nuevo)); } catch (e) { }
-        usarPrecios(nuevo);
-        pintarEstadoPrecios(nuevo.fecha);
+        usar(nuevo);
     } catch (e) {
-        pintarEstadoPrecios(guardado && guardado.fecha, true);
+        pintarEstadoPrecios(actual && actual.fecha, true);
     }
 }
 
@@ -2278,7 +2291,10 @@ function pintarLuz(uno, dos) {
 
 // ---------- EQUIPOS EN 3D ----------
 // La librería y cada modelo se descargan solo al entrar a la vista cliente, para no hacer lenta la calculadora.
-const LIB_3D = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js";
+// Va incluida en la carpeta visor/, con el decodificador de los modelos, para no depender de otra página. La de Google queda de respaldo.
+const LIB_3D = "./visor/model-viewer.min.js";
+const LIB_3D_RESPALDO = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js";
+self.ModelViewerElement = { dracoDecoderLocation: new URL("visor/", document.baseURI).href };
 let visor3D = null;
 let equipo3D = null;      // modelo que se está mostrando
 let archivo3D = "";
@@ -2287,11 +2303,11 @@ const elegido3D = {};     // color y vista elegidos por modelo: { id: { color, v
 
 const esFoto = m => !m.colores[0].archivo;   // el equipo se muestra con fotos en vez de 3D
 
-// Equipos de la cotización que tienen 3D o fotos, sin repetir
+// Equipos de la cotización que tienen 3D o fotos, sin repetir. El principal se ve aunque no tenga precio
 function equiposCon3D() {
     const lista = [];
     ultimoDetalle.forEach(d => {
-        if (d.precio > 0 && d.modelo && d.modelo.colores && !lista.includes(d.modelo)) lista.push(d.modelo);
+        if ((d.precio > 0 || d === ultimoDetalle[0]) && d.modelo && d.modelo.colores && !lista.includes(d.modelo)) lista.push(d.modelo);
     });
     return lista;
 }
@@ -2306,7 +2322,7 @@ function actualizarDisponibilidad3D() {
 
 // Crea un visor 3D dentro de "escena". La librería se descarga la primera vez que hace falta.
 async function crearVisor(escena, estado) {
-    await import(LIB_3D);
+    try { await import(LIB_3D); } catch (e) { await import(LIB_3D_RESPALDO); }
     const v = document.createElement("model-viewer");
     const atributos = {
         "camera-controls": "", "auto-rotate": "", "touch-action": "pan-y", "interaction-prompt": "none",
