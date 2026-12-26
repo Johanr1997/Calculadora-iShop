@@ -22,6 +22,7 @@
     --azul-texto: #0066CC;
     --rojo: #D70015;
     --verde: #34C759;
+    --ahorro: #17703A;
     --barra: rgba(255,255,255,0.82);
     color-scheme: light dark;
 }
@@ -38,6 +39,7 @@
         --azul-texto: #2997FF;
         --rojo: #FF6961;
         --verde: #30D158;
+        --ahorro: #5BE584;
         --barra: rgba(29,29,31,0.82);
     }
 }
@@ -93,6 +95,16 @@ input.sin-flechas { -moz-appearance: textfield; appearance: textfield; }
 .modelo-otro, .version-select { margin-top: 12px; }
 .precio-nota { font-size: 14px; line-height: 1.4; color: var(--gris); margin-top: 8px; }
 .precio-nota:empty { display: none; }
+.con-descuento { font-size: 15px; color: var(--gris); font-variant-numeric: tabular-nums; }
+.con-descuento b { font-weight: 600; color: var(--texto); }
+.con-descuento .ahorro { display: inline-block; padding: 2px 9px; margin-left: 4px; border-radius: 99px; background: rgba(40,160,80,0.14); color: var(--ahorro); font-size: 13px; font-weight: 600; }
+.precio-nota .con-descuento { display: block; margin-bottom: 4px; }
+.vc-descuento { margin-top: 10px; text-align: center; }
+.vc-descuento .con-descuento { font-size: 17px; }
+.lado-oferta { margin-top: 10px; }
+.lado-oferta b { display: none; }
+.lados:has(.lado-oferta .con-descuento) .lado-oferta { min-height: 26px; }
+.carac-version { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; color: var(--gris); }
 .vc-version { font-size: 17px; color: var(--gris); margin-top: 4px; }
 
 /* BOTONES: azul relleno solo para la acción principal */
@@ -158,6 +170,7 @@ button.btn-desc.activo { background: var(--tarjeta); color: var(--texto); font-w
 .extra-card .dispositivos-grid { gap: 8px; margin-bottom: 14px; }
 .extra-card button.dispositivo-card { padding: 12px 6px; border-radius: 12px; }
 .extra-card .dispositivo-precio { min-height: 0; }
+.extra-nota { margin: -4px 0 12px; }
 .extra-modelo, .extra-card > input, .extra-desc { margin-bottom: 12px; }
 .extra-subtitulo { display: block; font-size: 14px; color: var(--gris); margin-bottom: 8px; }
 .extra-card .btn-desc { background: var(--suave); }
@@ -465,6 +478,7 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
     .encabezado-cmp p { font-size: 16px; }
     .lados { gap: 8px; }
     .lado, .lado.container { padding: 12px 10px 14px; border-radius: 24px; }
+    .lados:has(.lado-oferta .con-descuento) .lado-oferta { min-height: 52px; }
     .lado select { font-size: 16px; height: 46px; padding: 0 28px 0 12px; background-position: right 10px center; border-radius: 14px; text-overflow: ellipsis; }
     .lado-escena { height: 230px; }
     .lado h2 { font-size: 18px; margin-top: 14px; min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
@@ -689,6 +703,7 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
             <div class="lado-abajo">
                 <select class="lado-version" aria-label="Versión del primer dispositivo" hidden></select>
                 <input type="number" class="sin-flechas lado-precio" inputmode="decimal" min="0" step="0.01" placeholder="$ Precio" aria-label="Precio del primer dispositivo">
+                <div class="lado-oferta"></div>
                 <div class="lado-cuota"></div>
                 <div class="lado-crc"></div>
                 <button type="button" class="btn-agregar-acc lado-cotizar">Cotizar este</button>
@@ -704,6 +719,7 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
             <div class="lado-abajo">
                 <select class="lado-version" aria-label="Versión del segundo dispositivo" hidden></select>
                 <input type="number" class="sin-flechas lado-precio" inputmode="decimal" min="0" step="0.01" placeholder="$ Precio" aria-label="Precio del segundo dispositivo">
+                <div class="lado-oferta"></div>
                 <div class="lado-cuota"></div>
                 <div class="lado-crc"></div>
                 <button type="button" class="btn-agregar-acc lado-cotizar">Cotizar este</button>
@@ -978,7 +994,7 @@ const MODELOS = {
 // Se leen del catálogo público de la tienda en línea cada vez que se abre la página.
 // La última lectura queda guardada en el teléfono, por si no hay internet.
 const TIENDA = "https://cr.tiendasishop.com";
-const GUARDADO_PRECIOS = "preciosTienda1";
+const GUARDADO_PRECIOS = "preciosTienda2";
 const PRECIO_FALSO = 20000;   // la tienda pone $99,999 a lo que aún no tiene precio
 // Cómo llama la tienda a cada modelo (su "tipo de producto") y cuál es aquí. Si cambia un nombre allá, se corrige aquí.
 const TIPOS_TIENDA = {
@@ -1002,7 +1018,12 @@ const MEMORIA_MAC = {
     36: "MJ2J4 MJ2M4 MJ2X4 MJ314",
     48: "MGE64 MGEC4 MJ2Y4 MJ334 MMF54 MMF64 MMF94 MMFA4"
 };
-let PRECIOS = {};        // { "iphone-18-pro": [{ id, texto, oferta, precio, antes, hay, colores }] }
+// Equipos que no están en la tienda en línea: su precio se escribe aquí y no se actualiza solo.
+// Si la tienda los empieza a vender, se usa el de la tienda.
+const PRECIOS_FIJOS = { "iphone-air": 1439 };
+const versionesFijas = Object.fromEntries(Object.entries(PRECIOS_FIJOS).map(([id, precio]) =>
+    [id, [{ id: "Estándar", texto: "Estándar", fijo: true, oferta: false, precio, antes: 0, hay: true, colores: [] }]]));
+let PRECIOS = { ...versionesFijas };        // { "iphone-18-pro": [{ id, texto, oferta, precio, antes, hay, colores }] }
 let precioDeTienda = ""; // lo último que se llenó solo en el precio, para saber si se cambió a mano
 
 const enDolares = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -1038,6 +1059,7 @@ function leerTitulo(id, titulo, sku) {
         texto: [(titulo.match(/Chip (.+?) de Apple/) || [])[1], memoria && `${memoria} RAM`, disco].filter(Boolean).join(", ")
             + (/nanotexturizado/.test(titulo) ? ", vidrio nanotexturizado" : ""),
         gpu: (titulo.match(/GPU de (\d+)/) || [])[1],
+        chip: (titulo.match(/Chip (.+?) de Apple/) || [])[1], memoria, disco,
         color: color(partes[0])
     };
 }
@@ -1052,11 +1074,11 @@ function ordenarCatalogo(productos) {
         (p.variants || []).forEach(v => {
             const precio = parseFloat(v.price), antes = parseFloat(v.compare_at_price) || 0;
             if (!(precio > 0) || precio >= PRECIO_FALSO) return;
-            const { texto, color, gpu } = leerTitulo(id, p.title, v.sku);
+            const { texto, color, gpu, chip, memoria, disco } = leerTitulo(id, p.title, v.sku);
             if (!texto) return;
             const lista = res[id] = res[id] || [];
             let ver = lista.find(x => x.texto === texto && x.precio === precio && x.gpu === gpu);
-            if (!ver) lista.push(ver = { texto, gpu, precio, antes: 0, hay: false, colores: [] });
+            if (!ver) lista.push(ver = { texto, gpu, chip, memoria, disco, precio, antes: 0, hay: false, colores: [] });
             if (antes > precio) ver.antes = Math.max(ver.antes, antes);
             if (v.available) {
                 ver.hay = true;
@@ -1071,7 +1093,7 @@ function ordenarCatalogo(productos) {
             v.nombre = v.texto + (v.gpu && lista.some(o => o.texto === v.texto && o.gpu !== v.gpu) ? `, GPU de ${v.gpu} núcleos` : "");
             v.oferta = v.antes > 0;
         });
-        lista = lista.map(({ nombre, oferta, precio, antes, hay, colores }) => ({ texto: nombre, oferta, precio, antes, hay, colores }));
+        lista = lista.map(({ nombre, ...v }) => ({ ...v, texto: nombre }));
         lista.sort((a, b) => a.precio - b.precio);
         const usados = {};
         lista.forEach(v => {
@@ -1088,7 +1110,9 @@ const versionesDe = id => PRECIOS[id] || [];
 const buscarVersion = (id, ver) => versionesDe(id).find(v => v.id === ver) || null;
 // La que se elige sola: la más barata que haya en la tienda, sin contar ofertas de unos pocos colores
 const versionInicial = lista => lista.find(v => v.hay && !v.oferta) || lista.find(v => v.hay) || lista[0] || null;
-const textoVersion = v => `${v.texto}${v.oferta ? ", en oferta" : ""} · ${enDolares(v.precio)}`;
+const textoVersion = v => `${v.texto} · ${enDolares(v.precio)}${v.oferta ? " con descuento" : ""}`;
+// Precio normal, solo si la versión tiene descuento y no se cambió el precio a mano
+const precioNormal = (v, precio) => v && v.antes && parseFloat(precio) === v.precio ? v.antes : 0;
 
 function pintarSelectVersion(sel, lista, elegida) {
     sel.innerHTML = "";
@@ -1097,18 +1121,43 @@ function pintarSelectVersion(sel, lista, elegida) {
     sel.value = elegida || "";
 }
 
-function notaDeVersion(v, precio) {
-    if (!v) return "";
-    if (precio && parseFloat(precio) !== v.precio) return `Precio escrito a mano. En la tienda está a ${enDolares(v.precio)}.`;
-    const antes = v.antes ? `Antes ${enDolares(v.antes)}. ` : "";
-    if (!v.hay) return antes + "Agotado en la tienda en línea.";
-    return antes + (v.colores.length ? `En la tienda en línea hay: ${v.colores.join(", ")}.` : "Disponible en la tienda en línea.");
+// "$1,769 (tachado) $1,619 · Ahorra $150". Devuelve null si no hay descuento
+function etiquetaDescuento(v, precio) {
+    const normal = precioNormal(v, precio);
+    if (!normal) return null;
+    const caja = document.createElement("span");
+    caja.className = "con-descuento";
+    const tachado = document.createElement("s");
+    tachado.textContent = enDolares(normal);
+    tachado.setAttribute("aria-label", `Precio normal ${enDolares(normal)}`);
+    const ahora = document.createElement("b");
+    ahora.textContent = enDolares(v.precio);
+    const ahorro = document.createElement("span");
+    ahorro.className = "ahorro";
+    ahorro.textContent = `Ahorra ${enDolares(normal - v.precio)}`;
+    caja.append(tachado, " ", ahora, " ", ahorro);
+    return caja;
+}
+
+function pintarNota(el, v, precio) {
+    el.textContent = "";
+    if (!v) return;
+    if (precio && parseFloat(precio) !== v.precio) {
+        el.textContent = `Precio escrito a mano. ${v.fijo ? "El de la página es" : "En la tienda está a"} ${enDolares(v.precio)}.`;
+        return;
+    }
+    const descuento = etiquetaDescuento(v, precio);
+    if (descuento) el.appendChild(descuento);
+    el.append(v.fijo ? "No está en la tienda en línea: este precio no se actualiza solo."
+        : !v.hay ? "Agotado en la tienda en línea."
+        : v.colores.length ? `En la tienda en línea hay: ${v.colores.join(", ")}.` : "Disponible en la tienda en línea.");
 }
 
 function pintarNotaPrecio() {
-    document.getElementById("precio-nota").textContent = notaDeVersion(
-        buscarVersion(document.getElementById("modelo-select").value, document.getElementById("version-select").value),
-        document.getElementById("precio-dispositivo").value);
+    const v = buscarVersion(document.getElementById("modelo-select").value, document.getElementById("version-select").value);
+    const precio = document.getElementById("precio-dispositivo").value;
+    pintarNota(document.getElementById("precio-nota"), v, precio);
+    document.querySelector('label[for="descuento-valor"]').textContent = precioNormal(v, precio) ? "Otro descuento, además del de la tienda (opcional)" : "Descuento (opcional)";
 }
 
 // Muestra las versiones del modelo elegido en la cotización
@@ -1148,7 +1197,7 @@ function usarPrecios(datos) {
     // Los que tienen el precio de la tienda sin cambios se ponen al día; los escritos a mano se quedan igual
     const sinTocar = (id, x) => x.version && (buscarVersion(id, x.version) || {}).precio === parseFloat(x.precio);
     const extrasAlDia = extras.filter(ex => sinTocar(ex.modelo, ex)), ladosAlDia = lados.filter(l => sinTocar(l.id, l));
-    PRECIOS = datos.modelos;
+    PRECIOS = { ...versionesFijas, ...datos.modelos };
     extrasAlDia.forEach(ex => { const n = buscarVersion(ex.modelo, ex.version); if (n) ex.precio = String(n.precio); });
     ladosAlDia.forEach(l => { l.precio = ""; });
     const modelo = document.getElementById("modelo-select").value;
@@ -1159,7 +1208,7 @@ function usarPrecios(datos) {
     pintarVersiones(v ? v.id : "");
     if (v && automatico) precio.value = precioDeTienda = String(v.precio);
     if (extras.length && !document.getElementById("extras-lista").contains(document.activeElement)) renderizarExtras();
-    if (comparadorListo) { lados.forEach(l => ponerVersionLado(l, l.version)); actualizarComparador(); }
+    if (comparadorListo) { lados.forEach(l => ponerVersionLado(l, l.version)); pintarCaracteristicas(); actualizarComparador(); }
     pintarDesde();
     actualizarResumen();
 }
@@ -1355,6 +1404,7 @@ function renderizarExtras() {
         precio.value = ex.precio;
         precio.addEventListener("input", () => {
             ex.precio = precio.value;
+            pintarNota(notaExtra, buscarVersion(ex.modelo, ex.version), ex.precio);
             const v = parseFloat(precio.value) || 0;
             descGrupo.style.display = v > 0 ? "" : "none";
             etiquetaSel.textContent = v > 0
@@ -1362,6 +1412,10 @@ function renderizarExtras() {
                 : DESDE_DISP[ex.dev];
             actualizarResumen();
         });
+
+        const notaExtra = document.createElement("p");
+        notaExtra.className = "precio-nota extra-nota";
+        pintarNota(notaExtra, buscarVersion(ex.modelo, ex.version), ex.precio);
 
         // Descuento del dispositivo adicional ($ o %), se habilita al escribir el precio
         const descGrupo = document.createElement("div");
@@ -1422,7 +1476,7 @@ function renderizarExtras() {
         }
 
         const filaGarex = filaAgregado("ex-garex", "Garantía Garex", "Selecciona plazo", opcionesGarexDe(ex.dev), "garexOn", "garexVal");
-        card.append(head, grid, modeloWrap, precio, descGrupo, filaGarex.g);
+        card.append(head, grid, modeloWrap, precio, notaExtra, descGrupo, filaGarex.g);
         const ui = { descGrupo: descGrupo, garexCosto: filaGarex.costo, garexCod: filaGarex.cod, seguroCosto: null, seguroCod: null };
         if (dbSeguros[ex.dev]) {
             const filaSeguro = filaAgregado("ex-seguro", "Seguro iShop", "Selecciona tipo", opcionesSeguroDe(ex.dev), "seguroOn", "seguroVal");
@@ -2071,6 +2125,7 @@ function prepararLado(l) {
         l.version = e.target.value;
         const v = buscarVersion(l.id, l.version);
         l.precio = precio.value = v ? String(v.precio) : "";
+        pintarCaracteristicas();
         actualizarComparador();
     });
     // El reloj de la cotización se abre en su misma medida
@@ -2093,7 +2148,13 @@ function ponerVersionLado(l, version) {
 }
 
 const medidaDe = l => (buscarModelo(l.dev, l.id).medidas || [])[l.medida];
-const nombreLado = l => buscarModelo(l.dev, l.id).nombre + (medidaDe(l) ? ` de ${medidaDe(l).nombre}` : "");
+const nombreModeloLado = l => buscarModelo(l.dev, l.id).nombre + (medidaDe(l) ? ` de ${medidaDe(l).nombre}` : "");
+
+// Si se comparan dos versiones del mismo equipo, el nombre dice cuál es cuál
+function nombreLado(l) {
+    const v = buscarVersion(l.id, l.version);
+    return nombreModeloLado(l) + (v && !medidaDe(l) && lados[0].id === lados[1].id ? ` (${v.texto})` : "");
+}
 
 // Dos equipos de la misma categoría se ven con su diferencia de tamaño: el más grande llena el espacio
 function ajustarTamanos() {
@@ -2157,7 +2218,7 @@ function elegirPlazoComparador(n) {
 }
 
 // ---------- CARACTERÍSTICAS ----------
-// Datos de apple.com (Latinoamérica), diciembre de 2026. Las MacBook Pro PROLED salen de apple.com de Estados Unidos.
+// Datos de apple.com (Latinoamérica), diciembre de 2026. Las MacBook Pro PROLED, el iMac M6 y la MacBook Pro M6 salen de apple.com de Estados Unidos.
 // Si un dato cambia con la medida del reloj va como lista: [grande, pequeña]. "No" se muestra en gris.
 const CARACTERISTICAS = {
     // iPhone
@@ -2173,12 +2234,12 @@ const CARACTERISTICAS = {
     "macbook-neo": { "Pantalla": "13″ Liquid Retina", "Pantalla fluida": "No", "Pantalla táctil": "No", "Chip": "A18 Pro", "Memoria": "8 GB", "Almacenamiento": "256 o 512 GB", "Batería": "Hasta 16 h de video", "Cámara frontal": "1080p", "Puertos": "2 USB‑C", "Desbloqueo": "Touch ID en el modelo de 512 GB", "Peso": "1.23 kg" },
     "macbook-air-13": { "Pantalla": "13.6″ Liquid Retina", "Pantalla fluida": "No", "Pantalla táctil": "No", "Chip": "M5", "Memoria": "16 a 32 GB", "Almacenamiento": "512 GB a 4 TB", "Batería": "Hasta 18 h de video", "Cámara frontal": "12 MP", "Puertos": "2 Thunderbolt", "Desbloqueo": "Touch ID", "Peso": "1.23 kg" },
     "macbook-air-15": { "Pantalla": "15.3″ Liquid Retina", "Pantalla fluida": "No", "Pantalla táctil": "No", "Chip": "M5", "Memoria": "16 a 32 GB", "Almacenamiento": "512 GB a 4 TB", "Batería": "Hasta 18 h de video", "Cámara frontal": "12 MP", "Puertos": "2 Thunderbolt", "Desbloqueo": "Touch ID", "Peso": "1.51 kg" },
-    "macbook-pro-14": { "Pantalla": "14.2″ Liquid Retina XDR", "Pantalla fluida": "ProMotion, hasta 120 Hz", "Pantalla táctil": "No", "Chip": "M5, M5 Pro o M5 Max", "Memoria": "16 a 128 GB, según el chip", "Almacenamiento": "1 a 8 TB", "Batería": "Hasta 24 h de video, según el chip", "Cámara frontal": "12 MP", "Puertos": "3 Thunderbolt, HDMI y tarjeta SD", "Desbloqueo": "Touch ID", "Peso": "Desde 1.55 kg" },
+    "macbook-pro-14": { "Pantalla": "14.2″ Liquid Retina XDR", "Pantalla fluida": "ProMotion, hasta 120 Hz", "Pantalla táctil": "No", "Chip": "M6, M5, M5 Pro o M5 Max", "Memoria": "16 a 128 GB, según el chip", "Almacenamiento": "512 GB a 8 TB, según el chip", "Batería": "Hasta 24 h de video, según el chip", "Cámara frontal": "12 MP", "Puertos": "3 Thunderbolt, HDMI y tarjeta SD", "Desbloqueo": "Touch ID", "Peso": "Desde 1.55 kg" },
     "macbook-pro-16": { "Pantalla": "16.2″ Liquid Retina XDR", "Pantalla fluida": "ProMotion, hasta 120 Hz", "Pantalla táctil": "No", "Chip": "M5 Pro o M5 Max", "Memoria": "24 a 128 GB, según el chip", "Almacenamiento": "1 a 8 TB", "Batería": "Hasta 24 h de video, según el chip", "Cámara frontal": "12 MP", "Puertos": "3 Thunderbolt, HDMI y tarjeta SD", "Desbloqueo": "Touch ID", "Peso": "Desde 2.14 kg" },
     "macbook-pro-proled-14": { "Pantalla": "14.2″ PROLED XDR", "Pantalla fluida": "ProMotion, hasta 120 Hz", "Pantalla táctil": "Sí", "Chip": "M5 Pro o M5 Max", "Memoria": "24 a 128 GB, según el chip", "Almacenamiento": "1 a 16 TB", "Batería": "Hasta 22 h de video, según el chip", "Cámara frontal": "12 MP", "Puertos": "3 Thunderbolt, HDMI y tarjeta SD", "Desbloqueo": "Touch ID", "Peso": "Desde 1.38 kg" },
     "macbook-pro-proled-16": { "Pantalla": "16.3″ PROLED XDR", "Pantalla fluida": "ProMotion, hasta 120 Hz", "Pantalla táctil": "Sí", "Chip": "M5 Pro o M5 Max", "Memoria": "24 a 128 GB, según el chip", "Almacenamiento": "1 a 16 TB", "Batería": "Hasta 24 h de video, según el chip", "Cámara frontal": "12 MP", "Puertos": "3 Thunderbolt, HDMI y tarjeta SD", "Desbloqueo": "Touch ID", "Peso": "Desde 1.82 kg" },
-    "imac-24": { "Pantalla": "24″ Retina 4.5K", "Pantalla fluida": "No", "Pantalla táctil": "No", "Chip": "M4", "Memoria": "16 a 32 GB", "Almacenamiento": "256 GB a 2 TB", "Batería": "No, va conectada", "Cámara frontal": "12 MP", "Puertos": "2 o 4 USB‑C, según el modelo", "Desbloqueo": "Touch ID en el teclado, según el modelo", "Peso": "Desde 4.42 kg" },
-    "mac-mini": { "Pantalla": "No incluye, admite hasta 3", "Pantalla fluida": "Según el monitor", "Pantalla táctil": "Según el monitor", "Chip": "M6 o M5 Pro", "Memoria": "16 a 64 GB, según el chip", "Almacenamiento": "256 GB a 8 TB, según el chip", "Batería": "No, va conectada", "Cámara frontal": "No", "Puertos": "3 Thunderbolt, 2 USB‑C, HDMI y Ethernet", "Desbloqueo": "Touch ID con teclado aparte", "Peso": "Desde 0.67 kg" },
+    "imac-24": { "Pantalla": "24″ Retina 4.5K", "Pantalla fluida": "No", "Pantalla táctil": "No", "Chip": "M6 o M4", "Memoria": "16 a 32 GB", "Almacenamiento": "256 GB a 2 TB", "Batería": "No, va conectada", "Cámara frontal": "12 MP", "Puertos": "2 o 4 Thunderbolt, según el modelo", "Desbloqueo": "Touch ID en el teclado, según el modelo", "Peso": "Desde 4.42 kg" },
+    "mac-mini": { "Pantalla": "No incluye, admite hasta 3", "Pantalla fluida": "Según el monitor", "Pantalla táctil": "Según el monitor", "Chip": "M6, M5 Pro o M4", "Memoria": "16 a 64 GB, según el chip", "Almacenamiento": "256 GB a 8 TB, según el chip", "Batería": "No, va conectada", "Cámara frontal": "No", "Puertos": "3 Thunderbolt, 2 USB‑C, HDMI y Ethernet", "Desbloqueo": "Touch ID con teclado aparte", "Peso": "Desde 0.67 kg" },
     // iPad
     "ipad-11": { "Pantalla": "11″ Liquid Retina", "Pantalla fluida": "No", "Chip": "A16", "Apple Intelligence": "No", "Apple Pencil": "USB‑C y 1.ª generación", "Teclado": "Magic Keyboard Folio", "Cámara trasera": "12 MP", "Bocinas": "Estéreo", "Desbloqueo": "Touch ID", "Batería": "Hasta 10 h de internet o video", "Peso": "477 g", "Almacenamiento": "128 a 512 GB" },
     "ipad-air-11": { "Pantalla": "11″ Liquid Retina", "Pantalla fluida": "No", "Chip": "M4", "Apple Intelligence": "Sí", "Apple Pencil": "Pro y USB‑C", "Teclado": "Magic Keyboard", "Cámara trasera": "12 MP", "Bocinas": "Estéreo", "Desbloqueo": "Touch ID", "Batería": "Hasta 10 h de internet o video", "Peso": "464 g", "Almacenamiento": "128 GB a 1 TB" },
@@ -2194,6 +2255,45 @@ const CARACTERISTICAS = {
     "airpods-pro-3": { "Tipo": "Internos, con almohadillas en 5 tamaños", "Chip": "H2", "Cancelación de ruido": "Sí, hasta 3 veces más que los AirPods 5", "Batería": "Hasta 8 h por carga", "Batería con estuche": "Hasta 24 h", "Ritmo cardiaco": "Sí, al entrenar", "Traducción en vivo": "Sí", "Control de volumen": "Deslizando el dedo", "Resistencia al agua": "IP57: polvo, agua y sudor", "Carga": "USB‑C, MagSafe e inalámbrica", "Peso": "5.55 g cada uno" },
     "airpods-max-2": { "Tipo": "De diadema", "Chip": "H2", "Cancelación de ruido": "Sí", "Batería": "Hasta 20 h por carga", "Batería con estuche": "El estuche no carga", "Ritmo cardiaco": "No", "Traducción en vivo": "Sí", "Control de volumen": "Digital Crown", "Resistencia al agua": "No", "Carga": "USB‑C", "Peso": "386.2 g" }
 };
+// Lo que cambia según la versión elegida. La clave es el chip o "chip|núcleos de GPU"; en iPad y AirPods, parte del texto de la versión.
+// El chip, la memoria y el almacenamiento de las Mac salen de la versión misma.
+const IMAC_2_PUERTOS = { "Puertos": "2 Thunderbolt", "Desbloqueo": "Touch ID con teclado aparte", "Peso": "4.42 kg" };
+const IMAC_4_PUERTOS = { "Puertos": "4 Thunderbolt", "Desbloqueo": "Touch ID en el teclado", "Peso": "4.44 kg" };
+const CAMBIA_CON_VERSION = {
+    "macbook-neo": { "256 GB": { "Desbloqueo": "Contraseña, sin Touch ID" }, "512 GB": { "Desbloqueo": "Touch ID" } },
+    "macbook-pro-14": {
+        "M6": { "Batería": "Hasta 24 h de video", "Peso": "1.55 kg" }, "M5": { "Batería": "Hasta 24 h de video", "Peso": "1.55 kg" },
+        "M5 Pro": { "Batería": "Hasta 22 h de video", "Peso": "1.60 kg" }, "M5 Max": { "Batería": "Hasta 20 h de video", "Peso": "1.62 kg" } },
+    "macbook-pro-16": { "M5 Pro": { "Batería": "Hasta 24 h de video", "Peso": "2.14 kg" }, "M5 Max": { "Batería": "Hasta 22 h de video", "Peso": "2.15 kg" } },
+    "macbook-pro-proled-14": { "M5 Pro": { "Batería": "Hasta 22 h de video", "Peso": "1.38 kg" }, "M5 Max": { "Batería": "Hasta 20 h de video", "Peso": "1.40 kg" } },
+    "macbook-pro-proled-16": { "M5 Pro": { "Batería": "Hasta 24 h de video", "Peso": "1.82 kg" }, "M5 Max": { "Batería": "Hasta 22 h de video", "Peso": "1.84 kg" } },
+    "imac-24": { "M6|10": IMAC_2_PUERTOS, "M6|12": IMAC_4_PUERTOS, "M4|8": IMAC_2_PUERTOS, "M4|10": IMAC_4_PUERTOS },
+    "mac-mini": { "M6": { "Peso": "0.67 kg" }, "M4": { "Peso": "0.67 kg" }, "M5 Pro": { "Peso": "0.73 kg" } },
+    "ipad-11": { "Cellular": { "Peso": "481 g" } }, "ipad-mini": { "Cellular": { "Peso": "263 g" } },
+    "ipad-air-11": { "Cellular": { "Peso": "465 g" } }, "ipad-air-13": { "Cellular": { "Peso": "617 g" } },
+    "ipad-pro-11": { "Cellular": { "Peso": "446 g" } }, "ipad-pro-13": { "Cellular": { "Peso": "582 g" } },
+    "watch-series-12": { " mm": { "Caja": "Aluminio" } },
+    "airpods-5": {
+        "Estándar": { "Control de volumen": "No", "Carga": "USB‑C" },
+        "inalámbrica": { "Batería": "Hasta 5 h por carga", "Batería con estuche": "Hasta 22 h", "Control de volumen": "Deslizando el dedo", "Carga": "USB‑C e inalámbrica" } }
+};
+
+// Las características de un lado del comparador, ajustadas a la versión elegida
+function caracteristicasDe(l) {
+    const base = CARACTERISTICAS[l.id] || {}, v = buscarVersion(l.id, l.version);
+    if (!v) return base;
+    const res = { ...base }, cambios = CAMBIA_CON_VERSION[l.id] || {};
+    if (v.chip) {
+        res["Chip"] = v.chip + (v.gpu ? ` (GPU de ${v.gpu} núcleos)` : "");
+        if (v.memoria) res["Memoria"] = v.memoria;
+        if (v.disco) res["Almacenamiento"] = v.disco;
+    }
+    Object.keys(cambios).forEach(k => {
+        const aplica = v.chip ? k === v.chip || k === `${v.chip}|${v.gpu}` || k === v.disco : v.texto.includes(k);
+        if (aplica) Object.assign(res, cambios[k]);
+    });
+    return res;
+}
 const PAGINA_COMPARAR = { iPhone: "iphone", MacBook: "mac", iPad: "ipad", Watch: "watch", AirPods: "airpods" };
 
 function alternarCaracteristicas() {
@@ -2209,7 +2309,7 @@ function pintarCaracteristicas() {
     const caja = document.getElementById("cmp-carac");
     caja.innerHTML = "";
     const el = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto) e.textContent = texto; return e; };
-    const [a, b] = lados.map(l => CARACTERISTICAS[l.id] || {});
+    const [a, b] = lados.map(caracteristicasDe);
     const valor = (c, k, l) => Array.isArray(c[k]) ? c[k][l.medida] : c[k];
     const filas = Object.keys(a).filter(k => k in b).map(k => [k, valor(a, k, lados[0]), valor(b, k, lados[1])]);
     const cambian = filas.filter(f => f[1] !== f[2]), iguales = filas.filter(f => f[1] === f[2]);
@@ -2219,7 +2319,9 @@ function pintarCaracteristicas() {
     tabla.appendChild(titulo);
     if (cambian.length) {
         const cab = el("tr");
-        lados.forEach(l => { const th = el("th", "", nombreLado(l)); th.scope = "col"; cab.appendChild(th); });
+        lados.forEach(l => { const th = el("th", "", nombreModeloLado(l)); th.scope = "col";
+            const v = buscarVersion(l.id, l.version);
+            if (v && !medidaDe(l) && v.texto !== "Estándar") th.appendChild(el("span", "carac-version", v.texto)); cab.appendChild(th); });
         const thead = el("thead"); thead.appendChild(cab); tabla.appendChild(thead);
     }
     cambian.forEach(([k, x, y]) => {
@@ -2238,8 +2340,8 @@ function pintarCaracteristicas() {
     }
 
     const pie = el("p", "carac-pie", "Datos de Apple, diciembre de 2026. La batería es el máximo que indica Apple. ");
-    // Las PROLED solo están en la página de Estados Unidos
-    const paginas = new Map(lados.map(l => l.id.includes("proled")
+    // Las PROLED y las M6 (menos la Mac mini) solo están en la página de Estados Unidos
+    const paginas = new Map(lados.map(l => l.id.includes("proled") || (l.id !== "mac-mini" && (buscarVersion(l.id, l.version) || {}).chip === "M6")
         ? [`${PAGINA_COMPARAR[l.dev]}`, `${NOMBRES_DISP[l.dev]} (EE. UU.)`]
         : [`la/${PAGINA_COMPARAR[l.dev]}`, NOMBRES_DISP[l.dev]]));
     [...paginas].forEach(([ruta, nombre], i) => {
@@ -2264,6 +2366,7 @@ function actualizarComparador() {
         s.textContent = " al mes";
         el.appendChild(s);
         el.classList.toggle("vacia", !cuota);
+        caja.querySelector(".lado-oferta").replaceChildren(...[etiquetaDescuento(buscarVersion(l.id, l.version), l.precio)].filter(Boolean));
         caja.querySelector(".lado-crc").textContent = cuota ? `${crc.format(cuota * cambio)} al mes` : "Escribe el precio";
         return cuota;
     });
@@ -2321,6 +2424,9 @@ function renderizarVistaCliente(formatoUSD, formatoCRC0) {
         return;
     }
 
+    const oferta = etiquetaDescuento(buscarVersion(document.getElementById("modelo-select").value, document.getElementById("version-select").value), c.precioPrincipal);
+    if (oferta) { const d = el("div", "vc-descuento"); d.appendChild(oferta); cont.appendChild(d); }
+
     const q = el("div", "vc-cuota");
     const n = el("div", "vc-n", formatoUSD.format(c.cuotaUSD));
     n.appendChild(el("span", "", " al mes"));
@@ -2335,7 +2441,8 @@ function textoCotizacion() {
     const c = ultimoCalculo;
     const L = [`*Cotización iShop* · ${fechaHoy()}`, ""];
     ultimoDetalle.filter(d => d.precio > 0).forEach(d => {
-        L.push(`*${d.titulo}:* ${f.format(d.precio)}`);
+        L.push(`*${d.titulo}:* ${d.normal ? `~${f.format(d.normal)}~ ` : ""}${f.format(d.precio)}`);
+        if (d.normal) L.push(`  • Con descuento: ahorra ${f.format(d.normal - d.precio)}`);
         if (d.descuento > 0) L.push(`  • Descuento: -${f.format(d.descuento)}`);
         if (d.garex) L.push(`  • Garantía extendida +${d.garex.meses} meses: ${f.format(d.garex.costo)}`);
         if (d.seguro) L.push(`  • ${COBERTURA[d.seguro.tipo] || "Seguro"} (${d.seguro.meses} meses): ${f.format(d.seguro.costo)}`);
@@ -2385,6 +2492,7 @@ function renderizarDetalleResumen(detalle, formatoUSD) {
     }
     detalle.forEach(d => {
         fila("resumen-disp", d.titulo, formatoUSD.format(d.precio));
+        if (d.normal) fila("resumen-sub", `Ya incluye ${enDolares(d.normal - d.precio)} de descuento`, "");
         if (d.descuento > 0) fila("resumen-sub", "Descuento", `-${formatoUSD.format(d.descuento)}`);
         if (d.garex) fila("resumen-sub", d.garex.texto, formatoUSD.format(d.garex.costo));
         if (d.seguro) fila("resumen-sub", d.seguro.texto, formatoUSD.format(d.seguro.costo));
@@ -2452,6 +2560,7 @@ function actualizarResumen() {
     const detalle = [{
         titulo: conVersion(nombrePrincipal, versionPrincipal),
         version: versionPrincipal,
+        normal: precioNormal(buscarVersion(modeloId, document.getElementById("version-select").value), precioDispositivo),
         nombre: nombrePrincipal,
         modelo: buscarModelo(dispositivoActual, modeloId),
         precio: precioDispositivo,
@@ -2489,6 +2598,7 @@ function actualizarResumen() {
             titulo: conVersion(nombreEquipo(ex.dev, ex.modelo, ex.modeloOtro), (buscarVersion(ex.modelo, ex.version) || {}).texto),
             nombre: nombreEquipo(ex.dev, ex.modelo, ex.modeloOtro),
             modelo: buscarModelo(ex.dev, ex.modelo),
+            normal: precioNormal(buscarVersion(ex.modelo, ex.version), precioEx),
             precio: precioEx,
             descuento: descEx,
             garex: g ? { texto: textoGarex(ex.garexVal), costo: g.costo, meses: ex.garexVal } : null,
