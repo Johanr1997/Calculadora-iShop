@@ -996,7 +996,7 @@ const MODELOS = {
 // Se leen del catálogo público de la tienda en línea cada vez que se abre la página.
 // La última lectura queda guardada en el teléfono, por si no hay internet.
 const TIENDA = "https://cr.tiendasishop.com";
-const GUARDADO_PRECIOS = "preciosTienda3";
+const GUARDADO_PRECIOS = "preciosTienda4";
 const PRECIO_FALSO = 20000;   // la tienda pone $99,999 a lo que aún no tiene precio
 // Cómo llama la tienda a cada modelo (su "tipo de producto") y cuál es aquí. Si cambia un nombre allá, se corrige aquí.
 const TIPOS_TIENDA = {
@@ -1053,7 +1053,8 @@ function leerTitulo(id, titulo, sku) {
         texto: (titulo.match(/\d+ mm/) || [""])[0] + (/Cellular/.test(titulo) ? " + Cellular" : "") + (/milan/i.test(titulo) ? ", correa milanesa" : ""),
         color: color((titulo.match(/(?:aluminio|titanio) (.+?) de \d+ mm/) || [])[1])
     };
-    if (id.startsWith("airpods")) return { texto: /inalámbrica/.test(titulo) ? "Con estuche de carga inalámbrica" : "Estándar", color: color(partes[0]) };
+    if (id === "airpods-5") return { texto: /inalámbrica/.test(titulo) ? "Estuche inalámbrico" : "Estuche USB‑C", color: color(partes[0]) };
+    if (id.startsWith("airpods")) return { texto: "Estándar", color: color(partes[0]) };
     // Mac: chip, memoria y disco. "gpu" solo se muestra si hace falta para distinguir dos versiones
     const disco = (titulo.match(/(\d+ (?:GB|TB)) SSD/) || [])[1] || "";
     const memoria = memoriaDe(titulo, sku);
@@ -2353,8 +2354,8 @@ const CAMBIA_CON_VERSION = {
     "ipad-pro-11": { "Cellular": { "Peso": "446 g" } }, "ipad-pro-13": { "Cellular": { "Peso": "582 g" } },
     "watch-series-12": { " mm": { "Caja": "Aluminio" } },
     "airpods-5": {
-        "Estándar": { "Control de volumen": "No", "Carga": "USB‑C" },
-        "inalámbrica": { "Batería": "Hasta 5 h por carga", "Batería con estuche": "Hasta 22 h", "Control de volumen": "Deslizando el dedo", "Carga": "USB‑C e inalámbrica" } }
+        "USB‑C": { "Control de volumen": "No", "Carga": "USB‑C" },
+        "inalámbrico": { "Batería": "Hasta 5 h por carga", "Batería con estuche": "Hasta 22 h", "Control de volumen": "Deslizando el dedo", "Carga": "USB‑C e inalámbrica" } }
 };
 
 // Las características de un lado del comparador, ajustadas a la versión elegida
