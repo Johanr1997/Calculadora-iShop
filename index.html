@@ -93,6 +93,7 @@ select:focus, input[type="number"]:focus, input[type="text"]:focus { border-colo
 input.sin-flechas::-webkit-outer-spin-button, input.sin-flechas::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input.sin-flechas { -moz-appearance: textfield; appearance: textfield; }
 .modelo-otro, .version-select { margin-top: 12px; }
+input.buscar-audio { margin-bottom: 12px; }
 .precio-nota { font-size: 14px; line-height: 1.4; color: var(--gris); margin-top: 8px; }
 .precio-nota:empty { display: none; }
 .con-descuento { font-size: 15px; color: var(--gris); font-variant-numeric: tabular-nums; }
@@ -554,6 +555,7 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
 
         <section class="seccion" id="grupo-modelo">
             <h2>Modelo. <span>Elige el ideal.</span></h2>
+            <input type="text" id="buscar-audio" class="buscar-audio" aria-label="Buscar en audio" placeholder="Busca: Flip, Bose, Tune…" autocomplete="off" style="display: none;" oninput="buscarAudio()">
             <select id="modelo-select" aria-label="Modelo" onchange="elegirModelo()"></select>
             <select id="version-select" class="version-select" aria-label="Versión" onchange="elegirVersion()" style="display: none;"></select>
             <input type="text" id="modelo-otro" class="modelo-otro" aria-label="Otro modelo" placeholder="Escribe el modelo" style="display: none;" oninput="actualizarResumen()">
@@ -994,7 +996,7 @@ const MODELOS = {
 // Se leen del catálogo público de la tienda en línea cada vez que se abre la página.
 // La última lectura queda guardada en el teléfono, por si no hay internet.
 const TIENDA = "https://cr.tiendasishop.com";
-const GUARDADO_PRECIOS = "preciosTienda2";
+const GUARDADO_PRECIOS = "preciosTienda3";
 const PRECIO_FALSO = 20000;   // la tienda pone $99,999 a lo que aún no tiene precio
 // Cómo llama la tienda a cada modelo (su "tipo de producto") y cuál es aquí. Si cambia un nombre allá, se corrige aquí.
 const TIPOS_TIENDA = {
@@ -1195,12 +1197,17 @@ function usarPrecios(datos) {
     // Los que tienen el precio de la tienda sin cambios se ponen al día; los escritos a mano se quedan igual
     const sinTocar = (id, x) => x.version && (buscarVersion(id, x.version) || {}).precio === parseFloat(x.precio);
     const extrasAlDia = extras.filter(ex => sinTocar(ex.modelo, ex)), ladosAlDia = lados.filter(l => sinTocar(l.id, l));
-    PRECIOS = { ...versionesFijas, ...datos.modelos };
+    PRECIOS = { ...versionesFijas, ...datos.modelos, ...datos.audio.versiones };
+    MODELOS.Audio = datos.audio.lista.map(m => IMAGENES_AUDIO[m.id] ? { ...m, colores: IMAGENES_AUDIO[m.id] } : m);
     extrasAlDia.forEach(ex => { const n = buscarVersion(ex.modelo, ex.version); if (n) ex.precio = String(n.precio); });
     ladosAlDia.forEach(l => { l.precio = ""; });
-    const modelo = document.getElementById("modelo-select").value;
+    let modelo = document.getElementById("modelo-select").value;
     const version = document.getElementById("version-select").value;
     const precio = document.getElementById("precio-dispositivo");
+    if (dispositivoActual === "Audio" && !document.getElementById("buscar-audio").value) {
+        renderizarModelo(modelo, document.getElementById("modelo-otro").value, version);
+        modelo = document.getElementById("modelo-select").value;
+    }
     const automatico = precio.value === precioDeTienda;   // también cuando los dos están vacíos
     const v = buscarVersion(modelo, version) || (automatico && !version ? versionInicial(versionesDe(modelo)) : null);
     pintarVersiones(v ? v.id : "");
@@ -1222,13 +1229,13 @@ async function leerTienda() {
     }
     const modelos = ordenarCatalogo(productos);
     if (Object.keys(modelos).length < 8) throw new Error("El catálogo cambió de forma");
-    return { fecha: Date.now(), modelos };
+    return { fecha: Date.now(), modelos, audio: ordenarAudio(productos) };
 }
 
 async function cargarPrecios() {
     let guardado = null;
     try { guardado = JSON.parse(localStorage.getItem(GUARDADO_PRECIOS)); } catch (e) { }
-    if (guardado && guardado.modelos) usarPrecios(guardado); else guardado = null;
+    if (guardado && guardado.modelos && guardado.audio) usarPrecios(guardado); else guardado = null;
     pintarEstadoPrecios(guardado && guardado.fecha);
     try {
         const nuevo = await leerTienda();
@@ -1238,6 +1245,63 @@ async function cargarPrecios() {
     } catch (e) {
         pintarEstadoPrecios(guardado && guardado.fecha, true);
     }
+}
+
+// ---------- AUDIO ----------
+// La lista de audio se arma sola con lo que tenga la tienda: aquí la "versión" es el color.
+const GRUPOS_AUDIO = [
+    ["Parlantes", /^Parlante (port|de fiesta)/], ["Barras de sonido", /^Parlante soundbar/],
+    ["Audífonos de diadema", /^Audífono grande/], ["Audífonos pequeños y lentes", /^Audífono pequeño/], ["Micrófonos", /^Micrófono/]
+];
+// Fotos (fotos/<foto>.webp) o 3D (modelos/<archivo>.glb) de cada modelo de audio, con el mismo formato de "colores" de MODELOS.
+// Ejemplo: "jbl-flip-7": [{ nombre: "Negro", muestra: "#222222", foto: "jbl-flip-7-negro" }]
+const IMAGENES_AUDIO = {
+};
+MODELOS.Audio = [];
+
+const sinTildes = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+// La tienda escribe el mismo equipo de varias formas: se deja solo la marca y el modelo
+function nombreAudio(titulo) {
+    return titulo.replace(/^(Parlante|Audífonos|Auriculares|Barra de Sonido|Gafas con audio|Lentes)\s+/i, "")
+        .replace(/\b(Bluetooth|Inalámbricos?|True Wireless|TWS|(In|On) Ear)(?=\s|$)/gi, "")
+        .replace(/con Cancelación de Ruido|Karaoke|\b\d+W\b/gi, "")
+        .replace(/JBL\s+Earbuds/i, "JBL").replace(/\bT(\d{3}) ?BT/, "Tune $1BT").replace(/\bSolo 4\b/, "Solo4")
+        .replace(/\bGO5\b/, "Go 5").replace(/\bSoundGear\b/i, "Soundgear").replace(/\s+/g, " ").trim();
+}
+
+function ordenarAudio(productos) {
+    const lista = [], versiones = {};
+    productos.forEach(p => {
+        const grupo = (GRUPOS_AUDIO.find(g => g[1].test(p.product_type || "")) || [])[0];
+        if (!grupo) return;
+        const corte = p.title.lastIndexOf(" - ");
+        const nombre = nombreAudio(corte > 0 ? p.title.slice(0, corte) : p.title);
+        const color = corte > 0 ? primeraMayuscula(p.title.slice(corte + 3).trim()) : "Estándar";
+        const id = sinTildes(nombre).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        (p.variants || []).forEach(v => {
+            const precio = parseFloat(v.price), antes = parseFloat(v.compare_at_price) || 0;
+            if (!(precio > 0) || precio >= PRECIO_FALSO) return;
+            if (!versiones[id]) { versiones[id] = []; lista.push({ id, nombre, grupo }); }
+            if (versiones[id].some(x => x.id === color)) return;
+            versiones[id].push({ id: color, texto: color, oferta: antes > precio, precio, antes: antes > precio ? antes : 0, hay: !!v.available, colores: [] });
+        });
+    });
+    const orden = g => GRUPOS_AUDIO.findIndex(x => x[0] === g);
+    lista.sort((a, b) => orden(a.grupo) - orden(b.grupo) || a.nombre.localeCompare(b.nombre, "es", { numeric: true }));
+    return { lista, versiones };
+}
+
+function buscarAudio() {
+    const sel = document.getElementById("modelo-select"), antes = sel.value;
+    const palabras = sinTildes(document.getElementById("buscar-audio").value).split(/\s+/).filter(Boolean);
+    const opciones = opcionesModeloDe("Audio").filter(o => o.value === "otro" || palabras.every(x => sinTildes(`${o.texto} ${o.grupo}`).includes(x)));
+    const n = opciones.length - 1;
+    llenarSelect(sel, !palabras.length ? "Selecciona el modelo" : n ? `${n} ${n === 1 ? "resultado" : "resultados"}: elige uno` : "No hay resultados", opciones);
+    // Se conserva el elegido si sigue en la lista. Si solo queda uno, se elige solo
+    const unico = palabras.length && n === 1 ? opciones[0].value : "";
+    sel.value = unico || (opciones.some(o => o.value === antes) ? antes : "");
+    if (sel.value !== antes) elegirModelo();
 }
 
 function buscarModelo(dev, id) {
@@ -1261,11 +1325,13 @@ function nombreEquipo(dev, id, otro) {
 }
 
 function opcionesModeloDe(dev) {
-    return [...(MODELOS[dev] || []).map(m => ({ value: m.id, texto: m.nombre })), { value: "otro", texto: "Otro modelo" }];
+    return [...(MODELOS[dev] || []).map(m => ({ value: m.id, texto: m.nombre, grupo: m.grupo })), { value: "otro", texto: "Otro modelo" }];
 }
 
 function renderizarModelo(id = "", otro = "", version = "") {
-    const sel = document.getElementById("modelo-select");
+    const sel = document.getElementById("modelo-select"), buscador = document.getElementById("buscar-audio");
+    buscador.value = "";
+    buscador.style.display = dispositivoActual === "Audio" && MODELOS.Audio.length ? "" : "none";
     llenarSelect(sel, "Selecciona el modelo", opcionesModeloDe(dispositivoActual));
     sel.value = id;
     document.getElementById("modelo-otro").value = otro;
@@ -1835,7 +1901,12 @@ function llenarSelect(select, placeholder, opciones) {
         const option = document.createElement("option");
         option.value = o.value;
         option.textContent = o.texto;
-        select.appendChild(option);
+        let destino = select;
+        if (o.grupo) {
+            destino = [...select.children].find(g => g.label === o.grupo && g.tagName === "OPTGROUP");
+            if (!destino) { destino = document.createElement("optgroup"); destino.label = o.grupo; select.appendChild(destino); }
+        }
+        destino.appendChild(option);
     });
 }
 
