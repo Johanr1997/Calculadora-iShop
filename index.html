@@ -100,6 +100,7 @@ input.sin-flechas { -moz-appearance: textfield; appearance: textfield; }
 .con-descuento .ahorro { display: inline-block; padding: 2px 9px; margin-left: 4px; border-radius: 99px; background: rgba(40,160,80,0.14); color: var(--ahorro); font-size: 13px; font-weight: 600; }
 .precio-nota .con-descuento { display: block; margin-bottom: 4px; }
 .vc-descuento { margin-top: 10px; text-align: center; }
+.vc-descuento:empty, .vc-version:empty { display: none; }
 .vc-descuento .con-descuento { font-size: 17px; }
 .lado-oferta { margin-top: 10px; }
 .lado-oferta b { display: none; }
@@ -927,7 +928,9 @@ const MODELOS = {
             { nombre: "Negro", muestra: "#2f2d2c", foto: "watch-series-12-negro" },
             { nombre: "Oro Claro", muestra: "#c3a98a", foto: "watch-series-12-oro-claro" },
             { nombre: "Bronce Oscuro", muestra: "#6b4f3c", foto: "watch-series-12-bronce-oscuro" },
-            { nombre: "Gris Espacial", muestra: "#b5b0a9", foto: "watch-series-12-gris-espacial" }] },
+            { nombre: "Gris Espacial", muestra: "#b5b0a9", foto: "watch-series-12-gris-espacial" }],
+            // Con correa milanesa solo se vende en bronce
+            milanesa: [{ nombre: "Bronce Oscuro", muestra: "#6b4f3c", foto: "watch-series-12-milanesa-bronce-oscuro" }] },
         { id: "watch-se-3", nombre: "Apple Watch SE 3", medidas: [{ nombre: "44 mm", tamano: 0.96 }, { nombre: "40 mm", tamano: 0.84 }], colores: [
             { nombre: "Medianoche", muestra: "#2b303b", foto: "watch-se-3-medianoche" },
             { nombre: "Blanco Estelar", muestra: "#e2d8cd", foto: "watch-se-3-blanco-estelar" }] },
@@ -1203,7 +1206,7 @@ function usarPrecios(datos) {
     pintarVersiones(v ? v.id : "");
     if (v && automatico) precio.value = precioDeTienda = String(v.precio);
     if (extras.length && !document.getElementById("extras-lista").contains(document.activeElement)) renderizarExtras();
-    if (comparadorListo) { lados.forEach(l => ponerVersionLado(l, l.version)); pintarCaracteristicas(); actualizarComparador(); }
+    if (comparadorListo) { lados.forEach(l => ponerVersionLado(l, l.version)); lados.forEach(mostrarLado); actualizarComparador(); }
     pintarDesde();
     actualizarResumen();
 }
@@ -1239,6 +1242,14 @@ async function cargarPrecios() {
 
 function buscarModelo(dev, id) {
     return (MODELOS[dev] || []).find(m => m.id === id) || null;
+}
+
+// El reloj con correa milanesa se ve con su propia foto y sus propios colores
+const conMilanesa = {};
+function modeloConCorrea(dev, id, version) {
+    const m = buscarModelo(dev, id);
+    if (!m || !m.milanesa || !/milanesa/.test(version || "")) return m;
+    return conMilanesa[id] = conMilanesa[id] || { ...m, id: `${id}-milanesa`, nombre: `${m.nombre} milanesa`, colores: m.milanesa };
 }
 
 // Nombre para la cotización: el modelo elegido, lo escrito en "Otro modelo" o, si no hay, la categoría
@@ -2035,8 +2046,8 @@ function mostrarEquipo3D() {
     const m = equipo3D;
     const sel = elegido3D[m.id] || (elegido3D[m.id] = { color: 0, vista: 0 });
     const color = m.colores[sel.color];
-    const titulo = document.querySelector("#vista-cabeza .vc-titulo");
-    if (titulo) titulo.textContent = m.nombre;
+    const detalle = ultimoDetalle.find(d => d.modelo === m && d.precio > 0);
+    if (detalle) pintarEquipoCliente(detalle);
     document.getElementById("v3d-nombre").textContent = color.nombre;
 
     pintarLuz(color.muestra);
@@ -2078,7 +2089,7 @@ function abrirComparador() {
         comparadorListo = true;
         // Empieza con el equipo de la cotización (si tiene imagen) y otro distinto al lado
         const actual = ultimoDetalle[0].modelo;
-        if (actual && actual.colores) Object.assign(lados[0], { dev: dispositivoActual, id: actual.id, version: document.getElementById("version-select").value, precio: document.getElementById("precio-dispositivo").value });
+        if (actual && actual.colores) Object.assign(lados[0], { dev: dispositivoActual, id: document.getElementById("modelo-select").value, version: document.getElementById("version-select").value, precio: document.getElementById("precio-dispositivo").value });
         else Object.assign(lados[0], { dev: "iPhone", id: "iphone-18-pro" });
         const otro = MODELOS[lados[0].dev].find(m => m.colores && m.id !== lados[0].id && m.id !== "iphone-18-pro-max");
         Object.assign(lados[1], { dev: lados[0].dev, id: lados[0].id === "iphone-18-pro" ? "iphone-17" : otro.id });
@@ -2119,7 +2130,7 @@ function prepararLado(l) {
         l.version = e.target.value;
         const v = buscarVersion(l.id, l.version);
         l.precio = precio.value = v ? String(v.precio) : "";
-        pintarCaracteristicas();
+        mostrarLado(l);
         actualizarComparador();
     });
     // El reloj de la cotización se abre en su misma medida
@@ -2141,6 +2152,7 @@ function ponerVersionLado(l, version) {
     if (v && !l.precio) l.precio = caja.querySelector(".lado-precio").value = String(v.precio);
 }
 
+const equipoLado = l => modeloConCorrea(l.dev, l.id, l.version);
 const medidaDe = l => (buscarModelo(l.dev, l.id).medidas || [])[l.medida];
 const nombreModeloLado = l => buscarModelo(l.dev, l.id).nombre + (medidaDe(l) ? ` de ${medidaDe(l).nombre}` : "");
 
@@ -2165,15 +2177,17 @@ function ajustarTamanos() {
 
 async function mostrarLado(l) {
     const caja = cajaLado(l), q = s => caja.querySelector(s);
-    const m = buscarModelo(l.dev, l.id), color = m.colores[l.color];
-    q("h2").textContent = m.nombre;
+    const m = equipoLado(l);
+    l.color = Math.min(l.color, m.colores.length - 1);
+    const color = m.colores[l.color];
+    q("h2").textContent = buscarModelo(l.dev, l.id).nombre;
     q(".v3d-nombre").textContent = color.nombre;
     pintarBotones(q(".v3d-colores"), "v3d-color", m.colores, l.color, (x, i) => { l.color = i; mostrarLado(l); }, botonColor);
     if (m.medidas) pintarBotones(q(".lado-vistas"), "v3d-opcion", m.medidas, l.medida, (x, i) => { l.medida = i; if (l.version) { l.precio = ""; ponerVersionLado(l); } mostrarLado(l); actualizarComparador(); }, botonTexto);
     else pintarBotones(q(".lado-vistas"), "v3d-opcion", m.vistas || [], l.vista, (x, i) => { l.vista = i; mostrarLado(l); }, botonTexto);
     ajustarTamanos();
     pintarCaracteristicas();
-    if (vistaActual === "comparar") pintarLuz(...lados.map(x => buscarModelo(x.dev, x.id).colores[x.color].muestra));
+    if (vistaActual === "comparar") pintarLuz(...lados.map(x => (equipoLado(x).colores[x.color] || equipoLado(x).colores[0]).muestra));
 
     const foto = q(".v3d-foto"), estado = q(".v3d-estado");
     foto.hidden = !esFoto(m);
@@ -2387,7 +2401,7 @@ function cotizarLado(l) {
     pintarVersiones(l.version);
     document.getElementById("precio-dispositivo").value = l.precio;
     precioDeTienda = v && parseFloat(l.precio) === v.precio ? l.precio : "";
-    elegido3D[l.id] = { color: l.color, vista: l.vista };
+    elegido3D[equipoLado(l).id] = { color: l.color, vista: l.vista };
     document.getElementById("meses").value = mesesComparador;
     actualizarPrecioDispositivo();
     elegirVista("cotizar");
@@ -2395,6 +2409,15 @@ function cotizarLado(l) {
 
 function fechaHoy() {
     return new Date().toLocaleDateString("es-CR", { day: "numeric", month: "long", year: "numeric" });
+}
+
+// Nombre, versión y descuento del equipo que se está viendo en la vista Cliente
+function pintarEquipoCliente(d) {
+    const q = s => document.querySelector(s);
+    q("#vista-cabeza .vc-titulo").textContent = d.nombre;
+    q("#vista-cabeza .vc-version").textContent = d.titulo !== d.nombre ? d.version : "";
+    const oferta = q("#vista-cliente .vc-descuento");
+    if (oferta) oferta.replaceChildren(...[etiquetaDescuento({ antes: d.normal, precio: d.precio }, d.precio)].filter(Boolean));
 }
 
 // Solo el nombre, la cuota, los colones y el plazo. El desglose completo va en el texto de WhatsApp.
@@ -2410,7 +2433,7 @@ function renderizarVistaCliente(formatoUSD, formatoCRC0) {
     const cabeza = document.getElementById("vista-cabeza");
     cabeza.innerHTML = "";
     cabeza.append(el("div", "vc-fecha", `Tu cotización · ${fechaHoy()}`), el("h2", "vc-titulo", ultimoDetalle[0].nombre));
-    if (ultimoDetalle[0].titulo !== ultimoDetalle[0].nombre && ultimoDetalle[0].precio > 0) cabeza.append(el("p", "vc-version", ultimoDetalle[0].version));
+    cabeza.append(el("p", "vc-version"));
 
     const c = ultimoCalculo;
     if (!c || c.precioPrincipal <= 0) {
@@ -2418,8 +2441,8 @@ function renderizarVistaCliente(formatoUSD, formatoCRC0) {
         return;
     }
 
-    const oferta = etiquetaDescuento(buscarVersion(document.getElementById("modelo-select").value, document.getElementById("version-select").value), c.precioPrincipal);
-    if (oferta) { const d = el("div", "vc-descuento"); d.appendChild(oferta); cont.appendChild(d); }
+    cont.appendChild(el("div", "vc-descuento"));
+    pintarEquipoCliente(ultimoDetalle[0]);
 
     const q = el("div", "vc-cuota");
     const n = el("div", "vc-n", formatoUSD.format(c.cuotaUSD));
@@ -2555,7 +2578,7 @@ function actualizarResumen() {
         version: versionPrincipal,
         normal: precioNormal(buscarVersion(modeloId, document.getElementById("version-select").value), precioDispositivo),
         nombre: nombrePrincipal,
-        modelo: buscarModelo(dispositivoActual, modeloId),
+        modelo: modeloConCorrea(dispositivoActual, modeloId, versionPrincipal),
         precio: precioDispositivo,
         descuento: descuento,
         garex: (infoGarex && costoGarex > 0) ? { texto: textoGarex(document.getElementById("garex-select").value), costo: costoGarex, meses: document.getElementById("garex-select").value } : null,
@@ -2590,7 +2613,8 @@ function actualizarResumen() {
         detalle.push({
             titulo: conVersion(nombreEquipo(ex.dev, ex.modelo, ex.modeloOtro), (buscarVersion(ex.modelo, ex.version) || {}).texto),
             nombre: nombreEquipo(ex.dev, ex.modelo, ex.modeloOtro),
-            modelo: buscarModelo(ex.dev, ex.modelo),
+            modelo: modeloConCorrea(ex.dev, ex.modelo, ex.version),
+            version: (buscarVersion(ex.modelo, ex.version) || {}).texto || "",
             normal: precioNormal(buscarVersion(ex.modelo, ex.version), precioEx),
             precio: precioEx,
             descuento: descEx,
