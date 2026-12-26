@@ -240,9 +240,6 @@ body.vista-cliente .encabezado, body.vista-cliente .container:not(.resumen), bod
 body.vista-cliente #vista-cabeza, body.vista-cliente #vista-cliente { display: block; }
 body.vista-cliente .main-container { grid-template-columns: minmax(0, 1fr); max-width: 808px; padding-top: 32px; }
 body.vista-cliente .container.resumen { position: static; padding: 48px 56px 40px; animation: aparecer 0.5s ease both; }
-body.vista-cliente .barra-info { display: none; }
-body.vista-cliente .barra-cuota > div { justify-content: center; }
-body.vista-cliente button.btn-compartir { width: 100%; max-width: 420px; }
 body.vista-cliente .cmp-seccion { display: none; }
 @keyframes aparecer { from { opacity: 0; transform: translateY(12px); } }
 
@@ -400,8 +397,8 @@ button.btn-compartir:hover { background: linear-gradient(180deg, #2A8CF2, #0068D
 /* Barra de la cuota: cápsula flotante */
 .barra-cuota { background: none; border: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; padding: 0 24px calc(16px + env(safe-area-inset-bottom, 0px)); }
 .barra-cuota > div { max-width: 1072px; padding: 10px 12px 10px 26px; border-radius: 36px; pointer-events: auto; }
-body.vista-cliente .barra-cuota > div { max-width: 444px; padding: 10px 12px; }
-body.vista-comparar .barra-cuota { display: none; }
+body.vista-comparar .barra-cuota, body.vista-cliente .barra-cuota { display: none; }
+body.vista-cliente { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
 
 /* VISTA CLIENTE: equipo, colores y cuota */
 .vc-cuota { padding: 20px 0 4px; }
@@ -1919,7 +1916,6 @@ function elegirVista(v) {
     const cont = document.getElementById("vistas");
     cont.style.setProperty("--pos", VISTAS.indexOf(v));
     cont.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.vista === v ? "true" : "false"));
-    document.getElementById("btn-compartir").textContent = v === "cliente" ? "Enviar por WhatsApp" : "Compartir";
     pintarLuz();
     if (v === "comparar") abrirComparador();
     if (v === "cliente") equipo3D = null;   // siempre empieza por el equipo principal
@@ -2465,8 +2461,7 @@ function compartirCotizacion() {
         return;
     }
     const texto = textoCotizacion();
-    const modoCliente = document.body.classList.contains("vista-cliente");
-    if (!modoCliente && navigator.share) {
+    if (navigator.share) {
         navigator.share({ text: texto }).catch(() => {});
     } else {
         window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
