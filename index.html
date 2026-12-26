@@ -100,6 +100,8 @@ input.buscar-audio { margin-bottom: 12px; }
 .con-descuento b { font-weight: 600; color: var(--texto); }
 .con-descuento .ahorro { display: inline-block; padding: 2px 9px; margin-left: 4px; border-radius: 99px; background: rgba(40,160,80,0.14); color: var(--ahorro); font-size: 13px; font-weight: 600; }
 .precio-nota .con-descuento { display: block; margin-bottom: 4px; }
+.aviso-linea { display: block; color: var(--texto); }
+button.btn-oferta { margin-top: 10px; }
 .vc-descuento { margin-top: 10px; text-align: center; }
 .vc-descuento:empty, .vc-version:empty { display: none; }
 .vc-descuento .con-descuento { font-size: 17px; }
@@ -1002,7 +1004,7 @@ const MODELOS = {
 // Se leen del catálogo público de la tienda en línea cada vez que se abre la página.
 // La última lectura queda guardada en el teléfono, por si no hay internet.
 const TIENDA = "https://cr.tiendasishop.com";
-const GUARDADO_PRECIOS = "preciosTienda4";
+const GUARDADO_PRECIOS = "preciosTienda5";
 const PRECIO_FALSO = 20000;   // la tienda pone $99,999 a lo que aún no tiene precio
 // Cómo llama la tienda a cada modelo (su "tipo de producto") y cuál es aquí. Si cambia un nombre allá, se corrige aquí.
 const TIPOS_TIENDA = {
@@ -1030,8 +1032,10 @@ const MEMORIA_MAC = {
 // Si la tienda los empieza a vender, se usa el de la tienda.
 const PRECIOS_FIJOS = { "iphone-air": { "256 GB": 1439, "512 GB": 1619 } };
 const versionesFijas = Object.fromEntries(Object.entries(PRECIOS_FIJOS).map(([id, versiones]) =>
-    [id, Object.entries(versiones).map(([texto, precio]) => ({ id: texto, texto, fijo: true, oferta: false, precio, antes: 0, hay: true, colores: [] }))]));
-let PRECIOS = { ...versionesFijas };        // { "iphone-18-pro": [{ id, texto, oferta, precio, antes, hay, colores }] }
+    [id, Object.entries(versiones).map(([texto, precio]) => ({ id: texto, texto, fijo: true, precio, enLinea: 0, hay: true, colores: [] }))]));
+let PRECIOS = { ...versionesFijas };        // { "iphone-18-pro": [{ id, texto, precio, enLinea, enLineaColores, hay, colores }] }
+// "precio" es siempre el normal. "enLinea" es el rebajado de la tienda en línea (0 si no hay): puede no valer en
+// la tienda física, así que solo se usa cuando el asesor toca "Sí aplica en tienda".
 let precioDeTienda = ""; // lo último que se llenó solo en el precio, para saber si se cambió a mano
 
 const enDolares = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -1073,7 +1077,12 @@ function leerTitulo(id, titulo, sku) {
     };
 }
 
-// Junta los productos de la tienda en versiones: mismo modelo, misma versión y mismo precio
+// Junta los productos de la tienda en versiones: mismo modelo, misma versión y mismo precio normal
+function leerPrecio(v) {
+    const actual = parseFloat(v.price) || 0, antes = parseFloat(v.compare_at_price) || 0;
+    if (!(actual > 0) || actual >= PRECIO_FALSO) return { precio: 0, enLinea: 0 };
+    return antes > actual && antes < PRECIO_FALSO ? { precio: antes, enLinea: actual } : { precio: actual, enLinea: 0 };
+}
 function ordenarCatalogo(productos) {
     const res = {};
     productos.forEach(p => {
@@ -1081,14 +1090,14 @@ function ordenarCatalogo(productos) {
         const id = TIPOS_TIENDA[tipo] || TIPOS_TIENDA[tipo.split(" - ")[0]];
         if (p.vendor !== "Apple" || !id) return;
         (p.variants || []).forEach(v => {
-            const precio = parseFloat(v.price), antes = parseFloat(v.compare_at_price) || 0;
-            if (!(precio > 0) || precio >= PRECIO_FALSO) return;
+            const { precio, enLinea } = leerPrecio(v);
+            if (!precio) return;
             const { texto, color, gpu, chip, memoria, disco } = leerTitulo(id, p.title, v.sku);
             if (!texto) return;
             const lista = res[id] = res[id] || [];
             let ver = lista.find(x => x.texto === texto && x.precio === precio && x.gpu === gpu);
-            if (!ver) lista.push(ver = { texto, gpu, chip, memoria, disco, precio, antes: 0, hay: false, colores: [] });
-            if (antes > precio) ver.antes = Math.max(ver.antes, antes);
+            if (!ver) lista.push(ver = { texto, gpu, chip, memoria, disco, precio, enLinea: 0, hay: false, colores: [], ofertas: [] });
+            if (enLinea) ver.ofertas.push({ precio: enLinea, color, hay: !!v.available });
             if (v.available) {
                 ver.hay = true;
                 if (color && !ver.colores.includes(color)) ver.colores.push(color);
@@ -1096,17 +1105,21 @@ function ordenarCatalogo(productos) {
         });
     });
     Object.keys(res).forEach(id => {
-        // Una oferta agotada no se muestra si esa misma versión todavía se vende a precio normal
-        let lista = res[id].filter(v => v.hay || !v.antes || !res[id].some(o => o !== v && o.hay && o.texto === v.texto && o.gpu === v.gpu));
+        let lista = res[id];
         lista.forEach(v => {
             v.nombre = v.texto + (v.gpu && lista.some(o => o.texto === v.texto && o.gpu !== v.gpu) ? `, GPU de ${v.gpu} núcleos` : "");
-            v.oferta = v.antes > 0;
+            // Una oferta agotada no se avisa si esa versión todavía se vende. Con varias rebajas se avisa la menor.
+            const ofertas = v.ofertas.filter(o => o.hay || !v.hay);
+            v.enLinea = Math.max(0, ...ofertas.map(o => o.precio));
+            const conOferta = [...new Set(ofertas.filter(o => o.precio === v.enLinea).map(o => o.color).filter(Boolean))];
+            v.enLineaColores = v.colores.some(c => !conOferta.includes(c)) ? conOferta : [];
+            delete v.ofertas;
         });
         lista = lista.map(({ nombre, ...v }) => ({ ...v, texto: nombre }));
         lista.sort((a, b) => a.precio - b.precio);
         const usados = {};
         lista.forEach(v => {
-            const base = v.texto + (v.oferta ? "|oferta" : "");
+            const base = v.texto;
             usados[base] = (usados[base] || 0) + 1;
             v.id = usados[base] > 1 ? `${base}|${usados[base]}` : base;
         });
@@ -1117,11 +1130,13 @@ function ordenarCatalogo(productos) {
 
 const versionesDe = id => PRECIOS[id] || [];
 const buscarVersion = (id, ver) => versionesDe(id).find(v => v.id === ver) || null;
-// La que se elige sola: la más barata que haya en la tienda, sin contar ofertas de unos pocos colores
-const versionInicial = lista => lista.find(v => v.hay && !v.oferta) || lista.find(v => v.hay) || lista[0] || null;
-const textoVersion = v => `${v.texto} · ${enDolares(v.precio)}${v.oferta ? " con descuento" : ""}`;
-// Precio normal, solo si la versión tiene descuento y no se cambió el precio a mano
-const precioNormal = (v, precio) => v && v.antes && parseFloat(precio) === v.precio ? v.antes : 0;
+// La que se elige sola: la más barata que haya en la tienda
+const versionInicial = lista => lista.find(v => v.hay) || lista[0] || null;
+const textoVersion = v => `${v.texto} · ${enDolares(v.precio)}`;
+// Si se está usando el precio rebajado, devuelve el normal; si no, 0
+const precioNormal = (v, precio) => v && v.enLinea && parseFloat(precio) === v.enLinea ? v.precio : 0;
+// ¿El precio es uno de la tienda (normal o rebajado) o se escribió a mano?
+const esDeTienda = (v, precio) => !!v && (parseFloat(precio) === v.precio || precioNormal(v, precio) > 0);
 
 function pintarSelectVersion(sel, lista, elegida) {
     sel.innerHTML = "";
@@ -1131,8 +1146,7 @@ function pintarSelectVersion(sel, lista, elegida) {
 }
 
 // "$1,769 (tachado) $1,619 · Ahorra $150". Devuelve null si no hay descuento
-function etiquetaDescuento(v, precio) {
-    const normal = precioNormal(v, precio);
+function etiquetaDescuento(normal, precio) {
     if (!normal) return null;
     const caja = document.createElement("span");
     caja.className = "con-descuento";
@@ -1140,30 +1154,50 @@ function etiquetaDescuento(v, precio) {
     tachado.textContent = enDolares(normal);
     tachado.setAttribute("aria-label", `Precio normal ${enDolares(normal)}`);
     const ahora = document.createElement("b");
-    ahora.textContent = enDolares(v.precio);
+    ahora.textContent = enDolares(precio);
     const ahorro = document.createElement("span");
     ahorro.className = "ahorro";
-    ahorro.textContent = `Ahorra ${enDolares(normal - v.precio)}`;
+    ahorro.textContent = `Ahorra ${enDolares(normal - precio)}`;
     caja.append(tachado, " ", ahora, " ", ahorro);
     return caja;
 }
 
-function pintarNota(el, v, precio) {
+// Nota debajo del precio. "aplicar" pone el precio normal o el rebajado cuando el asesor toca el botón
+function pintarNota(el, v, precio, aplicar) {
     el.textContent = "";
     if (!v) return;
-    if (precio && parseFloat(precio) !== v.precio) {
-        el.textContent = `Precio escrito a mano. ${v.fijo ? "El de la página es" : "En la tienda está a"} ${enDolares(v.precio)}.`;
+    if (precio && !esDeTienda(v, precio)) {
+        el.textContent = `Precio escrito a mano. ${v.fijo ? "El de la página es" : "El precio normal es"} ${enDolares(v.precio)}.`;
         return;
     }
-    const descuento = etiquetaDescuento(v, precio);
-    if (descuento) el.appendChild(descuento);
     if (v.fijo) el.append("Este precio no se actualiza solo.");
+    if (!v.enLinea || !precio) return;
+    const aplicado = precioNormal(v, precio) > 0;
+    const texto = document.createElement("span"), boton = document.createElement("button");
+    if (aplicado) texto.append(etiquetaDescuento(v.precio, v.enLinea));
+    else {
+        texto.className = "aviso-linea";
+        const colores = v.enLineaColores || [];
+        texto.textContent = `En línea está a ${enDolares(v.enLinea)}${colores.length ? ` (solo ${colores.join(", ")})` : ""}. Confirma si aplica en tienda.`;
+    }
+    boton.type = "button";
+    boton.className = "btn-suave btn-oferta";
+    boton.textContent = aplicado ? "Quitar descuento" : "Sí aplica en tienda";
+    boton.addEventListener("click", () => {
+        aplicar(aplicado ? v.precio : v.enLinea);
+        const nuevo = el.querySelector(".btn-oferta");
+        if (nuevo) nuevo.focus({ preventScroll: true });
+    });
+    el.append(texto, boton);
 }
 
 function pintarNotaPrecio() {
     const v = buscarVersion(document.getElementById("modelo-select").value, document.getElementById("version-select").value);
     const precio = document.getElementById("precio-dispositivo").value;
-    pintarNota(document.getElementById("precio-nota"), v, precio);
+    pintarNota(document.getElementById("precio-nota"), v, precio, valor => {
+        document.getElementById("precio-dispositivo").value = precioDeTienda = String(valor);
+        actualizarPrecioDispositivo();
+    });
     document.querySelector('label[for="descuento-valor"]').textContent = precioNormal(v, precio) ? "Otro descuento, además del de la tienda (opcional)" : "Descuento (opcional)";
 }
 
@@ -1186,7 +1220,7 @@ function elegirVersion() {
 
 function pintarDesde() {
     Object.keys(MODELOS).forEach(dev => {
-        const precios = MODELOS[dev].flatMap(m => versionesDe(m.id)).filter(v => v.hay || !v.oferta).map(v => v.precio);
+        const precios = MODELOS[dev].flatMap(m => versionesDe(m.id)).map(v => v.precio);
         DESDE_DISP[dev] = precios.length ? `Desde ${enDolares(Math.min(...precios))}` : "";
     });
     pintarPreciosTarjetas();
@@ -1202,18 +1236,26 @@ function pintarEstadoPrecios(fecha, fallo) {
 // Usa los precios recién leídos sin pisar lo que se haya escrito a mano
 function usarPrecios(datos) {
     // Los que tienen el precio de la tienda sin cambios se ponen al día; los escritos a mano se quedan igual
-    const sinTocar = (id, x) => x.version && (buscarVersion(id, x.version) || {}).precio === parseFloat(x.precio);
-    const extrasAlDia = extras.filter(ex => sinTocar(ex.modelo, ex)), ladosAlDia = lados.filter(l => sinTocar(l.id, l));
+    const alDia = (x, id) => ({ x, id, aplicado: precioNormal(buscarVersion(id, x.version), x.precio) > 0 });
+    const sinTocar = ({ x, id }) => esDeTienda(buscarVersion(id, x.version), x.precio);
+    const extrasAlDia = extras.map(ex => alDia(ex, ex.modelo)).filter(sinTocar), ladosAlDia = lados.map(l => alDia(l, l.id)).filter(sinTocar);
+    // Un descuento ya activado se mantiene mientras la tienda lo siga teniendo
+    const precioNuevo = (v, aplicado) => String(aplicado && v.enLinea ? v.enLinea : v.precio);
+    let modelo = document.getElementById("modelo-select").value;
+    const version = document.getElementById("version-select").value;
+    const precio = document.getElementById("precio-dispositivo");
+    const aplicado = precioNormal(buscarVersion(modelo, version), precio.value) > 0;
     const audio = conImagenes(datos.audio);
     PRECIOS = { ...versionesFijas, ...datos.modelos, ...audio.versiones };
     // Si un modelo que se está comparando ya no viene en la tienda, se conserva para no dejar el lado vacío
     const enUso = MODELOS.Audio.filter(m => lados.some(l => l.id === m.id) && !audio.modelos.some(x => x.id === m.id));
     MODELOS.Audio = [...audio.modelos, ...enUso];
-    extrasAlDia.forEach(ex => { const n = buscarVersion(ex.modelo, ex.version); if (n) ex.precio = String(n.precio); });
-    ladosAlDia.forEach(l => { l.precio = ""; });
-    let modelo = document.getElementById("modelo-select").value;
-    const version = document.getElementById("version-select").value;
-    const precio = document.getElementById("precio-dispositivo");
+    extrasAlDia.forEach(({ x, id, aplicado }) => { const n = buscarVersion(id, x.version); if (n) x.precio = precioNuevo(n, aplicado); });
+    ladosAlDia.forEach(({ x, id, aplicado }) => {
+        const n = buscarVersion(id, x.version);
+        x.precio = n ? precioNuevo(n, aplicado) : "";
+        if (comparadorListo) cajaLado(x).querySelector(".lado-precio").value = x.precio;
+    });
     if (dispositivoActual === "Audio" && !document.getElementById("buscar-audio").value) {
         renderizarModelo(modelo, document.getElementById("modelo-otro").value, version);
         modelo = document.getElementById("modelo-select").value;
@@ -1221,7 +1263,7 @@ function usarPrecios(datos) {
     const automatico = precio.value === precioDeTienda;   // también cuando los dos están vacíos
     const v = buscarVersion(modelo, version) || (automatico && !version ? versionInicial(versionesDe(modelo)) : null);
     pintarVersiones(v ? v.id : "");
-    if (v && automatico) precio.value = precioDeTienda = String(v.precio);
+    if (v && automatico) precio.value = precioDeTienda = precioNuevo(v, aplicado);
     if (extras.length && !document.getElementById("extras-lista").contains(document.activeElement)) renderizarExtras();
     if (comparadorListo) { lados.forEach(l => { llenarModelosLado(l); ponerVersionLado(l, l.version); }); lados.forEach(mostrarLado); actualizarComparador(); }
     pintarDesde();
@@ -1391,11 +1433,11 @@ function ordenarAudio(productos) {
         const color = corte > 0 ? primeraMayuscula(p.title.slice(corte + 3).trim()) : "Estándar";
         const id = sinTildes(nombre).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
         (p.variants || []).forEach(v => {
-            const precio = parseFloat(v.price), antes = parseFloat(v.compare_at_price) || 0;
-            if (!(precio > 0) || precio >= PRECIO_FALSO) return;
+            const { precio, enLinea } = leerPrecio(v);
+            if (!precio) return;
             if (!versiones[id]) { versiones[id] = []; lista.push({ id, nombre, grupo }); }
             if (versiones[id].some(x => x.id === color)) return;
-            versiones[id].push({ id: color, texto: color, oferta: antes > precio, precio, antes: antes > precio ? antes : 0, hay: !!v.available, colores: [] });
+            versiones[id].push({ id: color, texto: color, precio, enLinea, hay: !!v.available, colores: [] });
         });
     });
     return { lista, versiones };
@@ -1410,9 +1452,9 @@ function conImagenes({ lista, versiones }) {
         const fotos = IMAGENES_AUDIO[m.id];
         if (!fotos) return m;
         const igual = (a, b) => sinTildes(a) === sinTildes(b), deTienda = versiones[m.id] || [];
-        const precio = m.precio || Math.max(...deTienda.map(v => v.antes || v.precio));
+        const precio = m.precio || Math.max(...deTienda.map(v => v.precio));
         const primero = fotos.map(f => deTienda.find(v => igual(v.id, f.nombre))
-            || { id: f.nombre, texto: f.nombre, oferta: false, precio, antes: 0, hay: false, colores: [], fijo: !!m.precio });
+            || { id: f.nombre, texto: f.nombre, precio, enLinea: 0, hay: false, colores: [], fijo: !!m.precio });
         todas[m.id] = [...primero, ...deTienda.filter(v => !primero.includes(v))];
         return { ...m, colores: todas[m.id].map(v => fotos.find(f => igual(f.nombre, v.id)) || { nombre: v.texto, muestra: "#c8c8cc" }) };
     });
@@ -1425,7 +1467,7 @@ function elegirColorAudio(m, i) {
     const v = versionesDe(m.id)[i], d = ultimoDetalle.find(x => x.modelo === m && x.precio > 0);
     if (!v || !d) return;
     if (d.extra) {
-        const sinTocar = (buscarVersion(m.id, d.extra.version) || {}).precio === parseFloat(d.extra.precio);
+        const sinTocar = esDeTienda(buscarVersion(m.id, d.extra.version), d.extra.precio);
         d.extra.version = v.id;
         if (sinTocar) d.extra.precio = String(v.precio);
         renderizarExtras();
@@ -1621,7 +1663,7 @@ function renderizarExtras() {
         precio.value = ex.precio;
         precio.addEventListener("input", () => {
             ex.precio = precio.value;
-            pintarNota(notaExtra, buscarVersion(ex.modelo, ex.version), ex.precio);
+            pintarNota(notaExtra, buscarVersion(ex.modelo, ex.version), ex.precio, ponerPrecioExtra);
             const v = parseFloat(precio.value) || 0;
             descGrupo.style.display = v > 0 ? "" : "none";
             etiquetaSel.textContent = v > 0
@@ -1632,7 +1674,7 @@ function renderizarExtras() {
 
         const notaExtra = document.createElement("p");
         notaExtra.className = "precio-nota extra-nota";
-        pintarNota(notaExtra, buscarVersion(ex.modelo, ex.version), ex.precio);
+        pintarNota(notaExtra, buscarVersion(ex.modelo, ex.version), ex.precio, ponerPrecioExtra);
 
         // Descuento del dispositivo adicional ($ o %), se habilita al escribir el precio
         const descGrupo = document.createElement("div");
@@ -1783,7 +1825,7 @@ function cargarOpcion(i) {
 
     renderizarModelo(e.modelo, e.modeloOtro, e.version);
     const ver = buscarVersion(e.modelo, e.version);
-    precioDeTienda = ver && parseFloat(e.precio) === ver.precio ? e.precio : "";
+    precioDeTienda = esDeTienda(ver, e.precio) ? e.precio : "";
     renderizarAccesorios();
     renderizarExtras();
     renderizarOpcionesGarex();
@@ -2416,7 +2458,7 @@ async function mostrarLado(l) {
         l.color = i;
         const v = m.grupo && versionesDe(m.id)[i];
         if (v) {
-            if ((buscarVersion(l.id, l.version) || {}).precio === parseFloat(l.precio)) l.precio = "";
+            if (esDeTienda(buscarVersion(l.id, l.version), l.precio)) l.precio = "";
             ponerVersionLado(l, v.id);
             if (l.version !== v.id) l.version = q(".lado-version").value = v.id;
             actualizarComparador();
@@ -2618,7 +2660,7 @@ function actualizarComparador() {
         s.textContent = " al mes";
         el.appendChild(s);
         el.classList.toggle("vacia", !cuota);
-        caja.querySelector(".lado-oferta").replaceChildren(...[etiquetaDescuento(buscarVersion(l.id, l.version), l.precio)].filter(Boolean));
+        caja.querySelector(".lado-oferta").replaceChildren(...[etiquetaDescuento(precioNormal(buscarVersion(l.id, l.version), l.precio), parseFloat(l.precio))].filter(Boolean));
         caja.querySelector(".lado-crc").textContent = cuota ? `${crc.format(cuota * cambio)} al mes` : "Escribe el precio";
         return cuota;
     });
@@ -2644,7 +2686,7 @@ function cotizarLado(l) {
     const v = buscarVersion(l.id, l.version);
     pintarVersiones(l.version);
     document.getElementById("precio-dispositivo").value = l.precio;
-    precioDeTienda = v && parseFloat(l.precio) === v.precio ? l.precio : "";
+    precioDeTienda = esDeTienda(v, l.precio) ? l.precio : "";
     elegido3D[equipoLado(l).id] = { color: l.color, vista: l.vista };
     document.getElementById("meses").value = mesesComparador;
     actualizarPrecioDispositivo();
@@ -2661,7 +2703,7 @@ function pintarEquipoCliente(d) {
     q("#vista-cabeza .vc-titulo").textContent = d.nombre;
     q("#vista-cabeza .vc-version").textContent = d.titulo !== d.nombre ? d.version : "";
     const oferta = q("#vista-cliente .vc-descuento");
-    if (oferta) oferta.replaceChildren(...[etiquetaDescuento({ antes: d.normal, precio: d.precio }, d.precio)].filter(Boolean));
+    if (oferta) oferta.replaceChildren(...[etiquetaDescuento(d.normal, d.precio)].filter(Boolean));
 }
 
 // Solo el nombre, la cuota, los colones y el plazo. El desglose completo va en el texto de WhatsApp.
