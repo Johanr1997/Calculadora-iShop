@@ -976,7 +976,13 @@ const MODELOS = {
         { id: "iphone-17e", nombre: "iPhone 17e", tamano: 0.9, colores: [
             { nombre: "Rosado", muestra: "#f1d5d5", archivo: "iphone-17e-rosado" },
             { nombre: "Blanco", muestra: "#f5f5f4", archivo: "iphone-17e-blanco" },
-            { nombre: "Negro", muestra: "#363739", archivo: "iphone-17e-negro" }] }
+            { nombre: "Negro", muestra: "#363739", archivo: "iphone-17e-negro" }] },
+        { id: "iphone-16", nombre: "iPhone 16", tamano: 0.89, colores: [
+            { nombre: "Ultramarino", muestra: "#96aaf4", archivo: "iphone-16-ultramarino" },
+            { nombre: "Verde Azulado", muestra: "#a5cfce", archivo: "iphone-16-verde-azulado" },
+            { nombre: "Rosado", muestra: "#f1abd6", archivo: "iphone-16-rosa" },
+            { nombre: "Blanco", muestra: "#f5f5f4", archivo: "iphone-16-blanco" },
+            { nombre: "Negro", muestra: "#444444", archivo: "iphone-16-negro" }] }
     ],
     iPad: [
         { id: "ipad-11", nombre: "iPad 11 (A16)", tamano: 0.86, colores: [
@@ -1001,7 +1007,7 @@ const PRECIO_FALSO = 20000;   // la tienda pone $99,999 a lo que aún no tiene p
 // Cómo llama la tienda a cada modelo (su "tipo de producto") y cuál es aquí. Si cambia un nombre allá, se corrige aquí.
 const TIPOS_TIENDA = {
     "iPhone 18 Pro Max": "iphone-18-pro-max", "iPhone 18 Pro": "iphone-18-pro", "iPhone Duo": "iphone-duo", "iPhone Air": "iphone-air",
-    "iPhone 17 Pro Max": "iphone-17-pro-max", "iPhone 17 Pro": "iphone-17-pro", "iPhone 17": "iphone-17", "iPhone 17e": "iphone-17e",
+    "iPhone 17 Pro Max": "iphone-17-pro-max", "iPhone 17 Pro": "iphone-17-pro", "iPhone 17": "iphone-17", "iPhone 17e": "iphone-17e", "Apple iPhone 16": "iphone-16", "iPhone 16": "iphone-16",
     "iPad 11 (A16)": "ipad-11", "iPad Air 11": "ipad-air-11", "iPad Air 13": "ipad-air-13",
     "iPad Pro 11": "ipad-pro-11", "iPad Pro 13": "ipad-pro-13", "iPad mini A20 Pro": "ipad-mini",
     "MacBook Neo": "macbook-neo", "MacBook Air 13": "macbook-air-13", "MacBook Air 15": "macbook-air-15",
@@ -2310,6 +2316,7 @@ const CARACTERISTICAS = {
     "iphone-17-pro": { "Pantalla": "6.3″ OLED", "Pantalla fluida": "ProMotion, hasta 120 Hz", "Chip": "A19 Pro", "Cámaras traseras": "3 de 48 MP: principal, ultra gran angular y teleobjetivo", "Zoom óptico": "0.5x, 1x, 2x, 4x y 8x", "Cámara frontal": "18 MP", "Batería": "Hasta 31 h de video", "Desbloqueo": "Face ID", "Material": "Aluminio", "Tarjeta SIM": "SIM física y eSIM", "Resistencia al agua": "IP68, hasta 6 m", "Peso": "204 g", "Almacenamiento": "256 GB a 1 TB" },
     "iphone-17": { "Pantalla": "6.3″ OLED", "Pantalla fluida": "ProMotion, hasta 120 Hz", "Chip": "A19", "Cámaras traseras": "2 de 48 MP: principal y ultra gran angular", "Zoom óptico": "0.5x, 1x y 2x", "Cámara frontal": "18 MP", "Batería": "Hasta 30 h de video", "Desbloqueo": "Face ID", "Material": "Aluminio", "Tarjeta SIM": "SIM física y eSIM", "Resistencia al agua": "IP68, hasta 6 m", "Peso": "177 g", "Almacenamiento": "256 o 512 GB" },
     "iphone-17e": { "Pantalla": "6.1″ OLED", "Pantalla fluida": "No", "Chip": "A19", "Cámaras traseras": "1 de 48 MP", "Zoom óptico": "1x y 2x", "Cámara frontal": "12 MP", "Batería": "Hasta 26 h de video", "Desbloqueo": "Face ID", "Material": "Aluminio", "Tarjeta SIM": "SIM física y eSIM", "Resistencia al agua": "IP68, hasta 6 m", "Peso": "170 g", "Almacenamiento": "256 o 512 GB" },
+    "iphone-16": { "Pantalla": "6.1″ OLED", "Pantalla fluida": "No", "Chip": "A18", "Cámaras traseras": "2: principal de 48 MP y ultra gran angular de 12 MP", "Zoom óptico": "0.5x, 1x y 2x", "Cámara frontal": "12 MP", "Batería": "Hasta 22 h de video", "Desbloqueo": "Face ID", "Material": "Aluminio", "Tarjeta SIM": "SIM física y eSIM", "Resistencia al agua": "IP68, hasta 6 m", "Peso": "170 g", "Almacenamiento": "128 GB" },
     // Mac
     "macbook-neo": { "Pantalla": "13″ Liquid Retina", "Pantalla fluida": "No", "Pantalla táctil": "No", "Chip": "A18 Pro", "Memoria": "8 GB", "Almacenamiento": "256 o 512 GB", "Batería": "Hasta 16 h de video", "Cámara frontal": "1080p", "Puertos": "2 USB‑C", "Desbloqueo": "Touch ID en el modelo de 512 GB", "Peso": "1.23 kg" },
     "macbook-air-13": { "Pantalla": "13.6″ Liquid Retina", "Pantalla fluida": "No", "Pantalla táctil": "No", "Chip": "M5", "Memoria": "16 a 32 GB", "Almacenamiento": "512 GB a 4 TB", "Batería": "Hasta 18 h de video", "Cámara frontal": "12 MP", "Puertos": "2 Thunderbolt", "Desbloqueo": "Touch ID", "Peso": "1.23 kg" },
