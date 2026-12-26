@@ -1020,9 +1020,9 @@ const MEMORIA_MAC = {
 };
 // Equipos que no están en la tienda en línea: su precio se escribe aquí y no se actualiza solo.
 // Si la tienda los empieza a vender, se usa el de la tienda.
-const PRECIOS_FIJOS = { "iphone-air": 1439 };
-const versionesFijas = Object.fromEntries(Object.entries(PRECIOS_FIJOS).map(([id, precio]) =>
-    [id, [{ id: "Estándar", texto: "Estándar", fijo: true, oferta: false, precio, antes: 0, hay: true, colores: [] }]]));
+const PRECIOS_FIJOS = { "iphone-air": { "256 GB": 1439, "512 GB": 1619 } };
+const versionesFijas = Object.fromEntries(Object.entries(PRECIOS_FIJOS).map(([id, versiones]) =>
+    [id, Object.entries(versiones).map(([texto, precio]) => ({ id: texto, texto, fijo: true, oferta: false, precio, antes: 0, hay: true, colores: [] }))]));
 let PRECIOS = { ...versionesFijas };        // { "iphone-18-pro": [{ id, texto, oferta, precio, antes, hay, colores }] }
 let precioDeTienda = ""; // lo último que se llenó solo en el precio, para saber si se cambió a mano
 
@@ -1148,9 +1148,7 @@ function pintarNota(el, v, precio) {
     }
     const descuento = etiquetaDescuento(v, precio);
     if (descuento) el.appendChild(descuento);
-    el.append(v.fijo ? "No está en la tienda en línea: este precio no se actualiza solo."
-        : !v.hay ? "Agotado en la tienda en línea."
-        : v.colores.length ? `En la tienda en línea hay: ${v.colores.join(", ")}.` : "Disponible en la tienda en línea.");
+    if (v.fijo) el.append("Este precio no se actualiza solo.");
 }
 
 function pintarNotaPrecio() {
