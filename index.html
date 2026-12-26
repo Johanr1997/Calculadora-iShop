@@ -1265,7 +1265,26 @@ const GRUPOS_AUDIO = [
 ];
 // Colores de cada modelo de audio y su foto (fotos/<foto>.webp). El nombre debe ser igual al color de la tienda.
 // Un color que la tienda no publica también aparece, con el mismo precio del modelo. Sin "foto" sale solo el color.
+// Los Live 680BT y 680NC son iguales por fuera: usan las mismas fotos
+const COLORES_LIVE_680 = [
+        { nombre: "Negro", muestra: "#2c2b2c", foto: "jbl-live-680-negro" },
+        { nombre: "Azul", muestra: "#333a63", foto: "jbl-live-680-azul" },
+        { nombre: "Verde", muestra: "#446a5b", foto: "jbl-live-680-verde" },
+        { nombre: "Lavanda", muestra: "#a593c0", foto: "jbl-live-680-lavanda" },
+        { nombre: "Naranja", muestra: "#c46d48", foto: "jbl-live-680-naranja" },
+        { nombre: "Beige", muestra: "#c4baa9", foto: "jbl-live-680-beige" },
+        { nombre: "Blanco", muestra: "#ececec", foto: "jbl-live-680-blanco" }];
 const IMAGENES_AUDIO = {
+    "jbl-live-680bt": COLORES_LIVE_680,
+    "jbl-live-680nc": COLORES_LIVE_680,
+    "jbl-live-780nc": [
+        { nombre: "Negro", muestra: "#2c2b2c", foto: "jbl-live-780nc-negro" },
+        { nombre: "Azul", muestra: "#333a63", foto: "jbl-live-780nc-azul" },
+        { nombre: "Verde", muestra: "#446a5b", foto: "jbl-live-780nc-verde" },
+        { nombre: "Lavanda", muestra: "#a593c0", foto: "jbl-live-780nc-lavanda" },
+        { nombre: "Naranja", muestra: "#c46d48", foto: "jbl-live-780nc-naranja" },
+        { nombre: "Beige", muestra: "#c4baa9", foto: "jbl-live-780nc-beige" },
+        { nombre: "Blanco", muestra: "#ececec", foto: "jbl-live-780nc-blanco" }],
     "bose-soundlink-flex-ii": [
         { nombre: "Negro", muestra: "#3a3a3c", foto: "bose-soundlink-flex-ii-negro" },
         { nombre: "Azul Oscuro", muestra: "#12384a", foto: "bose-soundlink-flex-ii-azul-oscuro" },
@@ -1345,6 +1364,10 @@ const IMAGENES_AUDIO = {
         { nombre: "Negro/Latón", muestra: "#2b2723", foto: "marshall-emberton-iii-negro-laton" },
         { nombre: "Crema", muestra: "#ddd0ba", foto: "marshall-emberton-iii-crema" }]
 };
+// Audio que se vende pero no está en la página de la tienda. Su precio no se actualiza solo; si la tienda lo publica, manda el de ella.
+const AUDIO_FIJO = [
+    { id: "jbl-live-680nc", nombre: "JBL Live 680NC", grupo: "Audífonos de diadema", precio: 129 }
+];
 MODELOS.Audio = [];
 
 const sinTildes = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -1375,21 +1398,21 @@ function ordenarAudio(productos) {
             versiones[id].push({ id: color, texto: color, oferta: antes > precio, precio, antes: antes > precio ? antes : 0, hay: !!v.available, colores: [] });
         });
     });
-    const orden = g => GRUPOS_AUDIO.findIndex(x => x[0] === g);
-    lista.sort((a, b) => orden(a.grupo) - orden(b.grupo) || a.nombre.localeCompare(b.nombre, "es", { numeric: true }));
     return { lista, versiones };
 }
 
 // Junta la lista de la tienda con las fotos: un color por cada versión, en el mismo orden
 function conImagenes({ lista, versiones }) {
-    const todas = { ...versiones };
-    const modelos = lista.map(m => {
+    const todas = { ...versiones }, orden = g => GRUPOS_AUDIO.findIndex(x => x[0] === g);
+    const fijos = AUDIO_FIJO.filter(f => !versiones[f.id]);
+    const completa = [...lista, ...fijos].sort((a, b) => orden(a.grupo) - orden(b.grupo) || a.nombre.localeCompare(b.nombre, "es", { numeric: true }));
+    const modelos = completa.map(m => {
         const fotos = IMAGENES_AUDIO[m.id];
         if (!fotos) return m;
-        const igual = (a, b) => sinTildes(a) === sinTildes(b), deTienda = versiones[m.id];
-        const precio = Math.max(...deTienda.map(v => v.antes || v.precio));
+        const igual = (a, b) => sinTildes(a) === sinTildes(b), deTienda = versiones[m.id] || [];
+        const precio = m.precio || Math.max(...deTienda.map(v => v.antes || v.precio));
         const primero = fotos.map(f => deTienda.find(v => igual(v.id, f.nombre))
-            || { id: f.nombre, texto: f.nombre, oferta: false, precio, antes: 0, hay: false, colores: [] });
+            || { id: f.nombre, texto: f.nombre, oferta: false, precio, antes: 0, hay: false, colores: [], fijo: !!m.precio });
         todas[m.id] = [...primero, ...deTienda.filter(v => !primero.includes(v))];
         return { ...m, colores: todas[m.id].map(v => fotos.find(f => igual(f.nombre, v.id)) || { nombre: v.texto, muestra: "#c8c8cc" }) };
     });
