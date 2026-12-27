@@ -984,11 +984,11 @@ const GIRO_VERTICAL = "-90deg 0deg 0deg";
 // "tamano" es qué tan grande se ve cada equipo al lado de otros de su misma categoría (solo en Comparar)
 const MODELOS = {
     AirPods: [
-        { id: "airpods-5", nombre: "AirPods 5", orbita: "20deg 78deg auto", exposicion: 0.65, colores: [
+        { id: "airpods-5", nombre: "AirPods 5", orbita: "20deg 78deg auto", exposicion: 0.8, colores: [
             { nombre: "Blanco", muestra: "#f7f7f7", archivo: "airpods-5" }] },
-        { id: "airpods-pro-3", nombre: "AirPods Pro 3", orbita: "20deg 78deg auto", exposicion: 0.65, colores: [
+        { id: "airpods-pro-3", nombre: "AirPods Pro 3", orbita: "20deg 78deg auto", exposicion: 0.8, colores: [
             { nombre: "Blanco", muestra: "#f7f7f7", archivo: "airpods-pro" }] },
-        { id: "airpods-max-2", nombre: "AirPods Max 2", orbita: "20deg 80deg 118%", exposicion: 0.75, colores: [
+        { id: "airpods-max-2", nombre: "AirPods Max 2", orbita: "20deg 80deg 118%", colores: [
             { nombre: "Azul", muestra: "#bcd6e6", archivo: "airpods-max-azul" },
             { nombre: "Medianoche", muestra: "#343a45", archivo: "airpods-max-medianoche" },
             { nombre: "Naranja", muestra: "#f0a486", archivo: "airpods-max-naranja" },
@@ -1035,33 +1035,33 @@ const MODELOS = {
     ],
     iPhone: [
         { id: "iphone-18-pro-max", nombre: "iPhone 18 Pro Max", tamano: 1, colores: [
-            { nombre: "Borgoña", muestra: "#5a2a35", archivo: "iphone-18-pro-max-burgundy" },
+            { nombre: "Borgoña", muestra: "#5a2a35", archivo: "iphone-18-pro-max-burgundy", estudio: true },
             { nombre: "Glaciar", muestra: "#a9b5d8", archivo: "iphone-18-pro-max-glacier" },
             { nombre: "Plata", muestra: "#e3e4e5", archivo: "iphone-18-pro-max-silver" },
-            { nombre: "Negro", muestra: "#2b2b2d", archivo: "iphone-18-pro-max-black" }] },
+            { nombre: "Negro", muestra: "#2b2b2d", archivo: "iphone-18-pro-max-black", estudio: true }] },
         { id: "iphone-18-pro", nombre: "iPhone 18 Pro", tamano: 0.9, colores: [
-            { nombre: "Borgoña", muestra: "#5a2a35", archivo: "iphone-18-pro-burgundy" },
+            { nombre: "Borgoña", muestra: "#5a2a35", archivo: "iphone-18-pro-burgundy", estudio: true },
             { nombre: "Glaciar", muestra: "#a9b5d8", archivo: "iphone-18-pro-glacier" },
             { nombre: "Plata", muestra: "#e3e4e5", archivo: "iphone-18-pro-silver" },
-            { nombre: "Negro", muestra: "#2b2b2d", archivo: "iphone-18-pro-black" }] },
+            { nombre: "Negro", muestra: "#2b2b2d", archivo: "iphone-18-pro-black", estudio: true }] },
         { id: "iphone-duo", nombre: "iPhone Duo", tamano: 0.9,
             vistas: [{ nombre: "Cerrado", sufijo: "-closed" }, { nombre: "Abierto", sufijo: "-landscape" }],
             colores: [
-            { nombre: "Cielo Nocturno", muestra: "#14273c", archivo: "iphone-duo-night-sky" },
+            { nombre: "Cielo Nocturno", muestra: "#14273c", archivo: "iphone-duo-night-sky", estudio: true },
             { nombre: "Blanco Estrella", muestra: "#f4f0e8", archivo: "iphone-duo-star-white" }] },
         { id: "iphone-air", nombre: "iPhone Air", tamano: 0.9, colores: [
             { nombre: "Azul Cielo", muestra: "#dbe8f0", archivo: "iphone-air-azul-cielo" },
             { nombre: "Oro Claro", muestra: "#f3e9d2", archivo: "iphone-air-oro-claro" },
             { nombre: "Blanco Nube", muestra: "#f7f7f6", archivo: "iphone-air-blanco-nube" },
-            { nombre: "Negro Espacial", muestra: "#29292b", archivo: "iphone-air-negro-espacial" }] },
+            { nombre: "Negro Espacial", muestra: "#29292b", archivo: "iphone-air-negro-espacial", estudio: true }] },
         { id: "iphone-17-pro-max", nombre: "iPhone 17 Pro Max", tamano: 1, colores: [
-            { nombre: "Naranja Cósmico", muestra: "#f28a48", archivo: "iphone-17-pro-max-naranja-cosmico" },
-            { nombre: "Azul Profundo", muestra: "#3b4159", archivo: "iphone-17-pro-max-azul-profundo" },
-            { nombre: "Plata", muestra: "#e3e4e5", archivo: "iphone-17-pro-max-plata" }] },
+            { nombre: "Naranja Cósmico", muestra: "#f28a48", archivo: "iphone-17-pro-max-naranja-cosmico", exposicion: 1.05 },
+            { nombre: "Azul Profundo", muestra: "#3b4159", archivo: "iphone-17-pro-max-azul-profundo", exposicion: 0.9 },
+            { nombre: "Plata", muestra: "#e3e4e5", archivo: "iphone-17-pro-max-plata", exposicion: 0.95 }] },
         { id: "iphone-17-pro", nombre: "iPhone 17 Pro", tamano: 0.9, colores: [
-            { nombre: "Naranja Cósmico", muestra: "#f28a48", archivo: "iphone-17-pro-naranja-cosmico" },
-            { nombre: "Azul Profundo", muestra: "#3b4159", archivo: "iphone-17-pro-azul-profundo" },
-            { nombre: "Plata", muestra: "#e3e4e5", archivo: "iphone-17-pro-plata" }] },
+            { nombre: "Naranja Cósmico", muestra: "#f28a48", archivo: "iphone-17-pro-naranja-cosmico", exposicion: 1.05 },
+            { nombre: "Azul Profundo", muestra: "#3b4159", archivo: "iphone-17-pro-azul-profundo", exposicion: 0.9 },
+            { nombre: "Plata", muestra: "#e3e4e5", archivo: "iphone-17-pro-plata", exposicion: 0.95 }] },
         { id: "iphone-17", nombre: "iPhone 17", tamano: 0.9, colores: [
             { nombre: "Lavanda", muestra: "#ddd0ec", archivo: "iphone-17-lavanda" },
             { nombre: "Salvia", muestra: "#c1cca4", archivo: "iphone-17-salvia" },
@@ -1073,11 +1073,11 @@ const MODELOS = {
             { nombre: "Blanco", muestra: "#f5f5f4", archivo: "iphone-17e-blanco" },
             { nombre: "Negro", muestra: "#363739", archivo: "iphone-17e-negro" }] },
         { id: "iphone-16", nombre: "iPhone 16", tamano: 0.89, colores: [
-            { nombre: "Ultramarino", muestra: "#96aaf4", archivo: "iphone-16-ultramarino" },
-            { nombre: "Verde Azulado", muestra: "#a5cfce", archivo: "iphone-16-verde-azulado" },
-            { nombre: "Rosado", muestra: "#f1abd6", archivo: "iphone-16-rosa" },
+            { nombre: "Ultramarino", muestra: "#96aaf4", archivo: "iphone-16-ultramarino", exposicion: 0.9 },
+            { nombre: "Verde Azulado", muestra: "#a5cfce", archivo: "iphone-16-verde-azulado", exposicion: 0.9 },
+            { nombre: "Rosado", muestra: "#f1abd6", archivo: "iphone-16-rosa", exposicion: 0.9 },
             { nombre: "Blanco", muestra: "#f5f5f4", archivo: "iphone-16-blanco" },
-            { nombre: "Negro", muestra: "#444444", archivo: "iphone-16-negro" }] }
+            { nombre: "Negro", muestra: "#444444", archivo: "iphone-16-negro", exposicion: 0.9 }] }
     ],
     iPad: [
         { id: "ipad-11", nombre: "iPad 11 (A16)", tamano: 0.86, colores: [
@@ -2455,34 +2455,9 @@ function actualizarDisponibilidad3D() {
     if (vistaActual === "cliente") mostrarEquipo3D();
 }
 
-// Luz de estudio: paneles a los lados que dibujan el borde del equipo y una luz suave de frente.
-// Las Mac se quedan con la luz pareja, porque el estudio les aclara la pantalla.
+// Todos los equipos llevan una luz pareja, que respeta su color real. En "exposicion" va la intensidad que iguala
+// el color de las fotos. Solo los colores más oscuros ("estudio") usan la luz de estudio, que les dibuja el borde.
 const LUZ_ESTUDIO = "visor/estudio.hdr";
-const usaEstudio = m => !MODELOS.MacBook.includes(m);
-// Los iPhone blancos o plata llevan menos luz, para que no se pierdan contra la tarjeta blanca
-const esClaro = hex => [1, 3, 5].every(i => parseInt(hex.slice(i, i + 2), 16) > 215);
-// Transparencias de los archivos originales de Apple (material: opacidad). Al convertirlos se perdieron y las piezas de
-// las cámaras y del flash quedaron opacas. Los primeros cinco son el vidrio del lente: aquí va más oscuro que en el
-// original (0.01 a 0.1) para que se vea ahumado, como lo dibuja Apple con sus reflejos.
-const VIDRIO_LENTE = 0.5;
-const TRANSPARENCIAS = {
-    obqsXOwHbuntmdg: VIDRIO_LENTE, XccLaGnCDFGNfvA: VIDRIO_LENTE, LAOpDrhMLDlQIzm: VIDRIO_LENTE, XbIMcOXQPgioTJH: VIDRIO_LENTE, VnRXIqfJGJZbeXY: VIDRIO_LENTE,
-    rWTUuVcPAAIaxme: 0.175, vmHtEpzvjsKvWzR: 0.7, EHAmTpuIZfuQlCx: 0.2, VHayjpcemEFwuHx: 0.2, vHOOXzHCgZxAnwZ: 0.4,
-    IxiedJEUxrDhLIX: 0.3, clyywHGzrfYijMF: 0.175, lBQHEyACJPuljkC: 0.7, jDXRoUFCbrErXaJ: 0.2, jRmiBEonIhUrivQ: 0.2,
-    yYDPOMfjgbWSYYo: 0.5, oKEipclYWPpUKiP: 0.25, VvBkqoXhPuRQSUd: 0.2, wICDXtrEMzZWvZY: 0.2, vGjIKDWbUleDXrA: 0.5,
-    IQfpoXuwllwMZgX: 0.2, VhajVEosMxrmDGk: 0.2, xsPKrMkyUgIlUIZ: 0.7, wVjTyqwIKEfgsSj: 0.175, QNVgElTAihcVglL: 0.2,
-    EkNSoqTiaPcHMjg: 0.2, aLnAxfhBhwBacqz: 0.2, EfFHQzCLiwQIPsn: 0.175, siaySzyKEhPBGXo: 0.5, ZdlykFGlVXrMgnF: 0.175,
-    VKnKoHfJjSdRybB: 0.01, lncqqAffdcKCPyc: 0.4
-};
-function ponerTransparencias(v) {
-    v.model.materials.forEach(x => {
-        const opacidad = TRANSPARENCIAS[x.name.split(".")[0]];
-        if (!opacidad) return;
-        const [r, g, b] = x.pbrMetallicRoughness.baseColorFactor;
-        x.setAlphaMode("BLEND");
-        x.pbrMetallicRoughness.setBaseColorFactor([r, g, b, opacidad]);
-    });
-}
 
 // Al llegar un equipo nuevo, da un giro corto hasta su ángulo inicial
 const GIRO_ENTRADA = 55;
@@ -2504,7 +2479,7 @@ async function crearVisor(escena, estado) {
         "shadow-intensity": "0.8", "shadow-softness": "0.9"
     };
     Object.keys(atributos).forEach(k => v.setAttribute(k, atributos[k]));
-    v.addEventListener("load", () => { estado.textContent = ""; ponerTransparencias(v); girarEntrada(v); });
+    v.addEventListener("load", () => { estado.textContent = ""; girarEntrada(v); });
     v.addEventListener("error", () => { if (v.style.display !== "none") estado.textContent = "No se pudo cargar el modelo 3D."; });
     escena.prepend(v);
     return v;
@@ -2515,13 +2490,13 @@ function ponerModelo(v, m, color, archivo, acomodar) {
     if (acomodar) {
         v.setAttribute("orientation", m.giro || "0deg 0deg 0deg");
         const orbita = m.orbita || "200deg 80deg auto";
-        v.setAttribute("environment-image", usaEstudio(m) ? LUZ_ESTUDIO : "neutral");
         clearTimeout(v.finGiro);
         v.orbitaFinal = sinMovimiento.matches ? "" : orbita;
         v.setAttribute("camera-orbit", v.orbitaFinal ? orbita.replace(/^-?[\d.]+/, g => +g - GIRO_ENTRADA) : orbita);
         if (v.resetTurntableRotation) { v.resetTurntableRotation(); v.jumpCameraToGoal(); }
     }
-    v.setAttribute("exposure", m.exposicion || (!usaEstudio(m) || MODELOS.iPad.includes(m) ? 1.1 : esClaro(color.muestra) ? 0.8 : 1));
+    v.setAttribute("environment-image", color.estudio ? LUZ_ESTUDIO : "neutral");
+    v.setAttribute("exposure", color.exposicion || m.exposicion || (color.estudio ? 1 : 1.1));
     v.setAttribute("alt", `${m.nombre} color ${color.nombre} en 3D`);
     v.setAttribute("src", archivo);
 }
