@@ -985,6 +985,9 @@ const COLORES_MACBOOK_PROLED = [
 const ORBITA_FRENTE = "25deg 75deg auto";
 // "giro" endereza un 3D que viene acostado (iPad Air y iPad Pro).
 const GIRO_VERTICAL = "-90deg 0deg 0deg";
+// iPad Air y iPad Pro se pueden ver solos o puestos en su Magic Keyboard. "tamano" es el del conjunto, para Comparar.
+const vistasTeclado = tamano => [{ nombre: "Solo iPad", corto: "iPad", sufijo: "" },
+    { nombre: "Con Magic Keyboard", sufijo: "-teclado", corto: "Con teclado", orbita: "28deg 68deg 94%", exposicion: 0.85, tamano, nota: "Magic Keyboard aparte" }];
 // "tamano" es qué tan grande se ve cada equipo al lado de otros de su misma categoría (solo en Comparar)
 const MODELOS = {
     AirPods: [
@@ -1089,10 +1092,10 @@ const MODELOS = {
             { nombre: "Rosado", muestra: "#ee5f77", archivo: "ipad-rosada" },
             { nombre: "Amarillo", muestra: "#f6d774", archivo: "ipad-amarilla" },
             { nombre: "Plata", muestra: "#e3e4e5", archivo: "ipad-plata" }] },
-        { id: "ipad-air-11", nombre: "iPad Air 11\"", tamano: 0.86, giro: GIRO_VERTICAL, colores: COLORES_IPAD_AIR },
-        { id: "ipad-air-13", nombre: "iPad Air 13\"", tamano: 1, giro: GIRO_VERTICAL, colores: COLORES_IPAD_AIR },
-        { id: "ipad-pro-11", nombre: "iPad Pro 11\"", tamano: 0.86, giro: GIRO_VERTICAL, colores: COLORES_IPAD_PRO },
-        { id: "ipad-pro-13", nombre: "iPad Pro 13\"", tamano: 1, giro: GIRO_VERTICAL, colores: COLORES_IPAD_PRO },
+        { id: "ipad-air-11", nombre: "iPad Air 11\"", tamano: 0.86, giro: GIRO_VERTICAL, vistas: vistasTeclado(1.5), colores: COLORES_IPAD_AIR },
+        { id: "ipad-air-13", nombre: "iPad Air 13\"", tamano: 1, giro: GIRO_VERTICAL, vistas: vistasTeclado(1.75), colores: COLORES_IPAD_AIR },
+        { id: "ipad-pro-11", nombre: "iPad Pro 11\"", tamano: 0.86, giro: GIRO_VERTICAL, vistas: vistasTeclado(1.5), colores: COLORES_IPAD_PRO },
+        { id: "ipad-pro-13", nombre: "iPad Pro 13\"", tamano: 1, giro: GIRO_VERTICAL, vistas: vistasTeclado(1.75), colores: COLORES_IPAD_PRO },
         { id: "ipad-mini", nombre: "iPad mini", tamano: 0.7, colores: COLORES_IPAD_MINI }
     ]
 };
@@ -2504,22 +2507,26 @@ async function crearVisor(escena, estado) {
 }
 
 // Pone un modelo en el visor. "acomodar" lleva la cámara a su ángulo inicial (al cambiar de equipo, no de color)
-function ponerModelo(v, m, color, archivo, acomodar) {
+function ponerModelo(v, m, color, archivo, acomodar, vista) {
     if (acomodar) {
         v.setAttribute("orientation", m.giro || "0deg 0deg 0deg");
-        const orbita = m.orbita || "200deg 80deg auto";
+        const orbita = vista.orbita || m.orbita || "200deg 80deg auto";
         clearTimeout(v.finGiro);
         v.orbitaFinal = sinMovimiento.matches ? "" : orbita;
         v.setAttribute("camera-orbit", v.orbitaFinal ? orbita.replace(/^-?[\d.]+/, g => +g - GIRO_ENTRADA) : orbita);
         if (v.resetTurntableRotation) { v.resetTurntableRotation(); v.jumpCameraToGoal(); }
     }
     v.setAttribute("environment-image", color.estudio ? LUZ_ESTUDIO : "neutral");
-    v.setAttribute("exposure", color.exposicion || m.exposicion || (color.estudio ? 1 : 1.1));
+    v.setAttribute("exposure", vista.exposicion || color.exposicion || m.exposicion || (color.estudio ? 1 : 1.1));
     v.setAttribute("alt", `${m.nombre} color ${color.nombre} en 3D`);
     v.setAttribute("src", archivo);
 }
 
 const archivoDe = (m, sel) => `modelos/${m.colores[sel.color].archivo}${m.vistas ? m.vistas[sel.vista].sufijo : ""}.glb`;
+
+const vistaDe = (m, sel) => (m.vistas || [])[sel.vista] || {};
+const encuadreDe = (m, sel) => vistaDe(m, sel).orbita ? vistaDe(m, sel) : m;   // al cambiar, la cámara se acomoda de nuevo
+const textoColor = (m, sel, color) => color.nombre + (vistaDe(m, sel).nota ? ` · ${vistaDe(m, sel).nota}` : "");
 
 // Dibuja una fila de botones (colores, vistas o equipos)
 function pintarBotones(cont, clase, lista, activo, alTocar, pintar) {
@@ -2574,7 +2581,7 @@ function mostrarEquipo3D() {
     if (m.grupo && detalle) sel.color = Math.max(0, colorDeVersion(m, detalle.idVersion) >= 0 ? colorDeVersion(m, detalle.idVersion) : sel.color);
     const color = m.colores[sel.color] || m.colores[0];
     if (detalle) pintarEquipoCliente(detalle);
-    document.getElementById("v3d-nombre").textContent = color.nombre;
+    document.getElementById("v3d-nombre").textContent = textoColor(m, sel, color);
 
     const equipos = equiposCon3D();
     const $ = id => document.getElementById(id);
@@ -2596,8 +2603,8 @@ function mostrarEquipo3D() {
     if (archivo === archivo3D) return;
     archivo3D = archivo;
     document.getElementById("v3d-estado").textContent = "Cargando 3D…";
-    ponerModelo(visor3D, m, color, archivo, orbitaDe3D !== m);
-    orbitaDe3D = m;
+    ponerModelo(visor3D, m, color, archivo, orbitaDe3D !== encuadreDe(m, sel), vistaDe(m, sel));
+    orbitaDe3D = encuadreDe(m, sel);
 }
 
 // ---------- COMPARADOR DE DOS EQUIPOS ----------
@@ -2712,7 +2719,7 @@ async function mostrarLado(l) {
     if (colorDeVersion(m, l.version) >= 0) l.color = colorDeVersion(m, l.version);
     const color = m.colores[l.color];
     q("h2").textContent = buscarModelo(l.dev, l.id).nombre;
-    q(".v3d-nombre").textContent = color.nombre;
+    q(".v3d-nombre").textContent = textoColor(m, l, color);
     pintarBotones(q(".v3d-colores"), "v3d-color", m.colores, l.color, (x, i) => {
         l.color = i;
         const v = m.grupo && versionesDe(m.id)[i];
@@ -2725,7 +2732,7 @@ async function mostrarLado(l) {
         mostrarLado(l);
     }, botonColor);
     if (m.medidas) pintarBotones(q(".lado-vistas"), "v3d-opcion", m.medidas, l.medida, (x, i) => { l.medida = i; if (l.version) { l.precio = ""; ponerVersionLado(l); } mostrarLado(l); actualizarComparador(); }, botonTexto);
-    else pintarBotones(q(".lado-vistas"), "v3d-opcion", m.vistas || [], l.vista, (x, i) => { l.vista = i; mostrarLado(l); }, botonTexto);
+    else pintarBotones(q(".lado-vistas"), "v3d-opcion", (m.vistas || []).map(x => ({ nombre: x.corto || x.nombre })), l.vista, (x, i) => { l.vista = i; mostrarLado(l); }, botonTexto);
     ajustarTamanos();
     pintarCaracteristicas();
 
@@ -2755,8 +2762,8 @@ async function mostrarLado(l) {
     if (archivo === l.archivo) return;
     l.archivo = archivo;
     estado.textContent = "Cargando 3D…";
-    ponerModelo(l.visor, m, color, archivo, l.orbitaDe !== m);
-    l.orbitaDe = m;
+    ponerModelo(l.visor, m, color, archivo, l.orbitaDe !== encuadreDe(m, l), vistaDe(m, l));
+    l.orbitaDe = encuadreDe(m, l);
 }
 
 function elegirPlazoComparador(n) {
