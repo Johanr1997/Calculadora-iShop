@@ -2461,12 +2461,26 @@ const LUZ_ESTUDIO = "visor/estudio.hdr";
 const usaEstudio = m => !MODELOS.MacBook.includes(m);
 // Los iPhone blancos o plata llevan menos luz, para que no se pierdan contra la tarjeta blanca
 const esClaro = hex => [1, 3, 5].every(i => parseInt(hex.slice(i, i + 2), 16) > 215);
-// El vidrio de las cámaras viene como un disco negro que tapa los lentes: se vuelve transparente
-const VIDRIOS_CAMARA = ["obqsXOwHbuntmdg", "obqsXOwHbuntmdg.001", "XccLaGnCDFGNfvA", "LAOpDrhMLDlQIzm", "XbIMcOXQPgioTJH", "VnRXIqfJGJZbeXY"];
-function destaparCamaras(v) {
-    v.model.materials.filter(x => VIDRIOS_CAMARA.includes(x.name)).forEach(x => {
+// Transparencias de los archivos originales de Apple (material: opacidad). Al convertirlos se perdieron y las piezas de
+// las cámaras y del flash quedaron opacas. Los primeros cinco son el vidrio del lente: aquí va más oscuro que en el
+// original (0.01 a 0.1) para que se vea ahumado, como lo dibuja Apple con sus reflejos.
+const VIDRIO_LENTE = 0.5;
+const TRANSPARENCIAS = {
+    obqsXOwHbuntmdg: VIDRIO_LENTE, XccLaGnCDFGNfvA: VIDRIO_LENTE, LAOpDrhMLDlQIzm: VIDRIO_LENTE, XbIMcOXQPgioTJH: VIDRIO_LENTE, VnRXIqfJGJZbeXY: VIDRIO_LENTE,
+    rWTUuVcPAAIaxme: 0.175, vmHtEpzvjsKvWzR: 0.7, EHAmTpuIZfuQlCx: 0.2, VHayjpcemEFwuHx: 0.2, vHOOXzHCgZxAnwZ: 0.4,
+    IxiedJEUxrDhLIX: 0.3, clyywHGzrfYijMF: 0.175, lBQHEyACJPuljkC: 0.7, jDXRoUFCbrErXaJ: 0.2, jRmiBEonIhUrivQ: 0.2,
+    yYDPOMfjgbWSYYo: 0.5, oKEipclYWPpUKiP: 0.25, VvBkqoXhPuRQSUd: 0.2, wICDXtrEMzZWvZY: 0.2, vGjIKDWbUleDXrA: 0.5,
+    IQfpoXuwllwMZgX: 0.2, VhajVEosMxrmDGk: 0.2, xsPKrMkyUgIlUIZ: 0.7, wVjTyqwIKEfgsSj: 0.175, QNVgElTAihcVglL: 0.2,
+    EkNSoqTiaPcHMjg: 0.2, aLnAxfhBhwBacqz: 0.2, EfFHQzCLiwQIPsn: 0.175, siaySzyKEhPBGXo: 0.5, ZdlykFGlVXrMgnF: 0.175,
+    VKnKoHfJjSdRybB: 0.01, lncqqAffdcKCPyc: 0.4
+};
+function ponerTransparencias(v) {
+    v.model.materials.forEach(x => {
+        const opacidad = TRANSPARENCIAS[x.name.split(".")[0]];
+        if (!opacidad) return;
+        const [r, g, b] = x.pbrMetallicRoughness.baseColorFactor;
         x.setAlphaMode("BLEND");
-        x.pbrMetallicRoughness.setBaseColorFactor([0, 0, 0, 0.2]);
+        x.pbrMetallicRoughness.setBaseColorFactor([r, g, b, opacidad]);
     });
 }
 
@@ -2490,7 +2504,7 @@ async function crearVisor(escena, estado) {
         "shadow-intensity": "0.8", "shadow-softness": "0.9"
     };
     Object.keys(atributos).forEach(k => v.setAttribute(k, atributos[k]));
-    v.addEventListener("load", () => { estado.textContent = ""; destaparCamaras(v); girarEntrada(v); });
+    v.addEventListener("load", () => { estado.textContent = ""; ponerTransparencias(v); girarEntrada(v); });
     v.addEventListener("error", () => { if (v.style.display !== "none") estado.textContent = "No se pudo cargar el modelo 3D."; });
     escena.prepend(v);
     return v;
