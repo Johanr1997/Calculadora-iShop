@@ -491,6 +491,8 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
     .lado .v3d-colores { gap: 11px; padding: 10px 0 4px; }
     .lado button.v3d-color { width: 26px; height: 26px; }
     .lado button.v3d-opcion { padding: 0 10px; font-size: 12px; }
+    .lado .lado-vistas:has(button:nth-child(3)) { gap: 0; padding: 4px 3px; }
+    .lado .lado-vistas:has(button:nth-child(3)) button.v3d-opcion { padding: 0 5px; font-size: 11.5px; }
     .lado input[type="number"] { height: 46px; padding: 0 8px; }
     .lado-cuota { font-size: 25px; }
     .lado-cuota span { font-size: 13px; display: block; }
@@ -519,6 +521,8 @@ button.btn-quitar { min-height: 40px; padding: 0 0 0 16px; font-size: 14px; colo
 #v3d-escena { height: 480px; margin: 0 -24px; }
 #v3d-escena model-viewer, #v3d-escena .v3d-foto { scale: 1.1; }
 #v3d-escena .v3d-foto { translate: 0 var(--centrar, 0%); }
+/* Agrandado, el visor se sale de su cuadro: los botones van por encima para que se puedan tocar completos */
+.v3d-opciones, .v3d-colores { position: relative; z-index: 1; }
 body.vista-cliente .main-container { overflow-x: clip; }
 /* En Cliente la barra no queda fija: se va con la página y el cuadro del equipo se ve completo (ver esconderBarra) */
 body.vista-cliente { min-height: calc(100vh + 72px); }
@@ -993,9 +997,10 @@ const VISTAS_DUO = [{ nombre: "Cerrado", sufijo: "", cierre: 1, orbita: "200deg 
     { nombre: "Abierto", sufijo: "", cierre: 0, orbita: "0deg 86deg auto" }];
 const VISTAS_MACBOOK = [{ nombre: "Abierta", sufijo: "", cierre: 0, orbita: ORBITA_FRENTE },
     { nombre: "Cerrada", sufijo: "", cierre: 1, orbita: "-25deg 45deg 104%", centro: "0m -0.085m 0m", exposicion: 1.1 }];
-// iPad Air y iPad Pro se pueden ver solos o puestos en su Magic Keyboard. "tamano" es el del conjunto, para Comparar.
+// iPad Air y iPad Pro se pueden ver solos o puestos en su Magic Keyboard, abierto o cerrado. "tamano" es el del conjunto, para Comparar.
 const vistasTeclado = tamano => [{ nombre: "Solo iPad", corto: "iPad", sufijo: "" },
-    { nombre: "Con Magic Keyboard", sufijo: "-teclado", corto: "Con teclado", orbita: "28deg 68deg 94%", exposicion: 0.85, tamano, nota: "Magic Keyboard aparte" }];
+    { nombre: "Con teclado", sufijo: "-teclado", corto: "Abierto", cierre: 0, orbita: "28deg 68deg 94%", exposicion: 0.85, tamano, nota: "Magic Keyboard aparte" },
+    { nombre: "Cerrado", sufijo: "-teclado", corto: "Cerrado", cierre: 1, orbita: "-28deg 50deg 94%", centro: "0m -0.097m 0.038m", exposicion: 0.85, tamano, nota: "Magic Keyboard aparte" }];
 // "tamano" es qué tan grande se ve cada equipo al lado de otros de su misma categoría (solo en Comparar)
 const MODELOS = {
     AirPods: [
@@ -2560,10 +2565,14 @@ function ponerCierre(v, cierre) {
     pintarPantallas(v, cierre);
 }
 
-// Pantallas del iPhone Duo: al abrirse, la de afuera se desenfoca y se oscurece desde el borde que se levanta,
-// y la mitad de adentro que se mueve aparece borrosa y oscura y se va aclarando. "zona" es la parte que cambia:
-// de dónde a dónde (0 a 1, a lo ancho), del borde más afectado al que queda nítido.
-const PANTALLAS_DUO = { afuera: { material: "pantalla-afuera", zona: [1, -0.25] }, adentro: { material: "UBwioVSWewZpuRX", zona: [0, 0.56] } };
+// Pantallas del iPhone Duo: al abrirse, el fondo de afuera se aleja y se pone borroso desde el borde que se levanta;
+// el de adentro empieza cerca y borroso, y se aleja y se aclara hasta quedar en su lugar. "zona" es la parte borrosa:
+// de dónde a dónde (0 a 1, a lo ancho), del borde más borroso al que queda nítido. "ancla" es el punto (a lo ancho) que
+// no se mueve al alejarse.
+const PANTALLAS_DUO = {
+    afuera: { material: "pantalla-afuera", zona: [1, -0.35], ancla: 0 },
+    adentro: { material: "UBwioVSWewZpuRX", zona: [0, 0.62], ancla: 0.5 }
+};
 
 const lienzo = (ancho, alto) => {
     const c = document.createElement("canvas");
@@ -2571,28 +2580,42 @@ const lienzo = (ancho, alto) => {
     c.height = Math.max(1, Math.round(alto));
     return c;
 };
-// Copia borrosa: achica la imagen por mitades y la vuelve a agrandar (Safari no tiene el filtro de desenfoque)
+// Copia borrosa: achica la imagen por mitades y la vuelve a agrandar (Safari no tiene el filtro de desenfoque).
+// Queda a un cuarto del tamaño, que borrosa se ve igual y se dibuja más rápido.
 function desenfocar(c, veces) {
-    const pasar = (de, ancho, alto) => {
-        const a = lienzo(ancho, alto);
-        a.getContext("2d").drawImage(de, 0, 0, a.width, a.height);
-        return a;
-    };
     let b = c;
-    for (let i = 1; i <= veces; i++) b = pasar(b, c.width / 2 ** i, c.height / 2 ** i);
-    for (let i = veces - 1; i >= 0; i--) b = pasar(b, c.width / 2 ** i, c.height / 2 ** i);
+    const pasar = i => {
+        const a = lienzo(c.width / 2 ** i, c.height / 2 ** i);
+        a.getContext("2d").drawImage(b, 0, 0, a.width, a.height);
+        b = a;
+    };
+    for (let i = 1; i <= veces; i++) pasar(i);
+    for (let i = veces - 1; i >= 2; i--) pasar(i);
     return b;
 }
-// Deja la imagen visible solo en la zona, desvaneciéndose hacia el lado nítido
-function recortarZona(c, zona, medio) {
-    const x = c.getContext("2d"), g = x.createLinearGradient(zona[0] * c.width, 0, zona[1] * c.width, 0);
+// Capa borrosa con su recorte: se ve completa en el borde de la zona y se desvanece hacia el lado nítido
+function capaBorrosa(nitida, veces, zona, medio) {
+    const img = desenfocar(nitida, veces), recorte = lienzo(img.width, img.height), x = recorte.getContext("2d");
+    const g = x.createLinearGradient(zona[0] * img.width, 0, zona[1] * img.width, 0);
     g.addColorStop(0, "rgba(0,0,0,1)");
-    g.addColorStop(medio, "rgba(0,0,0,0.75)");
+    g.addColorStop(medio, "rgba(0,0,0,0.8)");
     g.addColorStop(1, "rgba(0,0,0,0)");
-    x.globalCompositeOperation = "destination-in";
     x.fillStyle = g;
-    x.fillRect(0, 0, c.width, c.height);
-    return c;
+    x.fillRect(0, 0, img.width, img.height);
+    return { img, recorte, paso: lienzo(img.width, img.height) };
+}
+// Dibuja el fondo más cerca o más lejos. Si queda más chico que la pantalla, sigue en espejo para que no se le vea el final.
+function dibujarFondo(x, img, escala, ancla) {
+    const w = x.canvas.width, h = x.canvas.height, a = w * escala, b = h * escala, x0 = ancla * (w - a), y0 = (h - b) / 2;
+    for (let i = x0 > 0.5 ? -1 : 0; x0 + i * a < w - 0.5; i++) {
+        for (let j = y0 > 0.5 ? -1 : 0; y0 + j * b < h - 0.5; j++) {
+            x.save();
+            x.translate(x0 + (i + (i % 2 ? 1 : 0)) * a, y0 + (j + (j % 2 ? 1 : 0)) * b);
+            x.scale(i % 2 ? -1 : 1, j % 2 ? -1 : 1);
+            x.drawImage(img, 0, 0, a, b);
+            x.restore();
+        }
+    }
 }
 
 // Saca del archivo 3D el fondo de pantalla de un material, con sus colores originales
@@ -2612,7 +2635,7 @@ async function prepararPantallas(v) {
     try {
         const listas = {}, glb = await (await fetch(v.src)).arrayBuffer();
         for (const lado of Object.keys(PANTALLAS_DUO)) {
-            const { material, zona } = PANTALLAS_DUO[lado];
+            const { material, zona, ancla } = PANTALLAS_DUO[lado];
             const m = materiales.find(x => x.name === material), original = m.emissiveTexture.texture;
             const ancho = lado === "afuera" ? 640 : 1280, alto = lado === "afuera" ? 1280 : 640;
             const foto = new Image(), url = URL.createObjectURL(fondoDe(glb, material));
@@ -2622,15 +2645,12 @@ async function prepararPantallas(v) {
             const nitida = lienzo(ancho, alto), n = nitida.getContext("2d");
             n.setTransform(1, 0, 0, -1, 0, alto);   // el visor lee los lienzos de abajo hacia arriba
             n.drawImage(foto, 0, 0, ancho, alto);
-            const sombra = lienzo(ancho, alto), s = sombra.getContext("2d");
-            s.fillRect(0, 0, ancho, alto);
             const viva = v.createCanvasTexture(), c = viva.source.element;
             c.width = ancho;
             c.height = alto;
             listas[lado] = {
-                m, original, viva, c, nitida, puesta: false,
-                poco: recortarZona(desenfocar(nitida, 3), zona, 0.6), mucho: recortarZona(desenfocar(nitida, 5), zona, 0.45),
-                sombra: recortarZona(sombra, zona, 0.4)
+                m, original, viva, c, nitida, ancla, puesta: false,
+                poco: capaBorrosa(nitida, 4, zona, 0.65), mucho: capaBorrosa(nitida, 6, zona, 0.5)
             };
         }
         if (v.model === modelo) v.pantallas = listas;
@@ -2643,26 +2663,34 @@ function pintarPantallas(v, cierre) {
     if (!afuera) return;
     afuera.setEmissiveFactor(cierre > 0.02 ? [1, 1, 1] : [0, 0, 0]);
     if (!v.pantallas) return;
-    const pintar = (p, fuerza) => {
+    const pintar = (p, fuerza, escala) => {
         if (fuerza < 0.004) {
             if (p.puesta) p.m.emissiveTexture.setTexture(p.original);
             p.puesta = false;
             return;
         }
-        const x = p.c.getContext("2d"), capa = (img, alfa) => {
-            x.globalAlpha = Math.min(1, Math.max(0, alfa));
-            x.drawImage(img, 0, 0);
+        const x = p.c.getContext("2d");
+        const capa = ({ img, recorte, paso }, alfa) => {
+            if (alfa <= 0) return;
+            const y = paso.getContext("2d");
+            y.globalCompositeOperation = "source-over";
+            dibujarFondo(y, img, escala, p.ancla);
+            y.globalCompositeOperation = "destination-in";
+            y.drawImage(recorte, 0, 0);
+            x.globalAlpha = Math.min(1, alfa);
+            x.drawImage(paso, 0, 0, p.c.width, p.c.height);
+            x.globalAlpha = 1;
         };
-        capa(p.nitida, 1);
-        capa(p.poco, fuerza * 3);
-        capa(p.mucho, fuerza * 1.6 - 0.3);
-        capa(p.sombra, fuerza * 0.85);
+        dibujarFondo(x, p.nitida, escala, p.ancla);
+        capa(p.poco, fuerza * 2.5);
+        capa(p.mucho, fuerza * 1.7 - 0.4);
         p.viva.source.update();
         if (!p.puesta) p.m.emissiveTexture.setTexture(p.viva);
         p.puesta = true;
     };
-    pintar(v.pantallas.afuera, cierre < 0.4 ? 0 : Math.min(1, (1 - cierre) * 2) ** 0.7);   // de lado ya no se ve
-    pintar(v.pantallas.adentro, cierre > 0.9999 ? 0 : Math.min(1, cierre * 1.8) ** 0.6);
+    const abre = Math.min(1, (1 - cierre) * 2);   // la de afuera ya no se ve pasada la mitad
+    pintar(v.pantallas.afuera, cierre < 0.4 ? 0 : abre ** 0.7, 1 - 0.3 * abre);
+    pintar(v.pantallas.adentro, cierre > 0.9999 ? 0 : Math.min(1, cierre * 1.8) ** 0.6, 1 + 0.45 * Math.min(1, cierre * 1.4));
 }
 
 // Abre o cierra el equipo a la vista: lo gira de frente, mueve la bisagra y acomoda la cámara al nuevo tamaño
