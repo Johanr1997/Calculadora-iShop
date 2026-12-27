@@ -521,6 +521,38 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
     .cmp-plazo.container { margin-top: 8px; padding: 20px 14px; }
     .cmp-diferencia { font-size: 17px; }
 }
+/* CASILLAS DE PRECIO, CAMPOS OPCIONALES Y PLAZO EN CLIENTE */
+[hidden] { display: none !important; }
+.casilla-precio { position: relative; }
+.casilla-precio span { position: absolute; inset: 0; display: none; align-items: center; padding: 0 16px; font-size: 17px; color: var(--texto); pointer-events: none; font-variant-numeric: tabular-nums; }
+.casilla-precio.llena:not(:focus-within) input { color: transparent; -webkit-text-fill-color: transparent; }
+.casilla-precio.llena:not(:focus-within) span { display: flex; }
+.lado .casilla-precio { width: 100%; max-width: 240px; margin: 0 auto; }
+.lado .casilla-precio span { justify-content: center; padding: 0 8px; }
+.opcional-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 2px; }
+.opcional-cabeza .campo-titulo, .opcional-cabeza .extra-subtitulo { margin: 0; }
+button.btn-quitar { min-height: 40px; padding: 0 0 0 16px; font-size: 14px; color: var(--azul-texto); }
+#abrir-descuento-valor { margin-top: 8px; }
+.dos-campos { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.dos-campos:has(.campo:not([hidden])) { margin-bottom: 8px; }
+.barra-cuota { transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s; }
+.barra-cuota.escondida { opacity: 0; visibility: hidden; transform: translateY(16px); }
+.resumen .btn-compartir { width: 100%; margin-top: 18px; }
+/* El visor deja aire alrededor del equipo: se agranda para aprovecharlo */
+#v3d-escena { height: 480px; margin: 0 -24px; }
+#v3d-escena model-viewer, #v3d-escena .v3d-foto { scale: 1.1; }
+body.vista-cliente .main-container { overflow-x: clip; }
+.vc-plazo { width: 100%; max-width: 440px; margin-top: 20px; }
+body:not(.vista-cliente) .vc-plazo { display: none; }
+.vc-plazo button.v3d-opcion { flex: 1; padding: 0; white-space: nowrap; }
+@media (max-height: 1000px) and (min-width: 601px) { #v3d-escena { height: max(280px, calc(100vh - 540px)); } }
+@media (max-width: 600px) {
+    #v3d-escena { height: clamp(340px, calc(100svh - 400px), 460px); margin: 8px -16px 0; }
+    #v3d-colores { column-gap: 10px; }
+    body.vista-cliente .container.resumen { padding-top: 20px; }
+    .vc-cuota { padding-top: 10px; }
+    .vc-plazo { margin-top: 12px; }
+}
 @media (prefers-reduced-transparency: reduce) {
     .container, .barra-arriba > div, .barra-arriba > div.con-lente, .barra-cuota > div, .toast { background: var(--vidrio-solido); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
@@ -594,12 +626,13 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
         <section class="seccion">
             <h2>Precio. <span>En dólares.</span></h2>
             <div class="campo">
-                <input type="number" id="precio-dispositivo" class="sin-flechas" aria-label="Precio del dispositivo en dólares" inputmode="decimal" placeholder="$0.00" step="0.01" min="0" oninput="actualizarPrecioDispositivo()">
+                <div class="casilla-precio"><input type="number" id="precio-dispositivo" class="sin-flechas" aria-label="Precio del dispositivo en dólares" inputmode="decimal" placeholder="$0" step="0.01" min="0" oninput="actualizarPrecioDispositivo()"><span aria-hidden="true"></span></div>
                 <p class="precio-nota" id="precio-nota" aria-live="polite"></p>
                 <p class="precio-nota" id="precios-estado"></p>
             </div>
-            <div class="campo" id="grupo-descuento" style="display: none;">
-                <label class="campo-titulo" for="descuento-valor">Descuento (opcional)</label>
+            <button type="button" class="btn-agregar-acc" id="abrir-descuento-valor" hidden onclick="abrirOpcional('descuento-valor')">+ Agregar descuento</button>
+            <div class="campo" id="campo-descuento-valor" hidden>
+                <div class="opcional-cabeza"><label class="campo-titulo" for="descuento-valor">Descuento</label><button type="button" class="btn-quitar" aria-label="Quitar descuento" onclick="quitarOpcional('descuento-valor')">Quitar</button></div>
                 <div class="descuento-fila">
                     <input type="number" id="descuento-valor" class="sin-flechas" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="actualizarResumen()">
                     <div class="par">
@@ -647,8 +680,8 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
         <section class="seccion">
             <h2>Pago inicial. <span>Baja la cuota.</span></h2>
             <div class="dos-campos">
-                <div class="campo">
-                    <label class="campo-titulo" for="prima">Prima</label>
+                <div class="campo" id="campo-prima" hidden>
+                    <div class="opcional-cabeza"><label class="campo-titulo" for="prima">Prima</label><button type="button" class="btn-quitar" aria-label="Quitar prima" onclick="quitarOpcional('prima')">Quitar</button></div>
                     <div class="descuento-fila">
                         <input type="number" id="prima" class="sin-flechas" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="actualizarResumen()">
                         <div class="par">
@@ -657,11 +690,13 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
                         </div>
                     </div>
                 </div>
-                <div class="campo">
-                    <label class="campo-titulo" for="tradein">Trade-in, en dólares</label>
+                <div class="campo" id="campo-tradein" hidden>
+                    <div class="opcional-cabeza"><label class="campo-titulo" for="tradein">Trade-in, en dólares</label><button type="button" class="btn-quitar" aria-label="Quitar trade-in" onclick="quitarOpcional('tradein')">Quitar</button></div>
                     <input type="number" id="tradein" class="sin-flechas" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="actualizarResumen()">
                 </div>
             </div>
+            <div><button type="button" class="btn-agregar-acc" id="abrir-prima" onclick="abrirOpcional('prima')">+ Agregar prima</button></div>
+            <div><button type="button" class="btn-agregar-acc" id="abrir-tradein" onclick="abrirOpcional('tradein')">+ Agregar trade-in</button></div>
         </section>
 
         <section class="seccion">
@@ -686,23 +721,30 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
             <div class="v3d-nombre" id="v3d-nombre"></div>
         </div>
         <div id="vista-cliente"></div>
+        <div class="v3d-opciones vc-plazo" id="vc-plazo" role="group" aria-label="Plazo" hidden>
+            <button type="button" class="v3d-opcion" data-plazo="6" onclick="elegirPlazo(6)">6 meses</button>
+            <button type="button" class="v3d-opcion" data-plazo="12" onclick="elegirPlazo(12)">12 meses</button>
+            <button type="button" class="v3d-opcion" data-plazo="18" onclick="elegirPlazo(18)">18 meses</button>
+            <button type="button" class="v3d-opcion" data-plazo="24" onclick="elegirPlazo(24)">24 meses</button>
+        </div>
 
         <div class="solo-asesor">
             <div class="res-etiqueta">Cuota mensual</div>
             <div class="res-cuota" id="cuota-usd">$0.00</div>
-            <div class="res-crc" id="cuota-crc">₡0.00</div>
+            <div class="res-crc" id="cuota-crc">₡0</div>
             <div class="res-lista">
                 <div id="resumen-detalle"></div>
                 <div class="resumen-item"><span>Accesorios</span><span id="subtotal-accesorios" class="precio-moneda">$0.00</span></div>
                 <div class="resumen-item"><span>Prima</span><span id="prima-display" class="precio-moneda">-$0.00</span></div>
                 <div class="resumen-item"><span>Trade-in</span><span id="tradein-display" class="precio-moneda">-$0.00</span></div>
                 <div class="resumen-item total"><span>Total</span><span id="total-usd" class="precio-moneda">$0.00</span></div>
-                <div class="resumen-item total-crc"><span>En colones</span><span id="total-crc" class="precio-moneda">₡0.00</span></div>
+                <div class="resumen-item total-crc"><span>En colones</span><span id="total-crc" class="precio-moneda">₡0</span></div>
             </div>
             <div class="tipo-cambio">
                 <label for="tipo-cambio">Tipo de cambio</label>
                 <input type="number" id="tipo-cambio" class="sin-flechas" inputmode="decimal" value="455" step="0.01" min="1" onchange="actualizarResumen()">
             </div>
+            <button type="button" class="btn-compartir" onclick="compartirCotizacion()">Compartir</button>
         </div>
 
         <div class="cmp-seccion vacia">
@@ -732,7 +774,7 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
             <div class="v3d-nombre"></div>
             <div class="lado-abajo">
                 <select class="lado-version" aria-label="Versión del primer dispositivo" hidden></select>
-                <input type="number" class="sin-flechas lado-precio" inputmode="decimal" min="0" step="0.01" placeholder="$ Precio" aria-label="Precio del primer dispositivo">
+                <div class="casilla-precio"><input type="number" class="sin-flechas lado-precio" inputmode="decimal" min="0" step="0.01" placeholder="$ Precio" aria-label="Precio del primer dispositivo"><span aria-hidden="true"></span></div>
                 <div class="lado-oferta"></div>
                 <div class="lado-cuota"></div>
                 <div class="lado-crc"></div>
@@ -748,7 +790,7 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
             <div class="v3d-nombre"></div>
             <div class="lado-abajo">
                 <select class="lado-version" aria-label="Versión del segundo dispositivo" hidden></select>
-                <input type="number" class="sin-flechas lado-precio" inputmode="decimal" min="0" step="0.01" placeholder="$ Precio" aria-label="Precio del segundo dispositivo">
+                <div class="casilla-precio"><input type="number" class="sin-flechas lado-precio" inputmode="decimal" min="0" step="0.01" placeholder="$ Precio" aria-label="Precio del segundo dispositivo"><span aria-hidden="true"></span></div>
                 <div class="lado-oferta"></div>
                 <div class="lado-cuota"></div>
                 <div class="lado-crc"></div>
@@ -855,6 +897,30 @@ function elegirTipoDescuento(tipo) {
     document.getElementById("btn-desc-monto").classList.toggle("activo", tipo === "monto");
     document.getElementById("btn-desc-porcentaje").classList.toggle("activo", tipo === "porcentaje");
     actualizarResumen();
+}
+
+// CAMPOS OPCIONALES: descuento, prima y trade-in se abren con "+ Agregar". Uno con monto siempre se ve.
+const OPCIONALES = ["descuento-valor", "prima", "tradein"];
+const opcionalesAbiertos = new Set();
+
+function pintarOpcionales(hayPrecio) {
+    OPCIONALES.forEach(id => {
+        if (document.getElementById(id).value) opcionalesAbiertos.add(id);
+        const abierto = opcionalesAbiertos.has(id), aplica = id !== "descuento-valor" || hayPrecio;
+        document.getElementById(`campo-${id}`).hidden = !(aplica && abierto);
+        document.getElementById(`abrir-${id}`).hidden = !aplica || abierto;
+    });
+}
+function abrirOpcional(id) {
+    opcionalesAbiertos.add(id);
+    actualizarResumen();
+    document.getElementById(id).focus();
+}
+function quitarOpcional(id) {
+    opcionalesAbiertos.delete(id);
+    document.getElementById(id).value = "";
+    actualizarResumen();
+    document.getElementById(`abrir-${id}`).focus();
 }
 
 // ACCESORIOS LIBRES: el asesor escribe nombre, precio y cantidad de cada uno
@@ -1070,7 +1136,19 @@ let PRECIOS = { ...versionesFijas };        // { "iphone-18-pro": [{ id, texto, 
 // la tienda física, así que solo se usa cuando el asesor toca "Sí aplica en tienda".
 let precioDeTienda = ""; // lo último que se llenó solo en el precio, para saber si se cambió a mano
 
-const enDolares = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+// Precios: "$1,789", y con centavos solo si los tiene. Las cuotas siempre llevan centavos.
+const enDolares = n => {
+    n = Math.round(n * 100) / 100;
+    return "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+};
+// Las casillas de precio muestran "$1,789"; al tocarlas se ve el número solo, para escribir
+function pintarCasillasPrecio() {
+    document.querySelectorAll(".casilla-precio").forEach(c => {
+        const n = parseFloat(c.querySelector("input").value);
+        c.classList.toggle("llena", !isNaN(n));
+        c.querySelector("span").textContent = isNaN(n) ? "" : enDolares(n);
+    });
+}
 const primeraMayuscula = s => s ? s[0].toUpperCase() + s.slice(1) : "";
 
 function memoriaDe(titulo, sku) {
@@ -1170,10 +1248,12 @@ const precioNormal = (v, precio) => v && v.enLinea && parseFloat(precio) === v.e
 // ¿El precio es uno de la tienda (normal o rebajado) o se escribió a mano?
 const esDeTienda = (v, precio) => !!v && (parseFloat(precio) === v.precio || precioNormal(v, precio) > 0);
 
-function pintarSelectVersion(sel, lista, elegida) {
+// "corta" es para Comparar, donde el precio ya sale debajo: solo se agrega si dos versiones se llaman igual
+function pintarSelectVersion(sel, lista, elegida, corta) {
     sel.innerHTML = "";
-    lista.forEach(v => sel.appendChild(new Option(textoVersion(v), v.id)));
-    sel.appendChild(new Option("Otra versión (precio a mano)", ""));
+    const repetida = v => lista.some(o => o !== v && o.texto === v.texto);
+    lista.forEach(v => sel.appendChild(new Option(corta && !repetida(v) ? v.texto : textoVersion(v), v.id)));
+    sel.appendChild(new Option(corta ? "Otra versión" : "Otra versión (precio a mano)", ""));
     sel.value = elegida || "";
 }
 
@@ -1230,7 +1310,7 @@ function pintarNotaPrecio() {
         document.getElementById("precio-dispositivo").value = precioDeTienda = String(valor);
         actualizarPrecioDispositivo();
     });
-    document.querySelector('label[for="descuento-valor"]').textContent = precioNormal(v, precio) ? "Otro descuento, además del de la tienda (opcional)" : "Descuento (opcional)";
+    document.querySelector('label[for="descuento-valor"]').textContent = precioNormal(v, precio) ? "Otro descuento, además del de la tienda" : "Descuento";
 }
 
 // Muestra las versiones del modelo elegido en la cotización
@@ -1629,7 +1709,6 @@ function renderizarExtras() {
         // Tarjetas de dispositivo, iguales a las del equipo principal
         const grid = document.createElement("div");
         grid.className = "dispositivos-grid";
-        let etiquetaSel = null;
         Object.keys(NOMBRES_DISP).forEach(k => {
             const c = document.createElement("button");
             c.type = "button";
@@ -1638,11 +1717,7 @@ function renderizarExtras() {
             n.className = "dispositivo-nombre"; n.textContent = NOMBRES_DISP[k];
             const pr = document.createElement("span");
             pr.className = "dispositivo-precio";
-            const precioActual = parseFloat(ex.precio) || 0;
-            pr.textContent = (k === ex.dev && precioActual > 0)
-                ? `${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(precioActual)}`
-                : DESDE_DISP[k];
-            if (k === ex.dev) etiquetaSel = pr;
+            pr.textContent = DESDE_DISP[k];
             c.append(n, pr);
             c.addEventListener("click", () => {
                 if (ex.dev === k) return;
@@ -1705,11 +1780,7 @@ function renderizarExtras() {
         precio.addEventListener("input", () => {
             ex.precio = precio.value;
             pintarNota(notaExtra, buscarVersion(ex.modelo, ex.version), ex.precio, ponerPrecioExtra);
-            const v = parseFloat(precio.value) || 0;
-            descGrupo.style.display = v > 0 ? "" : "none";
-            etiquetaSel.textContent = v > 0
-                ? `${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(v)}`
-                : DESDE_DISP[ex.dev];
+            pintarDescuentoExtra();
             actualizarResumen();
         });
 
@@ -1720,9 +1791,8 @@ function renderizarExtras() {
         // Descuento del dispositivo adicional ($ o %), se habilita al escribir el precio
         const descGrupo = document.createElement("div");
         descGrupo.className = "extra-desc";
-        descGrupo.style.display = (parseFloat(ex.precio) || 0) > 0 ? "" : "none";
         const descTxt = document.createElement("span");
-        descTxt.className = "extra-subtitulo"; descTxt.textContent = "Descuento (opcional)";
+        descTxt.className = "extra-subtitulo"; descTxt.textContent = "Descuento";
         const descFila = document.createElement("div");
         descFila.className = "descuento-fila";
         const descValor = document.createElement("input");
@@ -1730,7 +1800,7 @@ function renderizarExtras() {
         descValor.setAttribute("inputmode", "decimal");
         descValor.placeholder = "0.00"; descValor.min = "0"; descValor.step = "0.01";
         descValor.value = ex.descValor;
-        descValor.addEventListener("input", () => { ex.descValor = descValor.value; actualizarResumen(); });
+        descValor.addEventListener("input", () => { ex.descAbierto = true; ex.descValor = descValor.value; actualizarResumen(); });
         const btnMonto = document.createElement("button");
         btnMonto.type = "button"; btnMonto.textContent = "$";
         const btnPorc = document.createElement("button");
@@ -1743,7 +1813,22 @@ function renderizarExtras() {
         btnMonto.addEventListener("click", () => { ex.descTipo = "monto"; pintarDesc(); actualizarResumen(); });
         btnPorc.addEventListener("click", () => { ex.descTipo = "porcentaje"; pintarDesc(); actualizarResumen(); });
         descFila.append(descValor, btnMonto, btnPorc);
-        descGrupo.append(descTxt, descFila);
+        const descCabeza = document.createElement("div"), descQuitar = document.createElement("button"), descAbrir = document.createElement("button");
+        descCabeza.className = "opcional-cabeza";
+        descQuitar.type = descAbrir.type = "button";
+        descQuitar.className = "btn-quitar"; descQuitar.textContent = "Quitar"; descQuitar.setAttribute("aria-label", "Quitar descuento");
+        descAbrir.className = "btn-agregar-acc"; descAbrir.textContent = "+ Agregar descuento";
+        descCabeza.append(descTxt, descQuitar);
+        descGrupo.append(descCabeza, descFila);
+        // Se ve solo si se abrió o ya tiene un monto
+        function pintarDescuentoExtra() {
+            const conPrecio = (parseFloat(ex.precio) || 0) > 0, abierto = ex.descAbierto || !!ex.descValor;
+            descGrupo.style.display = conPrecio && abierto ? "" : "none";
+            descAbrir.style.display = conPrecio && !abierto ? "" : "none";
+        }
+        descAbrir.addEventListener("click", () => { ex.descAbierto = true; pintarDescuentoExtra(); descValor.focus(); });
+        descQuitar.addEventListener("click", () => { ex.descAbierto = false; ex.descValor = descValor.value = ""; pintarDescuentoExtra(); actualizarResumen(); descAbrir.focus(); });
+        pintarDescuentoExtra();
 
         // Fila de Garex / seguro (misma estructura que el equipo principal)
         function filaAgregado(idBase, etiqueta, placeholder, opciones, onKey, valKey) {
@@ -1776,7 +1861,11 @@ function renderizarExtras() {
         }
 
         const filaGarex = filaAgregado("ex-garex", "Garantía Garex", "Selecciona plazo", opcionesGarexDe(ex.dev), "garexOn", "garexVal");
-        card.append(head, grid, modeloWrap, precio, notaExtra, descGrupo, filaGarex.g);
+        const casilla = document.createElement("div"), precioBonito = document.createElement("span");
+        casilla.className = "casilla-precio";
+        precioBonito.setAttribute("aria-hidden", "true");
+        casilla.append(precio, precioBonito);
+        card.append(head, grid, modeloWrap, casilla, notaExtra, descAbrir, descGrupo, filaGarex.g);
         const ui = { descGrupo: descGrupo, garexCosto: filaGarex.costo, garexCod: filaGarex.cod, seguroCosto: null, seguroCod: null };
         if (dbSeguros[ex.dev]) {
             const filaSeguro = filaAgregado("ex-seguro", "Seguro iShop", "Selecciona tipo", opcionesSeguroDe(ex.dev), "seguroOn", "seguroVal");
@@ -1847,6 +1936,7 @@ function quitarOpcion(i) {
 
 function cargarOpcion(i) {
     const e = opcionesGuardadas[i].estado;
+    opcionalesAbiertos.clear();
     dispositivoActual = e.dispositivo;
     document.querySelectorAll(".dispositivo-card").forEach(c => {
         c.classList.toggle("activo", (c.getAttribute("onclick") || "").includes(`'${e.dispositivo}'`));
@@ -1936,20 +2026,20 @@ function renderizarComparacion() {
     for (let c = 0; c < 3; c++) tabla.appendChild(celda("cmp-cab", `Opción ${c + 1}`));
 
     fila("Equipo", o => [pieza("cmp-nombre", o.nombre), ...(o.nombresExtras || []).map(n => pieza("cmp-peq", `+ ${n}`))]);
-    fila("Precio", o => formatoUSD.format(o.calc.precio));
-    fila("Descuento", o => o.calc.descuento > 0 ? `-${formatoUSD.format(o.calc.descuento)}` : "—");
+    fila("Precio", o => enDolares(o.calc.precio));
+    fila("Descuento", o => o.calc.descuento > 0 ? `-${enDolares(o.calc.descuento)}` : "—");
     fila("Accesorios", o => o.calc.accesorios > 0
-        ? [formatoUSD.format(o.calc.accesorios), o.nombresAccesorios.length ? pieza("cmp-peq", o.nombresAccesorios.join(", ")) : null]
+        ? [enDolares(o.calc.accesorios), o.nombresAccesorios.length ? pieza("cmp-peq", o.nombresAccesorios.join(", ")) : null]
         : "—");
     fila("Garex", o => o.calc.garex && o.calc.garex.costo > 0
-        ? [formatoUSD.format(o.calc.garex.costo), ...o.calc.garex.cods.map(c => pieza("cmp-cod", c))] : "—");
+        ? [enDolares(o.calc.garex.costo), ...o.calc.garex.cods.map(c => pieza("cmp-cod", c))] : "—");
     fila("Seguro", o => o.calc.seguro && o.calc.seguro.costo > 0
-        ? [formatoUSD.format(o.calc.seguro.costo), ...o.calc.seguro.cods.map(c => pieza("cmp-cod", c))] : "—");
+        ? [enDolares(o.calc.seguro.costo), ...o.calc.seguro.cods.map(c => pieza("cmp-cod", c))] : "—");
     fila("Prima", o => o.calc.prima > 0
-        ? [`-${formatoUSD.format(o.calc.prima)}`, o.calc.primaCRC > 0 ? pieza("cmp-peq", formatoCRC.format(o.calc.primaCRC)) : null] : "—");
-    fila("Trade-in", o => o.calc.tradein > 0 ? `-${formatoUSD.format(o.calc.tradein)}` : "—");
+        ? [`-${enDolares(o.calc.prima)}`, o.calc.primaCRC > 0 ? pieza("cmp-peq", formatoCRC.format(o.calc.primaCRC)) : null] : "—");
+    fila("Trade-in", o => o.calc.tradein > 0 ? `-${enDolares(o.calc.tradein)}` : "—");
     fila("Plazo", o => `${o.calc.plazo} meses`);
-    fila("Total", o => formatoUSD.format(o.calc.totalUSD));
+    fila("Total", o => enDolares(o.calc.totalUSD));
     fila("Cuota mensual", (o, c) => [
         pieza("cmp-cuota", formatoUSD.format(o.calc.cuotaUSD)),
         pieza("cmp-peq", formatoCRC.format(o.calc.cuotaCRC)),
@@ -1982,6 +2072,7 @@ function cambiarDispositivo(event, dispositivo) {
 
     document.getElementById("precio-dispositivo").value = precioDeTienda = "";
     document.getElementById("descuento-valor").value = "";
+    opcionalesAbiertos.delete("descuento-valor");
     elegirTipoDescuento("monto");
 
     // Garex y seguro dependen del equipo: se desmarcan para elegirlos de nuevo.
@@ -2004,15 +2095,9 @@ function desmarcarAgregados() {
     });
 }
 
-// Solo la tarjeta del equipo elegido muestra el precio escrito; las demás, su precio "Desde"
+// Todas las tarjetas muestran el precio más bajo de su lista
 function pintarPreciosTarjetas() {
-    const precio = parseFloat(document.getElementById("precio-dispositivo").value) || 0;
-    const formatoUSD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-    Object.keys(NOMBRES_DISP).forEach(k => {
-        document.getElementById(`precio-${k}`).textContent = (k === dispositivoActual && precio > 0)
-            ? `${formatoUSD.format(precio)}`
-            : DESDE_DISP[k];
-    });
+    Object.keys(NOMBRES_DISP).forEach(k => { document.getElementById(`precio-${k}`).textContent = DESDE_DISP[k]; });
 }
 
 // Audio no tiene seguro: se oculta la opción y se desmarca
@@ -2027,7 +2112,6 @@ function aplicarVisibilidadSeguro() {
 }
 
 function actualizarPrecioDispositivo() {
-    pintarPreciosTarjetas();
     actualizarResumen();
 }
 
@@ -2252,6 +2336,11 @@ function armarLente() {
     new ResizeObserver(dibujar).observe(barra);
 }
 armarLente();
+
+// La barra de abajo se esconde al llegar al resumen, que ya muestra la cuota y tiene su botón de Compartir
+new IntersectionObserver(([e]) => {
+    document.getElementById("barra-cuota").classList.toggle("escondida", e.isIntersecting || e.boundingClientRect.top < 0);
+}, { rootMargin: "0px 0px -90px 0px" }).observe(document.getElementById("cuota-usd"));
 
 function elegirVista(v) {
     vistaActual = v;
@@ -2500,7 +2589,7 @@ function ponerVersionLado(l, version) {
     const caja = cajaLado(l), sel = caja.querySelector(".lado-version"), medida = medidaDe(l);
     const lista = versionesDe(l.id).filter(v => !medida || v.texto.startsWith(medida.nombre));
     const v = lista.find(x => x.id === version) || (l.precio ? null : versionInicial(lista));
-    pintarSelectVersion(sel, lista, v ? v.id : "");
+    pintarSelectVersion(sel, lista, v ? v.id : "", true);
     sel.hidden = !lista.length;
     l.version = v ? v.id : "";
     if (v && !l.precio) l.precio = caja.querySelector(".lado-precio").value = String(v.precio);
@@ -2735,6 +2824,7 @@ function actualizarComparador() {
     const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
     const crc = new Intl.NumberFormat("es-CR", { style: "currency", currency: "CRC", maximumFractionDigits: 0 });
     const cambio = parseFloat(document.getElementById("tipo-cambio").value) || 455;
+    pintarCasillasPrecio();
     const cuotas = lados.map(l => {
         const cuota = Math.max(0, parseFloat(l.precio) || 0) / mesesComparador;
         const caja = cajaLado(l), el = caja.querySelector(".lado-cuota");
@@ -2827,20 +2917,20 @@ function textoCotizacion() {
     const c = ultimoCalculo;
     const L = [`*Cotización iShop* · ${fechaHoy()}`, ""];
     ultimoDetalle.filter(d => d.precio > 0).forEach(d => {
-        L.push(`*${d.titulo}:* ${d.normal ? `~${f.format(d.normal)}~ ` : ""}${f.format(d.precio)}`);
-        if (d.normal) L.push(`  • Con descuento: ahorra ${f.format(d.normal - d.precio)}`);
-        if (d.descuento > 0) L.push(`  • Descuento: -${f.format(d.descuento)}`);
-        if (d.garex) L.push(`  • Garantía extendida +${d.garex.meses} meses: ${f.format(d.garex.costo)}`);
-        if (d.seguro) L.push(`  • ${COBERTURA[d.seguro.tipo] || "Seguro"} (${d.seguro.meses} meses): ${f.format(d.seguro.costo)}`);
+        L.push(`*${d.titulo}:* ${d.normal ? `~${enDolares(d.normal)}~ ` : ""}${enDolares(d.precio)}`);
+        if (d.normal) L.push(`  • Con descuento: ahorra ${enDolares(d.normal - d.precio)}`);
+        if (d.descuento > 0) L.push(`  • Descuento: -${enDolares(d.descuento)}`);
+        if (d.garex) L.push(`  • Garantía extendida +${d.garex.meses} meses: ${enDolares(d.garex.costo)}`);
+        if (d.seguro) L.push(`  • ${COBERTURA[d.seguro.tipo] || "Seguro"} (${d.seguro.meses} meses): ${enDolares(d.seguro.costo)}`);
     });
     if (ultimoAccesorios.length) {
         L.push("*Accesorios:*");
-        ultimoAccesorios.forEach(a => L.push(`  • ${a.cantidad > 1 ? `${a.nombre} ×${a.cantidad}` : a.nombre}: ${f.format(a.total)}`));
+        ultimoAccesorios.forEach(a => L.push(`  • ${a.cantidad > 1 ? `${a.nombre} ×${a.cantidad}` : a.nombre}: ${enDolares(a.total)}`));
     }
     L.push("");
-    if (c.prima > 0) L.push(`Prima: -${f.format(c.prima)}`);
-    if (c.tradein > 0) L.push(`Trade-in: -${f.format(c.tradein)}`);
-    L.push(`Total a financiar: ${f.format(c.totalUSD)}`);
+    if (c.prima > 0) L.push(`Prima: -${enDolares(c.prima)}`);
+    if (c.tradein > 0) L.push(`Trade-in: -${enDolares(c.tradein)}`);
+    L.push(`Total a financiar: ${enDolares(c.totalUSD)}`);
     L.push(`*Cuota mensual (${c.plazo} meses): ${f.format(c.cuotaUSD)} (${f0.format(c.cuotaCRC)})*`);
     L.push("", "Cotización informativa, sujeta a cambios.");
     return L.join("\n");
@@ -2876,18 +2966,18 @@ function renderizarDetalleResumen(detalle, formatoUSD) {
         cont.appendChild(f);
     }
     detalle.forEach(d => {
-        fila("resumen-disp", d.titulo, formatoUSD.format(d.precio));
+        fila("resumen-disp", d.titulo, enDolares(d.precio));
         if (d.normal) fila("resumen-sub", `Ya incluye ${enDolares(d.normal - d.precio)} de descuento`, "");
-        if (d.descuento > 0) fila("resumen-sub", "Descuento", `-${formatoUSD.format(d.descuento)}`);
-        if (d.garex) fila("resumen-sub", d.garex.texto, formatoUSD.format(d.garex.costo));
-        if (d.seguro) fila("resumen-sub", d.seguro.texto, formatoUSD.format(d.seguro.costo));
+        if (d.descuento > 0) fila("resumen-sub", "Descuento", `-${enDolares(d.descuento)}`);
+        if (d.garex) fila("resumen-sub", d.garex.texto, enDolares(d.garex.costo));
+        if (d.seguro) fila("resumen-sub", d.seguro.texto, enDolares(d.seguro.costo));
     });
 }
 
 // CÁLCULO GENERAL DE LA CUOTA Y DESGLOSE
 function actualizarResumen() {
     const formatoUSD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-    const formatoCRC = new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC' });
+    const formatoCRC = new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC', maximumFractionDigits: 0 });
     
     let precioDispositivo = parseFloat(document.getElementById("precio-dispositivo").value) || 0;
     pintarNotaPrecio();
@@ -2901,7 +2991,7 @@ function actualizarResumen() {
 
     // Descuento al dispositivo (monto o porcentaje). No afecta el cálculo de Garex ni Seguro,
     // que siempre usan el precio original.
-    document.getElementById("grupo-descuento").style.display = precioDispositivo > 0 ? "" : "none";
+    pintarOpcionales(precioDispositivo > 0);
     let descuento = 0;
     if (precioDispositivo > 0) {
         const tipoDesc = descuentoTipo;
@@ -2995,10 +3085,10 @@ function actualizarResumen() {
         });
         const ui = extrasUI[i];
         if (ui) {
-            ui.garexCosto.textContent = g ? `+${formatoUSD.format(g.costo)}` : "";
+            ui.garexCosto.textContent = g ? `+${enDolares(g.costo)}` : "";
             mostrarCodigo(ui.garexCod, g);
             if (ui.seguroCosto) {
-                ui.seguroCosto.textContent = s ? `+${formatoUSD.format(s.costo)}` : "";
+                ui.seguroCosto.textContent = s ? `+${enDolares(s.costo)}` : "";
                 mostrarCodigo(ui.seguroCod, s);
             }
         }
@@ -3023,20 +3113,20 @@ function actualizarResumen() {
     let cuotaCRC = totalCRC / meses;
     
     renderizarDetalleResumen(detalle, formatoUSD);
-    document.getElementById("subtotal-accesorios").textContent = formatoUSD.format(subtotalAccesorios);
+    document.getElementById("subtotal-accesorios").textContent = enDolares(subtotalAccesorios);
     document.getElementById("prima-display").textContent = primaCRC > 0
-        ? `-${formatoUSD.format(prima)} (${formatoCRC.format(primaCRC)})`
-        : `-${formatoUSD.format(prima)}`;
-    document.getElementById("tradein-display").textContent = `-${formatoUSD.format(tradein)}`;
+        ? `-${enDolares(prima)} (${formatoCRC.format(primaCRC)})`
+        : `-${enDolares(prima)}`;
+    document.getElementById("tradein-display").textContent = `-${enDolares(tradein)}`;
     
     // En el resumen solo aparecen las líneas que tienen un monto
     [["subtotal-accesorios", subtotalAccesorios], ["prima-display", prima], ["tradein-display", tradein]]
         .forEach(([id, monto]) => { document.getElementById(id).parentElement.hidden = !(monto > 0); });
 
-    document.getElementById("costo-garex-display").textContent = costoGarex > 0 ? `+${formatoUSD.format(costoGarex)}` : "";
-    document.getElementById("costo-seguro-display").textContent = costoSeguro > 0 ? `+${formatoUSD.format(costoSeguro)}` : "";
+    document.getElementById("costo-garex-display").textContent = costoGarex > 0 ? `+${enDolares(costoGarex)}` : "";
+    document.getElementById("costo-seguro-display").textContent = costoSeguro > 0 ? `+${enDolares(costoSeguro)}` : "";
     
-    document.getElementById("total-usd").textContent = formatoUSD.format(totalUSD);
+    document.getElementById("total-usd").textContent = enDolares(totalUSD);
     document.getElementById("total-crc").textContent = formatoCRC.format(totalCRC);
     
     document.getElementById("cuota-usd").textContent = formatoUSD.format(cuotaUSD);
@@ -3063,12 +3153,20 @@ function actualizarResumen() {
         b.querySelector("span").textContent = formatoUSD.format(totalUSD / m);
     });
 
+    document.getElementById("vc-plazo").hidden = !(precioDispositivo > 0);
+    document.querySelectorAll("#vc-plazo button").forEach(b => {
+        const activo = parseInt(b.dataset.plazo) === meses;
+        b.classList.toggle("activo", activo);
+        b.setAttribute("aria-pressed", activo ? "true" : "false");
+    });
+
     // Barra fija con la cuota
     const formatoCRC0 = new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC', maximumFractionDigits: 0 });
     document.getElementById("barra-plazo").textContent = `Cuota mensual · ${meses} meses`;
     document.getElementById("barra-usd").textContent = formatoUSD.format(cuotaUSD);
     document.getElementById("barra-crc").textContent = `· ${formatoCRC0.format(cuotaCRC)}`;
 
+    pintarCasillasPrecio();
     renderizarVistaCliente(formatoUSD, formatoCRC0);
     actualizarDisponibilidad3D();
 }
