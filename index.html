@@ -981,6 +981,8 @@ const COLORES_MACBOOK_PROLED = [
     { nombre: "Negro Espacial", muestra: "#2e2d30", archivo: "macbook-pro-proled-negro-espacial" },
     { nombre: "Plata", muestra: "#e3e4e5", archivo: "macbook-pro-proled-plata" }
 ];
+// Las de 15" y 16" tienen su propio 3D: las teclas miden lo mismo, pero el cuerpo, los márgenes y el trackpad son más grandes
+const enTamano = (colores, chico, grande) => colores.map(c => ({ ...c, archivo: c.archivo.replace(chico, grande) }));
 // "orbita" es el ángulo inicial de la cámara. Sin ella se empieza por la parte de atrás, como en los iPhone.
 const ORBITA_FRENTE = "25deg 75deg auto";
 // "giro" endereza un 3D que viene acostado (iPad Air y iPad Pro).
@@ -1015,11 +1017,11 @@ const MODELOS = {
             { nombre: "Índigo", muestra: "#4a566e", archivo: "macbook-neo-indigo" },
             { nombre: "Plata", muestra: "#e3e4e5", archivo: "macbook-neo-silver" }] },
         { id: "macbook-air-13", nombre: "MacBook Air 13\"", tamano: 0.84, vistas: VISTAS_MACBOOK, exposicion: 0.9, colores: COLORES_MACBOOK_AIR },
-        { id: "macbook-air-15", nombre: "MacBook Air 15\"", tamano: 0.96, vistas: VISTAS_MACBOOK, exposicion: 0.9, colores: COLORES_MACBOOK_AIR },
+        { id: "macbook-air-15", nombre: "MacBook Air 15\"", tamano: 0.96, vistas: VISTAS_MACBOOK, exposicion: 0.9, colores: enTamano(COLORES_MACBOOK_AIR, "macbook-air", "macbook-air-15") },
         { id: "macbook-pro-14", nombre: "MacBook Pro 14\"", tamano: 0.87, vistas: VISTAS_MACBOOK, exposicion: 0.9, colores: COLORES_MACBOOK_PRO },
-        { id: "macbook-pro-16", nombre: "MacBook Pro 16\"", tamano: 1, vistas: VISTAS_MACBOOK, exposicion: 0.9, colores: COLORES_MACBOOK_PRO },
+        { id: "macbook-pro-16", nombre: "MacBook Pro 16\"", tamano: 1, vistas: VISTAS_MACBOOK, exposicion: 0.9, colores: enTamano(COLORES_MACBOOK_PRO, "macbook-pro", "macbook-pro-16") },
         { id: "macbook-pro-proled-14", nombre: "MacBook Pro 14\" PROLED XDR", tamano: 0.87, vistas: VISTAS_MACBOOK, exposicion: 0.9, colores: COLORES_MACBOOK_PROLED },
-        { id: "macbook-pro-proled-16", nombre: "MacBook Pro 16\" PROLED XDR", tamano: 1, vistas: VISTAS_MACBOOK, exposicion: 0.9, colores: COLORES_MACBOOK_PROLED },
+        { id: "macbook-pro-proled-16", nombre: "MacBook Pro 16\" PROLED XDR", tamano: 1, vistas: VISTAS_MACBOOK, exposicion: 0.9, colores: enTamano(COLORES_MACBOOK_PROLED, "macbook-pro-proled", "macbook-pro-proled-16") },
         { id: "imac-24", nombre: "iMac 24\"", tamano: 1.25, orbita: ORBITA_FRENTE, exposicion: 0.9, colores: [
             { nombre: "Azul", muestra: "#5b8bdc", archivo: "imac-azul" },
             { nombre: "Morado", muestra: "#8480bd", archivo: "imac-morado" },
