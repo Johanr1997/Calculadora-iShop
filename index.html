@@ -520,6 +520,10 @@ button.btn-quitar { min-height: 40px; padding: 0 0 0 16px; font-size: 14px; colo
 #v3d-escena { height: 480px; margin: 0 -24px; }
 #v3d-escena model-viewer, #v3d-escena .v3d-foto { scale: 1.1; }
 body.vista-cliente .main-container { overflow-x: clip; }
+/* En Cliente la barra no queda fija: se va con la página y el cuadro del equipo se ve completo (ver esconderBarra) */
+body.vista-cliente { min-height: calc(100vh + 72px); }
+body.vista-cliente .barra-arriba { position: relative; transition: opacity 0.2s ease; }
+body.vista-cliente .barra-arriba.fuera { opacity: 0; }   /* para que no asome su sombra */
 .vc-plazo { width: 100%; max-width: 440px; margin-top: 20px; }
 body:not(.vista-cliente) .vc-plazo { display: none; }
 .vc-plazo button.v3d-opcion { flex: 1; padding: 0; white-space: nowrap; }
@@ -2422,6 +2426,20 @@ function elegirVista(v) {
     if (v === "cliente") equipo3D = null;   // siempre empieza por el equipo principal
     actualizarDisponibilidad3D();
     window.scrollTo({ top: 0 });
+    clearTimeout(esperaBarra);
+    if (v === "cliente") esperaBarra = setTimeout(esconderBarra, 700);
+}
+
+// Al entrar a Cliente la barra se desliza hacia arriba. Para volver a verla basta con bajar la página.
+let esperaBarra = 0;
+window.addEventListener("scroll", () => {
+    const barra = document.querySelector(".barra-arriba");
+    barra.classList.toggle("fuera", vistaActual === "cliente" && window.scrollY >= barra.offsetHeight - 4);
+}, { passive: true });
+function esconderBarra() {
+    if (vistaActual !== "cliente" || window.scrollY > 0) return;
+    const alto = document.querySelector(".barra-arriba").offsetHeight;
+    window.scrollTo({ top: alto, behavior: sinMovimiento.matches ? "auto" : "smooth" });
 }
 
 // ---------- EQUIPOS EN 3D ----------
