@@ -2511,7 +2511,8 @@ async function crearVisor(escena, estado) {
         "shadow-intensity": "0.8", "shadow-softness": "0.9"
     };
     Object.keys(atributos).forEach(k => v.setAttribute(k, atributos[k]));
-    v.addEventListener("load", () => { estado.textContent = ""; prepararBisagra(v); girarEntrada(v); });
+    v.addEventListener("before-render", () => prepararBisagra(v));   // antes de dibujarlo, para que no se vea un instante en otra posición
+    v.addEventListener("load", () => { estado.textContent = ""; prepararBisagra(v); prepararPantallas(v); girarEntrada(v); });
     v.addEventListener("pointerdown", () => { v.camaraLibre = true; });   // si lo tocan a mitad del movimiento, la cámara obedece al dedo
     v.addEventListener("error", () => { if (v.style.display !== "none") estado.textContent = "No se pudo cargar el modelo 3D."; });
     escena.prepend(v);
@@ -2554,9 +2555,112 @@ function prepararBisagra(v) {
 function ponerCierre(v, cierre) {
     if (!v.loaded || !v.availableAnimations.includes("mover")) return;
     v.currentTime = Math.min(cierre, 0.9999) * v.duration;
-    // La pantalla de afuera del Duo se apaga cuando está abierto
-    const afuera = v.model && v.model.materials.find(x => x.name === "pantalla-afuera");
-    if (afuera) afuera.setEmissiveFactor(cierre > 0.02 ? [1, 1, 1] : [0, 0, 0]);
+    pintarPantallas(v, cierre);
+}
+
+// Pantallas del iPhone Duo: al abrirse, la de afuera se desenfoca y se oscurece desde el borde que se levanta,
+// y la mitad de adentro que se mueve aparece borrosa y oscura y se va aclarando. "zona" es la parte que cambia:
+// de dónde a dónde (0 a 1, a lo ancho), del borde más afectado al que queda nítido.
+const PANTALLAS_DUO = { afuera: { material: "pantalla-afuera", zona: [1, -0.25] }, adentro: { material: "UBwioVSWewZpuRX", zona: [0, 0.56] } };
+
+const lienzo = (ancho, alto) => {
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(ancho));
+    c.height = Math.max(1, Math.round(alto));
+    return c;
+};
+// Copia borrosa: achica la imagen por mitades y la vuelve a agrandar (Safari no tiene el filtro de desenfoque)
+function desenfocar(c, veces) {
+    const pasar = (de, ancho, alto) => {
+        const a = lienzo(ancho, alto);
+        a.getContext("2d").drawImage(de, 0, 0, a.width, a.height);
+        return a;
+    };
+    let b = c;
+    for (let i = 1; i <= veces; i++) b = pasar(b, c.width / 2 ** i, c.height / 2 ** i);
+    for (let i = veces - 1; i >= 0; i--) b = pasar(b, c.width / 2 ** i, c.height / 2 ** i);
+    return b;
+}
+// Deja la imagen visible solo en la zona, desvaneciéndose hacia el lado nítido
+function recortarZona(c, zona, medio) {
+    const x = c.getContext("2d"), g = x.createLinearGradient(zona[0] * c.width, 0, zona[1] * c.width, 0);
+    g.addColorStop(0, "rgba(0,0,0,1)");
+    g.addColorStop(medio, "rgba(0,0,0,0.75)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    x.globalCompositeOperation = "destination-in";
+    x.fillStyle = g;
+    x.fillRect(0, 0, c.width, c.height);
+    return c;
+}
+
+// Saca del archivo 3D el fondo de pantalla de un material, con sus colores originales
+function fondoDe(glb, material) {
+    const largo = new DataView(glb).getUint32(12, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(glb, 20, largo)));
+    const textura = j.textures[j.materials.find(m => m.name === material).emissiveTexture.index];
+    const imagen = j.images[textura.extensions ? textura.extensions.EXT_texture_webp.source : textura.source];
+    const trozo = j.bufferViews[imagen.bufferView];
+    return new Blob([new Uint8Array(glb, 28 + largo + (trozo.byteOffset || 0), trozo.byteLength)], { type: imagen.mimeType });
+}
+
+// Al cargar el Duo, prepara las copias borrosas de sus dos fondos
+async function prepararPantallas(v) {
+    v.pantallas = null;
+    const modelo = v.model, materiales = modelo ? modelo.materials : [];
+    if (!materiales.some(m => m.name === PANTALLAS_DUO.afuera.material)) return;
+    try {
+        const listas = {}, glb = await (await fetch(v.src)).arrayBuffer();
+        for (const lado of Object.keys(PANTALLAS_DUO)) {
+            const { material, zona } = PANTALLAS_DUO[lado];
+            const m = materiales.find(x => x.name === material), original = m.emissiveTexture.texture;
+            const ancho = lado === "afuera" ? 640 : 1280, alto = lado === "afuera" ? 1280 : 640;
+            const foto = new Image(), url = URL.createObjectURL(fondoDe(glb, material));
+            foto.src = url;
+            await foto.decode();
+            URL.revokeObjectURL(url);
+            const nitida = lienzo(ancho, alto), n = nitida.getContext("2d");
+            n.setTransform(1, 0, 0, -1, 0, alto);   // el visor lee los lienzos de abajo hacia arriba
+            n.drawImage(foto, 0, 0, ancho, alto);
+            const sombra = lienzo(ancho, alto), s = sombra.getContext("2d");
+            s.fillRect(0, 0, ancho, alto);
+            const viva = v.createCanvasTexture(), c = viva.source.element;
+            c.width = ancho;
+            c.height = alto;
+            listas[lado] = {
+                m, original, viva, c, nitida, puesta: false,
+                poco: recortarZona(desenfocar(nitida, 3), zona, 0.6), mucho: recortarZona(desenfocar(nitida, 5), zona, 0.45),
+                sombra: recortarZona(sombra, zona, 0.4)
+            };
+        }
+        if (v.model === modelo) v.pantallas = listas;
+    } catch (e) { /* sin el efecto, el Duo se abre igual */ }
+}
+
+// Pone las pantallas como corresponde a la posición de la bisagra
+function pintarPantallas(v, cierre) {
+    const afuera = v.model && v.model.materials.find(x => x.name === PANTALLAS_DUO.afuera.material);
+    if (!afuera) return;
+    afuera.setEmissiveFactor(cierre > 0.02 ? [1, 1, 1] : [0, 0, 0]);
+    if (!v.pantallas) return;
+    const pintar = (p, fuerza) => {
+        if (fuerza < 0.004) {
+            if (p.puesta) p.m.emissiveTexture.setTexture(p.original);
+            p.puesta = false;
+            return;
+        }
+        const x = p.c.getContext("2d"), capa = (img, alfa) => {
+            x.globalAlpha = Math.min(1, Math.max(0, alfa));
+            x.drawImage(img, 0, 0);
+        };
+        capa(p.nitida, 1);
+        capa(p.poco, fuerza * 3);
+        capa(p.mucho, fuerza * 1.6 - 0.3);
+        capa(p.sombra, fuerza * 0.85);
+        p.viva.source.update();
+        if (!p.puesta) p.m.emissiveTexture.setTexture(p.viva);
+        p.puesta = true;
+    };
+    pintar(v.pantallas.afuera, cierre < 0.4 ? 0 : Math.min(1, (1 - cierre) * 2) ** 0.7);   // de lado ya no se ve
+    pintar(v.pantallas.adentro, cierre > 0.9999 ? 0 : Math.min(1, cierre * 1.8) ** 0.6);
 }
 
 // Abre o cierra el equipo a la vista: lo gira de frente, mueve la bisagra y acomoda la cámara al nuevo tamaño
