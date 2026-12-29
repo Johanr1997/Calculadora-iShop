@@ -198,7 +198,7 @@ button.plazo-chip { padding: 16px 4px; }
 .resumen-item.total { color: var(--texto); font-weight: 600; font-size: 17px; margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--linea-suave); }
 .resumen-item.total-crc { padding-top: 0; }
 .tipo-cambio { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; font-size: 14px; color: var(--gris); }
-.tipo-cambio input[type="number"] { width: 96px; height: 38px; font-size: 15px; text-align: right; padding: 0 12px; border-radius: 10px; }
+.tipo-cambio input.sin-flechas { width: 96px; height: 38px; font-size: 15px; text-align: right; padding: 0 12px; border-radius: 10px; }
 
 /* COMPARACIÓN DE OPCIONES */
 .cmp-seccion { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--linea-suave); }
@@ -493,7 +493,7 @@ body.vista-comparar .main-container, body.vista-comparar .encabezado { display: 
     .lado button.v3d-opcion { padding: 0 10px; font-size: 12px; }
     .lado .lado-vistas:has(button:nth-child(3)) { gap: 0; padding: 4px 3px; }
     .lado .lado-vistas:has(button:nth-child(3)) button.v3d-opcion { padding: 0 5px; font-size: 11.5px; }
-    .lado input[type="number"] { height: 46px; padding: 0 8px; }
+    .lado .casilla-precio input { height: 46px; padding: 0 8px; }
     .lado-cuota { font-size: 25px; }
     .lado-cuota span { font-size: 13px; display: block; }
     .lado-crc { font-size: 12px; }
@@ -537,7 +537,8 @@ body:not(.vista-cliente) .vc-plazo { display: none; }
     #v3d-colores { column-gap: 10px; }
     body.vista-cliente .container.resumen { padding-top: 20px; }
     .vc-cuota { padding-top: 10px; }
-    .vc-plazo { margin-top: 12px; }
+    .vc-plazo { margin: 12px -10px 0; width: auto; max-width: none; gap: 2px; }
+    .vc-plazo button.v3d-opcion { font-size: 12px; letter-spacing: -0.01em; }
 }
 /* VERSIONES CON BOTONES */
 .versiones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
@@ -633,7 +634,7 @@ body.sin-monto .res-cuota { font-size: 24px; line-height: 1.25; letter-spacing: 
         <section class="seccion">
             <h2>Precio. <span>En dólares.</span></h2>
             <div class="campo">
-                <div class="casilla-precio"><input type="number" id="precio-dispositivo" class="sin-flechas" aria-label="Precio del dispositivo en dólares" inputmode="decimal" placeholder="$0" step="0.01" min="0" oninput="actualizarPrecioDispositivo()"><span aria-hidden="true"></span></div>
+                <div class="casilla-precio"><input type="text" autocomplete="off" id="precio-dispositivo" class="sin-flechas" aria-label="Precio del dispositivo en dólares" inputmode="decimal" placeholder="$0" step="0.01" min="0" oninput="actualizarPrecioDispositivo()"><span aria-hidden="true"></span></div>
                 <p class="precio-nota" id="precio-nota" aria-live="polite"></p>
                 <p class="precio-nota" id="precios-estado"></p>
             </div>
@@ -641,7 +642,7 @@ body.sin-monto .res-cuota { font-size: 24px; line-height: 1.25; letter-spacing: 
             <div class="campo" id="campo-descuento-valor" hidden>
                 <div class="opcional-cabeza"><label class="campo-titulo" for="descuento-valor">Descuento</label><button type="button" class="btn-quitar" aria-label="Quitar descuento" onclick="quitarOpcional('descuento-valor')">Quitar</button></div>
                 <div class="descuento-fila">
-                    <input type="number" id="descuento-valor" class="sin-flechas" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="actualizarResumen()">
+                    <input type="text" autocomplete="off" id="descuento-valor" class="sin-flechas" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="actualizarResumen()">
                     <div class="par">
                         <button type="button" class="btn-desc activo" id="btn-desc-monto" aria-label="Descuento en dólares" onclick="elegirTipoDescuento('monto')">$</button>
                         <button type="button" class="btn-desc" id="btn-desc-porcentaje" aria-label="Descuento en porcentaje" onclick="elegirTipoDescuento('porcentaje')">%</button>
@@ -690,7 +691,7 @@ body.sin-monto .res-cuota { font-size: 24px; line-height: 1.25; letter-spacing: 
                 <div class="campo" id="campo-prima" hidden>
                     <div class="opcional-cabeza"><label class="campo-titulo" for="prima">Prima</label><button type="button" class="btn-quitar" aria-label="Quitar prima" onclick="quitarOpcional('prima')">Quitar</button></div>
                     <div class="descuento-fila">
-                        <input type="number" id="prima" class="sin-flechas" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="actualizarResumen()">
+                        <input type="text" autocomplete="off" id="prima" class="sin-flechas" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="actualizarResumen()">
                         <div class="par">
                             <button type="button" class="btn-desc activo" id="btn-prima-usd" aria-label="Prima en dólares" onclick="elegirMonedaPrima('USD')">$</button>
                             <button type="button" class="btn-desc" id="btn-prima-crc" aria-label="Prima en colones" onclick="elegirMonedaPrima('CRC')">₡</button>
@@ -699,7 +700,7 @@ body.sin-monto .res-cuota { font-size: 24px; line-height: 1.25; letter-spacing: 
                 </div>
                 <div class="campo" id="campo-tradein" hidden>
                     <div class="opcional-cabeza"><label class="campo-titulo" for="tradein">Trade-in, en dólares</label><button type="button" class="btn-quitar" aria-label="Quitar trade-in" onclick="quitarOpcional('tradein')">Quitar</button></div>
-                    <input type="number" id="tradein" class="sin-flechas" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="actualizarResumen()">
+                    <input type="text" autocomplete="off" id="tradein" class="sin-flechas" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="actualizarResumen()">
                 </div>
             </div>
             <div><button type="button" class="btn-agregar-acc" id="abrir-prima" onclick="abrirOpcional('prima')">+ Agregar prima</button></div>
@@ -728,11 +729,12 @@ body.sin-monto .res-cuota { font-size: 24px; line-height: 1.25; letter-spacing: 
             <div class="v3d-nombre" id="v3d-nombre"></div>
         </div>
         <div id="vista-cliente"></div>
-        <div class="v3d-opciones vc-plazo" id="vc-plazo" role="group" aria-label="Plazo" hidden>
+        <div class="v3d-opciones vc-plazo" id="vc-plazo" role="group" aria-label="Forma de pago" hidden>
             <button type="button" class="v3d-opcion" data-plazo="6" onclick="elegirPlazo(6)">6 meses</button>
             <button type="button" class="v3d-opcion" data-plazo="12" onclick="elegirPlazo(12)">12 meses</button>
             <button type="button" class="v3d-opcion" data-plazo="18" onclick="elegirPlazo(18)">18 meses</button>
             <button type="button" class="v3d-opcion" data-plazo="24" onclick="elegirPlazo(24)">24 meses</button>
+            <button type="button" class="v3d-opcion" data-plazo="contado" onclick="elegirContado()">Contado</button>
         </div>
 
         <div class="solo-asesor">
@@ -749,7 +751,7 @@ body.sin-monto .res-cuota { font-size: 24px; line-height: 1.25; letter-spacing: 
             </div>
             <div class="tipo-cambio">
                 <label for="tipo-cambio">Tipo de cambio</label>
-                <input type="number" id="tipo-cambio" class="sin-flechas" inputmode="decimal" value="455" step="0.01" min="1" onchange="actualizarResumen()">
+                <input type="text" autocomplete="off" id="tipo-cambio" class="sin-flechas" inputmode="decimal" value="455" step="0.01" min="1" onchange="actualizarResumen()">
             </div>
             <button type="button" class="btn-compartir" onclick="compartirCotizacion()">Compartir</button>
         </div>
@@ -781,7 +783,7 @@ body.sin-monto .res-cuota { font-size: 24px; line-height: 1.25; letter-spacing: 
             <div class="v3d-nombre"></div>
             <div class="lado-abajo">
                 <select class="lado-version" aria-label="Versión del primer dispositivo" hidden></select>
-                <div class="casilla-precio"><input type="number" class="sin-flechas lado-precio" inputmode="decimal" min="0" step="0.01" placeholder="$ Precio" aria-label="Precio del primer dispositivo"><span aria-hidden="true"></span></div>
+                <div class="casilla-precio"><input type="text" autocomplete="off" class="sin-flechas lado-precio" inputmode="decimal" min="0" step="0.01" placeholder="$ Precio" aria-label="Precio del primer dispositivo"><span aria-hidden="true"></span></div>
                 <div class="lado-oferta"></div>
                 <div class="lado-cuota"></div>
                 <div class="lado-crc"></div>
@@ -797,7 +799,7 @@ body.sin-monto .res-cuota { font-size: 24px; line-height: 1.25; letter-spacing: 
             <div class="v3d-nombre"></div>
             <div class="lado-abajo">
                 <select class="lado-version" aria-label="Versión del segundo dispositivo" hidden></select>
-                <div class="casilla-precio"><input type="number" class="sin-flechas lado-precio" inputmode="decimal" min="0" step="0.01" placeholder="$ Precio" aria-label="Precio del segundo dispositivo"><span aria-hidden="true"></span></div>
+                <div class="casilla-precio"><input type="text" autocomplete="off" class="sin-flechas lado-precio" inputmode="decimal" min="0" step="0.01" placeholder="$ Precio" aria-label="Precio del segundo dispositivo"><span aria-hidden="true"></span></div>
                 <div class="lado-oferta"></div>
                 <div class="lado-cuota"></div>
                 <div class="lado-crc"></div>
@@ -1160,6 +1162,29 @@ const enDolares = n => {
     n = Math.round(n * 100) / 100;
     return "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 };
+// El teclado del iPhone trae punto o coma según el idioma y la región: en los montos sirven los dos.
+// "455,50" queda 455.50, y "1,789" queda 1789 porque tres cifras después del signo son miles.
+function limpiarMonto(texto, miles) {
+    texto = texto.replace(/[^\d.,]/g, "").replace(/,/g, ".");
+    const corte = texto.lastIndexOf(".");
+    if (corte < 0) return texto;
+    const entero = texto.slice(0, corte).replace(/\./g, ""), decimales = texto.slice(corte + 1);
+    if (decimales.length === 3 && miles(entero)) return entero + decimales;
+    return `${entero}.${decimales.slice(0, 2)}`;
+}
+// Va antes que los demás avisos de cada campo, para que todos lean el número ya corregido
+document.addEventListener("input", e => {
+    const campo = e.target;
+    if (!campo.matches('input[inputmode="decimal"]')) return;
+    const signo = campo.closest(".descuento-fila")?.querySelector(".btn-desc.activo")?.textContent;
+    const miles = entero => campo.id !== "tipo-cambio" && signo !== "%" && +entero > 0 && (entero.length <= 3 || signo === "₡");
+    const limpio = limpiarMonto(campo.value, miles);
+    if (limpio === campo.value) return;
+    const alFinal = campo.value.length - campo.selectionEnd;
+    campo.value = limpio;
+    const lugar = Math.max(0, limpio.length - alFinal);
+    campo.setSelectionRange(lugar, lugar);
+}, true);
 // Las casillas de precio muestran "$1,789"; al tocarlas se ve el número solo, para escribir
 function pintarCasillasPrecio() {
     document.querySelectorAll(".casilla-precio").forEach(c => {
@@ -1836,7 +1861,7 @@ function renderizarExtras() {
 
         // Precio
         const precio = document.createElement("input");
-        precio.type = "number"; precio.className = "extra-precio sin-flechas";
+        precio.type = "text"; precio.autocomplete = "off"; precio.className = "extra-precio sin-flechas";
         precio.setAttribute("inputmode", "decimal");
         precio.placeholder = "Precio del dispositivo ($)"; precio.min = "0"; precio.step = "0.01";
         precio.value = ex.precio;
@@ -1859,7 +1884,7 @@ function renderizarExtras() {
         const descFila = document.createElement("div");
         descFila.className = "descuento-fila";
         const descValor = document.createElement("input");
-        descValor.type = "number"; descValor.className = "sin-flechas";
+        descValor.type = "text"; descValor.autocomplete = "off"; descValor.className = "sin-flechas";
         descValor.setAttribute("inputmode", "decimal");
         descValor.placeholder = "0.00"; descValor.min = "0"; descValor.step = "0.01";
         descValor.value = ex.descValor;
@@ -2210,7 +2235,7 @@ function renderizarAccesorios() {
         nombre.addEventListener("input", () => { accesorios[index].nombre = nombre.value; actualizarResumen(); });
 
         const precio = document.createElement("input");
-        precio.type = "number";
+        precio.type = "text"; precio.autocomplete = "off";
         precio.className = "acc-precio sin-flechas";
         precio.setAttribute("inputmode", "decimal");
         precio.placeholder = "$ Precio";
@@ -2370,7 +2395,15 @@ function contar(clave, destino, pintar) {
     c.fin = setTimeout(terminar, dura + 150);   // el monto exacto siempre queda puesto
 }
 
+// En Cliente se muestra la cuota o el monto de contado
+let pagoContado = false;
+function elegirContado() {
+    pagoContado = true;
+    actualizarResumen();
+}
+
 function elegirPlazo(n) {
+    pagoContado = false;
     document.getElementById("meses").value = n;
     actualizarResumen();
 }
@@ -3223,7 +3256,7 @@ function pintarEquipoCliente(d) {
     if (oferta) oferta.replaceChildren(...[etiquetaDescuento(d.normal, d.precio)].filter(Boolean));
 }
 
-// Solo el nombre, la cuota, los colones y el plazo. El desglose completo va en el texto de WhatsApp.
+// Solo el nombre, la cuota (o el monto de contado), los colones y el plazo. El desglose completo va en el texto de WhatsApp.
 function renderizarVistaCliente(formatoUSD, formatoCRC0) {
     const cont = document.getElementById("vista-cliente");
     cont.innerHTML = "";
@@ -3249,9 +3282,12 @@ function renderizarVistaCliente(formatoUSD, formatoCRC0) {
 
     const q = el("div", "vc-cuota");
     const n = el("div", "vc-n"), monto = document.createTextNode("");
-    contar("cliente", c.cuotaUSD, x => { monto.data = formatoUSD.format(x); });
-    n.append(monto, el("span", "", " al mes"));
-    q.append(n, el("div", "vc-c", `${formatoCRC0.format(c.cuotaCRC)} al mes, por ${c.plazo} meses`));
+    contar("cliente", pagoContado ? c.contadoUSD : c.cuotaUSD, x => { monto.data = !pagoContado ? formatoUSD.format(x) : enDolares(x === c.contadoUSD ? x : Math.round(x)); });
+    n.append(monto);
+    if (!pagoContado) n.append(el("span", "", " al mes"));
+    q.append(n, el("div", "vc-c", pagoContado
+        ? `${formatoCRC0.format(c.contadoCRC)} de contado`
+        : `${formatoCRC0.format(c.cuotaCRC)} al mes, por ${c.plazo} meses`));
     cont.appendChild(q);
 
 }
@@ -3451,6 +3487,8 @@ function actualizarResumen() {
     let meses = parseInt(document.getElementById("meses").value) || 12;
     
     let totalUSD = precioDispositivo - descuento + extrasPrecio - extrasDescuento + subtotalAccesorios + garexTotal + seguroTotal - prima - tradein;
+    // De contado se paga todo de una vez: la prima no se resta, el trade-in sí
+    const contadoUSD = Math.max(0, totalUSD + prima);
     totalUSD = Math.max(0, totalUSD);
     
     let totalCRC = totalUSD * tipoCambio;
@@ -3487,7 +3525,8 @@ function actualizarResumen() {
         garex: codsGarex.length ? { costo: garexTotal, cods: codsGarex } : null,
         seguro: codsSeguro.length ? { costo: seguroTotal, cods: codsSeguro } : null,
         prima, primaCRC, tradein, plazo: meses,
-        totalUSD, totalCRC, cuotaUSD, cuotaCRC
+        totalUSD, totalCRC, cuotaUSD, cuotaCRC,
+        contadoUSD, contadoCRC: contadoUSD * tipoCambio
     };
     ultimoDetalle = detalle;
     ultimoAccesorios = accesorios
@@ -3504,7 +3543,7 @@ function actualizarResumen() {
 
     document.getElementById("vc-plazo").hidden = !(precioDispositivo > 0);
     document.querySelectorAll("#vc-plazo button").forEach(b => {
-        const activo = parseInt(b.dataset.plazo) === meses;
+        const activo = b.dataset.plazo === (pagoContado ? "contado" : String(meses));
         b.classList.toggle("activo", activo);
         b.setAttribute("aria-pressed", activo ? "true" : "false");
     });
